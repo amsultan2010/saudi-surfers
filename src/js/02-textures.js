@@ -549,12 +549,14 @@ function buildTextures() {
     g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, W, 10);
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, H - 10, W, 10);
   });
-  TEX.duckSign = canvasTex(256, 128, (g, W, H) => {
-    g.fillStyle = '#ff3b30'; roundRect(g, 4, 4, W - 8, H - 8, 18); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.stroke();
-    textBlock(g, 'انخفض', W * 0.5, H * 0.38, `52px ${AR_FONT}`, '#ffffff');
-    textBlock(g, '▼ DUCK ▼', W * 0.5, H * 0.76, `30px ${EN_FONT}`, '#ffffff');
+  TEX.duckSign = canvasTex(512, 256, (g, W, H) => {
+    g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#ff483b'], [1, '#c91c18']]);
+    roundRect(g, 8, 8, W - 16, H - 16, 32); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 14; roundRect(g, 20, 20, W - 40, H - 40, 24); g.stroke();
+    textBlock(g, 'انخفض', W * 0.5, H * 0.37, `bold 104px ${AR_FONT}`, '#ffffff', 'center', '#6b0a08', 8);
+    textBlock(g, '▼  DUCK  ▼', W * 0.5, H * 0.76, `bold 54px ${EN_FONT}`, '#ffe359', 'center', '#6b0a08', 7);
   }, false);
+
   TEX.shemagh = canvasTex(64, 64, (g, W, H) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#e0162b'; for (let i = 0; i < 8; i++) { g.fillRect(i * 8 + 3, 0, 2, H); g.fillRect(0, i * 8 + 3, W, 2); }
