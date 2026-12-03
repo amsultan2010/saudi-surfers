@@ -62,7 +62,7 @@ function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classLi
 function hudUpdate(dt) {
   G.hudT -= dt;
   if (G.hudT > 0) return; G.hudT = 0.06;
-  $('#score').textContent = Math.floor(PL.score).toLocaleString('en-US');
+  $('#score').textContent = fmtScore(PL.score);
   if (PL.coins !== G.lastCoins) { $('#coins').textContent = PL.coins.toLocaleString('en-US'); bump($('#coins')); G.lastCoins = PL.coins; }
   const m = mult();
   if (m !== G.lastMult) { $('#multTxt').textContent = 'x' + m; bump($('#mult')); G.lastMult = m; }
