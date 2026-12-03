@@ -439,13 +439,22 @@ function buildSharedGeos() {
     P.box(2.16, 0.18, 0.18, 0x454c5c, { y: 0.45, z: -DIM.RAMP_L + 0.22 })
   ]);
 
+  // Low Barrier (striped sawhorse barricade + glowing amber beacons + flanking Riyadh cargo crates)
   const legs = [];
-  for (const x of [-1.0, 1.0]) for (const dz of [0.14, -0.14]) legs.push(P.cyl(0.06, 0.07, 1.05, 12, 0x4a4a58, { x, y: 0.5, z: dz, rx: dz > 0 ? -0.2 : 0.2 }));
-  for (const x of [-1.0, 1.0]) legs.push(P.box(0.18, 0.12, 0.8, 0x2e2e38, { x, y: 0.06 }), P.cyl(0.06, 0.06, 0.18, 12, 0x2e2e38, { x, y: 0.06, z: 0.4, rz: Math.PI / 2 }), P.cyl(0.06, 0.06, 0.18, 12, 0x2e2e38, { x, y: 0.06, z: -0.4, rz: Math.PI / 2 }));
-  for (const x of [-0.95, 0.95]) legs.push(P.cyl(0.17, 0.19, 0.16, 24, 0x2b2b35, { x, y: 1.13, rx: Math.PI / 2 }), P.cyl(0.13, 0.13, 0.18, 24, 0xffd21f, { x, y: 1.13, rx: Math.PI / 2 }),
-    P.sph(0.07, 0xfffbe0, { x: x - 0.03, y: 1.17, z: 0.1 }, 10, 8), P.tor(0.16, 0.025, 8, 24, TAU, 0x8a8f99, { x, y: 1.13, z: 0.08 }));
+  for (const x of [-1.02, 1.02]) {
+    for (const dz of [0.16, -0.16]) legs.push(P.cyl(0.06, 0.075, 1.06, 12, 0x3b404e, { x, y: 0.50, z: dz, rx: dz > 0 ? -0.22 : 0.22 }));
+    legs.push(
+      P.rbox(0.22, 0.12, 0.86, 0.04, 0x262a34, { x, y: 0.06 }),
+      P.cyl(0.16, 0.18, 0.16, 20, 0x262a34, { x: x * 0.94, y: 1.12, rx: Math.PI / 2 }),
+      P.tor(0.15, 0.025, 8, 20, TAU, 0xb8c2d0, { x: x * 0.94, y: 1.12, z: 0.08 })
+    );
+  }
   GEO.lowFrame = merge(legs);
-  GEO.lowBoard = new THREE.BoxGeometry(2.45, 0.6, 0.14); GEO.lowBoard.translate(0, 0.72, 0);
+  GEO.lowBeacons = merge([
+    P.cyl(0.115, 0.115, 0.19, 18, 0xffffff, { x: -0.96, y: 1.12, rx: Math.PI / 2 }),
+    P.cyl(0.115, 0.115, 0.19, 18, 0xffffff, { x: 0.96, y: 1.12, rx: Math.PI / 2 })
+  ]);
+  GEO.lowBoard = new THREE.BoxGeometry(2.45, 0.62, 0.16); GEO.lowBoard.translate(0, 0.72, 0);
   const hf = [];
   for (const x of [-1.22, 1.22]) {
     for (let k = 0; k < 6; k++) hf.push(P.cyl(0.11, 0.11, 0.5, 16, k % 2 ? 0xffffff : 0xff3b30, { x, y: 0.25 + 0.5 * k + 0.05 }));
