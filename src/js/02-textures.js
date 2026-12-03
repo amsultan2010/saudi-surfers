@@ -457,6 +457,28 @@ function buildTextures() {
     g.strokeStyle = '#994400'; g.lineWidth = 5; g.stroke();
   }, false);
 
+  // 8. Hoverboard deck textures (512x1024 crisp stylized art for 'sadu', 'falcon', 'metro')
+  TEX.board = {
+    sadu: canvasTex(512, 1024, (g, W, H) => {
+      g.fillStyle = '#c81d25'; g.fillRect(0, 0, W, H);
+      // Outer obsidian & gold border strips
+      g.fillStyle = '#1b1822'; g.fillRect(0, 0, 56, H); g.fillRect(W - 56, 0, 56, H);
+      g.fillStyle = '#f5b82e'; g.fillRect(56, 0, 24, H); g.fillRect(W - 80, 0, 24, H);
+      g.fillStyle = '#fff5e1'; g.fillRect(80, 0, 14, H); g.fillRect(W - 94, 0, 14, H);
+      // Traditional Saudi Sadu geometric spine diamonds
+      for (let y = 76; y < H - 40; y += 116) {
+        g.fillStyle = '#fff5e1';
+        g.beginPath(); g.moveTo(W / 2, y - 50); g.lineTo(W / 2 + 128, y); g.lineTo(W / 2, y + 50); g.lineTo(W / 2 - 128, y); g.closePath(); g.fill();
+        g.fillStyle = '#1b1822';
+        g.beginPath(); g.moveTo(W / 2, y - 34); g.lineTo(W / 2 + 86, y); g.lineTo(W / 2, y + 34); g.lineTo(W / 2 - 86, y); g.closePath(); g.fill();
+        g.fillStyle = '#f5b82e';
+        g.beginPath(); g.moveTo(W / 2, y - 18); g.lineTo(W / 2 + 44, y); g.lineTo(W / 2, y + 18); g.lineTo(W / 2 - 44, y); g.closePath(); g.fill();
+        g.fillStyle = '#d62828';
+        g.beginPath(); g.arc(W / 2, y, 10, 0, TAU); g.fill();
+      }
+    }, false)
+  };
+
   // Barriers
   TEX.lowBoard = canvasTex(256, 96, (g, W, H) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
