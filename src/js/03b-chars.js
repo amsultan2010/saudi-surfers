@@ -858,7 +858,15 @@ function makeFalcon() {
 function poseRig(r, phase, mode, t, k = 1) {
   const s = Math.sin(phase), c = Math.cos(phase);
   const set = (o, x, y, z) => { o.rotation.set(x || 0, y || 0, z || 0); };
-  r.body.position.set(0, 0, 0); r.body.rotation.set(0, 0, 0);
+  r.body.position.set(0, 0, 0);
+  r.body.rotation.set(0, 0, 0);
+  r.hips.rotation.set(0, 0, 0);
+  if (r.boardAnchor && mode !== 'hover') {
+    r.boardAnchor.position.set(0, 0, 0);
+    r.boardAnchor.rotation.set(0, 0, 0);
+  }
+  if (r.pack) r.pack.visible = !(r.jetpack && r.jetpack.visible);
+
   if (mode === 'run') {
     set(r.lL.hp, s * 0.95 * k); set(r.lR.hp, -s * 0.95 * k);
     set(r.lL.kn, -Math.max(0, -c) * 1.4 * k - 0.15); set(r.lR.kn, -Math.max(0, c) * 1.4 * k - 0.15);
