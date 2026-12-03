@@ -255,6 +255,8 @@ function frame(now) {
 async function boot(data) {
   if (data && typeof data.best === 'number') G.best = Math.max(G.best, data.best);
   if (data && typeof data.bank === 'number') G.bank = Math.max(G.bank, data.bank);
+  if (data && typeof data.outfit === 'string') WARDROBE.outfit = data.outfit;
+  if (data && typeof data.board === 'string') WARDROBE.board = data.board;
   try {
     await Promise.race([Promise.all(['40px Lalezar', "40px 'Lilita One'"].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1800))]);
   } catch (e) {}
@@ -264,14 +266,19 @@ async function boot(data) {
   buildWorld(); initCoins(); initSparks(); initActors();
   buildHUD(); bindUI(); onResize();
   if (TOUCH) {
-    document.querySelector('.hints').innerHTML = '<span>Swipe or tap left/right to switch</span><span>Swipe ↑ jump</span><span>Swipe ↓ roll</span>';
+    const hints = document.querySelector('.hints');
+    if (hints) hints.innerHTML = '<span>Swipe to move</span><span>Double-tap Board</span>';
+    const hbKey = $('#hbKey');
+    if (hbKey) hbKey.textContent = '2×';
     G.perf.pr = Math.min(G.perf.pr, 1.25); renderer.setPixelRatio(G.perf.pr);
   }
   toTitle();
 
-  camera.position.set(1.6, 2.5, -5.6); camera.lookAt(-0.9, 2.6, 30);
+  const port = camera.aspect < 1;
+  camera.position.set(port ? 0.55 : 1.4, port ? 2.25 : 2.05, port ? -7.4 : -7.0);
+  camera.lookAt(port ? 0.08 : -0.4, port ? 0.55 : 0.65, 30);
   G.last = performance.now();
   requestAnimationFrame(frame);
-  window.claude?.hot?.snapshot?.(() => ({ best: G.best, bank: G.bank }));
+  window.claude?.hot?.snapshot?.(() => ({ best: G.best, bank: G.bank, outfit: WARDROBE.outfit, board: WARDROBE.board }));
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
