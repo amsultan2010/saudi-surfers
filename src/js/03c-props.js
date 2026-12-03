@@ -552,6 +552,32 @@ function modernSignTex(ar, en, accent) {
     textBlock(g, en, W * 0.5, H * 0.72, `34px ${EN_FONT}`, '#ffe066');
   }, false);
 }
+function makeModernShop(seed) {
+  // contemporary Salmani limestone + turquoise glass Riyadh boutique (low-mid height 8.5..12m)
+  const w = rand(9.6, 11.2), h = rand(8.6, 12.0), d = rand(12.0, 15.8);
+  const [ar, en, accent] = MODERN_SHOPS[seed % MODERN_SHOPS.length];
+  const stone = [0xf5ead6, 0xefe1c6, 0xf2e4cc][seed % 3];
+  const trim = 0xd4b68c, bronze = 0x8f6638, dark = 0x242c38, glass = 0x2b85c6, glassHi = 0x73c4f5;
+  const fx = -w / 2;
+  const solid = [], glow = [];
+
+  // main Salmani limestone shell
+  solid.push(
+    P.box(w, h, d, stone, { y: h / 2 }),
+    P.box(w + 0.35, 0.42, d + 0.35, trim, { y: h + 0.16 }),
+    P.box(0.45, 0.8, d + 0.3, stone, { x: fx + 0.16, y: h + 0.65 })
+  );
+  // vertical Salmani limestone ribs along upper floor
+  const nRibs = Math.max(5, Math.round(d / 1.4));
+  for (let i = 0; i < nRibs; i++) {
+    const rz = -d / 2 + 0.8 + i * (d - 1.6) / (nRibs - 1);
+    solid.push(P.box(0.32, h - 4.8, 0.24, trim, { x: fx - 0.1, y: 4.8 + (h - 4.8) / 2, z: rz }));
+  }
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(merge(solid), MAT.toon));
+  g.userData = { len: d, w };
+  return g;
+}
 function lowDesigns() {
   const out = [], styles = ['mash', 'arch', 'shut'];
   for (let i = 0; i < 14; i++) out.push({ w: rand(10, 13), h: rand(8.6, 13), d: rand(12, 21), pal: WALLS[(i * 3) % WALLS.length], shop: SHOPS[i % SHOPS.length], style: styles[(i * 2) % 3] });
