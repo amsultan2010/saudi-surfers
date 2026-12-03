@@ -559,6 +559,41 @@ function sneakerFoot(y, upperCol, accentCol) {
 }
 
 /* ---------- headwear & tail builders ---------- */
+function sculptDrapeCylinder(rt, rb, h, segR, segH, thetaStart, thetaLen, waveFreq, waveAmp, flareZ = 0) {
+  const g = new THREE.CylinderGeometry(rt, rb, h, segR, segH, true, thetaStart, thetaLen);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const v = 0.5 - y / h; // 0 top .. 1 bottom
+    const a = Math.atan2(x, z); // 0 at +Z back
+    const edgeMask = smooth(clamp(1 - Math.abs(a) / (thetaLen * 0.52), 0, 1));
+    const fold = 1 + Math.sin(a * waveFreq) * waveAmp * v * v * (0.35 + 0.65 * edgeMask);
+    x *= fold; z *= fold;
+    if (flareZ) z += flareZ * v * v * Math.cos(a * 0.5);
+    pos.setXYZ(i, x, y, z);
+  }
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
+}
+
+function sculptAgalCoil(R, tubeR, col, y, rx, twists = 18) {
+  const g = new THREE.TorusGeometry(R, tubeR, 14, 56, TAU);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), py = pos.getY(i), z = pos.getZ(i);
+    const phi = Math.atan2(py, x);
+    const cr = Math.hypot(x, py) - R;
+    const psi = Math.atan2(z, cr);
+    const braid = 1 + Math.sin(phi * twists + psi * 2) * 0.085;
+    const nx = x - Math.cos(phi) * R, ny = py - Math.sin(phi) * R;
+    pos.setXYZ(i, Math.cos(phi) * R + nx * braid, Math.sin(phi) * R + ny * braid, z * braid);
+  }
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+  return xf(tint(g, col), { y, rx });
+}
+
 function addHeadscarf(rig, clothMat, goldAgal) {
   const sh = merge([
     // Crown raised & tilted gently back so front brim sits cleanly above eyebrows (y >= 0.40)
