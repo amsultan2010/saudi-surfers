@@ -449,7 +449,29 @@ function makeRunnerStreet(CM) {
       P.box(0.10, 0.014, 0.026, gold, { x: -0.13, y: 0.01, z: 0.244 }),
       P.box(0.10, 0.014, 0.026, gold, { x: 0.13, y: 0.01, z: 0.244 })
     ],
-    torsoParts: [P.box(0.1, 0.1, 0.1, green)],
+    torsoParts: [
+      // Emerald-green varsity/bomber jacket body
+      lathe([[0, 0], [0.305, 0], [0.33, 0.22], [0.345, 0.45], [0.315, 0.58], [0.17, 0.67], [0.125, 0.72], [0, 0.72]], green, { sz: 0.76 }),
+      // Ribbed striped waistband (emerald / gold / cream)
+      P.cyl(0.312, 0.308, 0.075, 36, greenDk, { y: 0.035, sz: 0.77 }),
+      P.tor(0.314, 0.013, 6, 36, TAU, gold, { y: 0.045, rx: Math.PI / 2, sy: 0.77 }),
+      P.tor(0.314, 0.011, 6, 36, TAU, cream, { y: 0.015, rx: Math.PI / 2, sy: 0.77 }),
+      // Ribbed varsity collar
+      P.tor(0.145, 0.032, 8, 28, TAU, greenDk, { y: 0.68, rx: Math.PI / 2 }),
+      P.tor(0.148, 0.012, 6, 28, TAU, gold, { y: 0.695, rx: Math.PI / 2 }),
+      // Open front crisp white graphic tee + bold Riyadh green/gold geometric emblem
+      P.box(0.18, 0.54, 0.055, 0xffffff, { y: 0.34, z: -0.232 }),
+      P.box(0.11, 0.11, 0.06, gold, { y: 0.41, z: -0.236, rz: Math.PI / 4 }),
+      P.box(0.065, 0.065, 0.064, green, { y: 0.41, z: -0.238, rz: Math.PI / 4 }),
+      P.box(0.12, 0.022, 0.06, crim, { y: 0.29, z: -0.236 }),
+      // Jacket front lapel trim + gold snap buttons
+      P.box(0.032, 0.54, 0.032, cream, { x: -0.105, y: 0.34, z: -0.244 }),
+      P.box(0.032, 0.54, 0.032, cream, { x: 0.105, y: 0.34, z: -0.244 }),
+      ...[0.52, 0.41, 0.30, 0.19].flatMap((by) => [
+        P.sph(0.014, gold, { x: -0.105, y: by, z: -0.26 }, 8, 6),
+        P.sph(0.014, gold, { x: 0.105, y: by, z: -0.26 }, 8, 6)
+      ]),
+    ],
     headParts: runnerFaceParts(skin)
   });
   return rig;
