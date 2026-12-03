@@ -885,7 +885,7 @@ function lmMOI() {
 
 function crystalTower(H, R, sides, twist, col, crownCol) {
   const pts = [];
-  const prof = [[0, 1.0], [0.25, 1.06], [0.6, 0.96], [0.82, 0.8], [0.92, 0.52], [1.0, 0.04]];
+  const prof = [[0, 1.0], [0.22, 1.07], [0.55, 0.96], [0.78, 0.82], [0.91, 0.48], [1.0, 0.05]];
   for (const [t, r] of prof) pts.push(new THREE.Vector2(R * r, H * t));
   let geo = new THREE.LatheGeometry(pts, sides);
   const p = geo.attributes.position;
@@ -895,13 +895,24 @@ function crystalTower(H, R, sides, twist, col, crownCol) {
   }
   geo = flatGeo(geo);
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(geo, facadeTexMat(col, Math.round(TAU * R / 16), Math.round(H / 14), 0.7)));
+  const mat = typeof col === 'string' && TEX[col]
+    ? facadeTexMat(col, Math.round(TAU * R / 16), Math.round(H / 14), 0.7)
+    : lmGlassMat('crys_' + sides + '_' + H, getKafdFacetTex('kafdIce', '#2b7cc4', '#8fd8ff', '#eef8ff'), { shininess: 105, specular: 0xe6f8ff });
+  g.add(new THREE.Mesh(geo, mat));
+  // Crisp horizontal crystalline facet collars
+  const collars = [];
+  for (const [t, r] of [[0.22, 1.08], [0.55, 0.97], [0.78, 0.83]]) {
+    collars.push(P.cyl(R * r, R * r, 2.2, sides, 0xeef6ff, { y: H * t, ry: -t * twist }));
+  }
+  collars.push(P.cyl(0.4, 1.1, 18, 8, 0xf2f8ff, { y: H + 8 }));
+  g.add(new THREE.Mesh(merge(collars), lmArchMat()));
   if (crownCol) {
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(R * 0.52, H * 0.09, sides), glowMat(crownCol, 1));
-    crown.position.y = H * 0.955; crown.rotation.y = twist * 0.95; g.add(crown);
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(R * 0.48, H * 0.095, sides), glowMat(crownCol, 1));
+    crown.position.y = H * 0.955; crown.rotation.y = -twist * 0.95; g.add(crown);
   }
   return g;
 }
+
 function texBox(w, h, d, tex, rx, ry, shin = 30) {
   const t = tex.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshPhongMaterial({ map: t, shininess: shin, specular: 0x444444 }));
