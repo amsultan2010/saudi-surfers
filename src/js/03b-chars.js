@@ -438,46 +438,47 @@ function setRunnerBoard(rig, boardMesh) {
 }
 
 function attachRunnerGear(rig) {
-  // Upgraded Riyadh twin-thruster jetpack
+  // Sculpted Riyadh twin-thruster jetpack with contoured fuel tanks, fairings & glowing nozzles
   const jp = new THREE.Group();
+  const tankPts = [[0, -0.34], [0.115, -0.31], [0.14, -0.18], [0.144, 0.16], [0.125, 0.29], [0.065, 0.35], [0, 0.365]];
+  const nozzlePts = [[0.065, 0.0], [0.092, -0.05], [0.118, -0.16], [0.105, -0.18], [0.078, -0.15]];
   jp.add(new THREE.Mesh(merge([
-    // Central chassis & Riyadh green/gold badge plate
-    P.box(0.24, 0.44, 0.14, 0x262936, { y: 0.04, z: -0.04 }),
-    P.box(0.16, 0.12, 0.05, 0x008c45, { y: 0.14, z: 0.04 }),
-    P.box(0.08, 0.04, 0.06, 0xffd21f, { y: 0.14, z: 0.05 }),
-    // Twin pressurized fuel canisters
-    P.cyl(0.135, 0.14, 0.62, 24, 0xff7b1c, { x: -0.155 }),
-    P.cyl(0.135, 0.14, 0.62, 24, 0xff7b1c, { x: 0.155 }),
-    P.sph(0.136, 0xff9a1f, { x: -0.155, y: 0.31 }, 24, 14),
-    P.sph(0.136, 0xff9a1f, { x: 0.155, y: 0.31 }, 24, 14),
-    // Crisp white & gold racing bands
-    P.tor(0.14, 0.022, 6, 24, TAU, 0xffffff, { x: -0.155, y: 0.15, rx: Math.PI / 2 }),
-    P.tor(0.14, 0.022, 6, 24, TAU, 0xffffff, { x: 0.155, y: 0.15, rx: Math.PI / 2 }),
-    P.tor(0.14, 0.018, 6, 24, TAU, 0xffd21f, { x: -0.155, y: -0.12, rx: Math.PI / 2 }),
-    P.tor(0.14, 0.018, 6, 24, TAU, 0xffd21f, { x: 0.155, y: -0.12, rx: Math.PI / 2 }),
-    // Metallic exhaust bells
-    P.cone(0.115, 0.19, 20, 0x454954, { x: -0.155, y: -0.39, rx: Math.PI }),
-    P.cone(0.115, 0.19, 20, 0x454954, { x: 0.155, y: -0.39, rx: Math.PI }),
-    P.tor(0.11, 0.02, 8, 20, TAU, 0x9aa3b2, { x: -0.155, y: -0.47, rx: Math.PI / 2 }),
-    P.tor(0.11, 0.02, 8, 20, TAU, 0x9aa3b2, { x: 0.155, y: -0.47, rx: Math.PI / 2 })
+    // Sculpted chassis spine & Riyadh emerald/gold crest plate
+    P.rbox(0.24, 0.44, 0.15, 0.04, 0x242836, { y: 0.03, z: -0.04 }, 0.025, 3),
+    P.rbox(0.17, 0.13, 0.05, 0.02, 0x008c45, { y: 0.14, z: 0.042 }, 0.012, 2),
+    P.rbox(0.09, 0.042, 0.055, 0.01, 0xffd21f, { y: 0.14, z: 0.05 }, 0.008, 2),
+    // Twin contoured thruster canisters
+    sculptLathe(tankPts, 0xff7b1c, { x: -0.158 }, 32),
+    sculptLathe(tankPts, 0xff7b1c, { x: 0.158 }, 32),
+    // Crisp white & gold anodized racing rings + pressure caps
+    ...[-0.158, 0.158].flatMap((tx) => [
+      P.tor(0.144, 0.021, 10, 28, TAU, 0xffffff, { x: tx, y: 0.14, rx: Math.PI / 2 }),
+      P.tor(0.144, 0.018, 10, 28, TAU, 0xffd21f, { x: tx, y: -0.12, rx: Math.PI / 2 }),
+      P.cyl(0.045, 0.055, 0.04, 16, 0x9aa3b2, { x: tx, y: 0.37 }),
+      sculptLathe(nozzlePts, 0x3b404e, { x: tx, y: -0.31 }, 24),
+      P.tor(0.115, 0.019, 8, 24, TAU, 0xb2bccb, { x: tx, y: -0.47, rx: Math.PI / 2 })
+    ]),
+    // Cross-bridge manifold pipe connecting twin tanks
+    P.cyl(0.034, 0.034, 0.30, 14, 0x60687a, { y: 0.22, z: 0.02, rz: Math.PI / 2 }),
+    P.cyl(0.028, 0.028, 0.30, 14, 0x60687a, { y: -0.22, z: 0.02, rz: Math.PI / 2 })
   ]), MAT.toon));
   const flames = [];
-  for (const fx of [-0.155, 0.155]) {
+  for (const fx of [-0.158, 0.158]) {
     const f = new THREE.Sprite(new THREE.SpriteMaterial({
       map: TEX.glow, color: 0xff8a1e, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
     }));
-    f.position.set(fx, -0.66, 0); f.scale.set(0.52, 0.96, 1); jp.add(f); flames.push(f);
+    f.position.set(fx, -0.66, 0); f.scale.set(0.54, 1.0, 1); jp.add(f); flames.push(f);
   }
   jp.position.set(0, 0.34, 0.28); jp.visible = false; rig.torso.add(jp);
   rig.jetpack = jp; rig.flames = flames;
-  // Super Sneakers spring coils
+  // Super Sneakers spring coils attached to ankle so they stay glued to the sole during stride
   rig.springs = [];
   for (const L of [rig.lL, rig.lR]) {
     const s = new THREE.Mesh(merge([
-      ...[0, 1, 2].map((k) => P.tor(0.11, 0.028, 10, 20, TAU, k === 1 ? 0xffd21f : 0x22c55e, { y: -0.56 - k * 0.055, rx: Math.PI / 2 })),
-      P.cyl(0.125, 0.125, 0.035, 18, 0x16a34a, { y: -0.71, z: -0.04, sz: 1.5 })
+      ...[0, 1, 2].map((k) => P.tor(0.112, 0.027, 12, 24, TAU, k === 1 ? 0xffd21f : 0x22c55e, { y: -0.14 - k * 0.055, rx: Math.PI / 2 })),
+      P.rbox(0.24, 0.038, 0.36, 0.08, 0x16a34a, { y: -0.295, z: -0.055 }, 0.015, 2)
     ]), MAT.toon);
-    s.visible = false; L.kn.add(s); rig.springs.push(s);
+    s.visible = false; (L.an || L.kn).add(s); rig.springs.push(s);
   }
   const shd = new THREE.Mesh(GEO.shadow, MAT.shadow); shd.scale.set(1.25, 1, 1.45); shd.renderOrder = 1; rig.shadow = shd;
 }
