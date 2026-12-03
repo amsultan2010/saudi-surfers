@@ -539,6 +539,13 @@ function makeRamp() {
   return g;
 }
 
+function makeCrate(w = 1.0, h = 1.0, d = 1.0) {
+  const m = new THREE.Mesh(GEO.crateBox, MAT.crate);
+  m.scale.set(w, h, d);
+  m.position.y = h / 2;
+  return m;
+}
+
 function makeBarrier(type) {
   const g = new THREE.Group();
   if (type === 'low') { g.add(new THREE.Mesh(GEO.lowFrame, MAT.toon)); g.add(new THREE.Mesh(GEO.lowBoard, MAT.lowBoard)); }
