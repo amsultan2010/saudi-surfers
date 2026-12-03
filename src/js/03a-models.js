@@ -239,6 +239,21 @@ function carDetailGeo(L, y0, top, lc, ld) {
       P.cyl(0.035, 0.035, 0.10, 10, 0x475166, { x: 0.24, y: pBay.y - 0.03, z: pBay.z + f * 0.09, rx: Math.PI / 2 })
     );
 
+    // 3. Subtle 3D sculpted line-color U-collar lower V-bezel edge for crisp 3D depth catchlights
+    const uApex = metroNosePoint(0, 0.255, f, L, y0, top, 0.016);
+    for (const s of [-1, 1]) {
+      const uMid = metroNosePoint(s * 0.56, 0.325, f, L, y0, top, 0.014);
+      const uUp = metroNosePoint(s * 0.86, 0.56, f, L, y0, top, 0.012);
+      u.push(
+        metroOrientedBar(uApex, uMid, 0.095, 0.042, lc),
+        metroOrientedBar(uMid, uUp, 0.085, 0.038, lc)
+      );
+      // Dark beveled headlight housing frame hugging the inner shield edge
+      const hBot = metroNosePoint(s * 0.51, 0.425, f, L, y0, top, 0.014);
+      const hTop = metroNosePoint(s * 0.625, 0.635, f, L, y0, top, 0.014);
+      u.push(metroOrientedBar(hBot, hTop, 0.115, 0.036, 0x0d121d));
+    }
+
   }
   return merge(u);
 }
