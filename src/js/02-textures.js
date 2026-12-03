@@ -915,16 +915,16 @@ const SHOPS = [
   ['كنافة', 'KUNAFA'], ['مخبز', 'BAKERY'], ['مطعم', 'RESTAURANT'], ['عصير', 'JUICE']
 ];
 const WALLS = [
-  { wall: '#f2c894', trim: '#d48d4e', dark: '#9e5d2c', shutter: '#1d8a7e' }, // Najdi limestone gold
-  { wall: '#e88762', trim: '#c2573c', dark: '#8c3724', shutter: '#2a6f97' }, // Terracotta clay
-  { wall: '#f7e2be', trim: '#d5a86c', dark: '#a67a3e', shutter: '#c0392b' }, // Diriyah cream mudbrick
-  { wall: '#f09e94', trim: '#c96862', dark: '#944340', shutter: '#1b7a5e' }, // Rose sandstone
-  { wall: '#f7cb72', trim: '#d99326', dark: '#9e6412', shutter: '#1d5fa3' }, // Warm saffron ochre
-  { wall: '#e8ad76', trim: '#bf753f', dark: '#8c4e22', shutter: '#0d8a4a' }, // Salmani honey stone
-  { wall: '#95cfc4', trim: '#4b9e8f', dark: '#2d7064', shutter: '#c84b31' }, // Desert teal plaster
-  { wall: '#ecd4b0', trim: '#c4945e', dark: '#8f6336', shutter: '#8e3b96' }  // Warm ivory limestone
+  { wall: '#facc82', trim: '#e08e36', dark: '#a65919', shutter: '#00a392' }, // Sunlit Najdi limestone gold
+  { wall: '#f57e56', trim: '#cf4c2d', dark: '#942c16', shutter: '#1978c8' }, // Vibrant terracotta clay
+  { wall: '#ffebc2', trim: '#e0a958', dark: '#a8742b', shutter: '#e0312b' }, // Crisp Diriyah cream
+  { wall: '#ff9c8f', trim: '#db5c56', dark: '#9e3330', shutter: '#009e73' }, // Coral rose sandstone
+  { wall: '#ffd154', trim: '#e69412', dark: '#a86200', shutter: '#1465c9' }, // Bright saffron ochre
+  { wall: '#f5a962', trim: '#cf6f2b', dark: '#944714', shutter: '#00a854' }, // Warm Salmani honey stone
+  { wall: '#7adcd0', trim: '#28a898', dark: '#137568', shutter: '#e6492d' }, // Punchy desert turquoise
+  { wall: '#fae0b4', trim: '#d6974b', dark: '#995f22', shutter: '#9a36c9' }  // Warm ivory limestone
 ];
-const SIGN_COLS = ['#0b8a4a', '#1667c9', '#d92f2b', '#7b3fbf', '#e67e00', '#007d73'];
+const SIGN_COLS = ['#00a651', '#0d74e6', '#eb2828', '#8a34e0', '#ff7b00', '#009688'];
 
 function facadeTexture(wM, hM, pal, shop, style) {
   const W = 1024, H = 1024, AH = 896;
@@ -976,7 +976,7 @@ function facadeTexture(wM, hM, pal, shop, style) {
     const awCol = SIGN_COLS[(shop[1].length + (wM | 0)) % SIGN_COLS.length];
     const awY = shopTop - 2, awH = 0.42 * py, stripes = 10, sw = (doorW + 24) / stripes;
     for (let s = 0; s < stripes; s++) {
-      g.fillStyle = s % 2 === 0 ? awCol : '#fff8eb';
+      g.fillStyle = s % 2 === 0 ? awCol : '#ffffff';
       g.fillRect(dx - 12 + s * sw, awY, sw + 1, awH * 0.72);
       g.beginPath(); g.arc(dx - 12 + (s + 0.5) * sw, awY + awH * 0.72, sw * 0.5, 0, Math.PI); g.fill();
     }
@@ -987,10 +987,10 @@ function facadeTexture(wM, hM, pal, shop, style) {
     const sy = AH - gf + 0.04 * py, sh = 0.94 * py;
     g.fillStyle = 'rgba(0,0,0,.28)'; roundRect(g, dx - 6, sy + 8, doorW + 16, sh, 16); g.fill();
     g.fillStyle = sc; roundRect(g, dx - 10, sy, doorW + 20, sh, 16); g.fill();
-    g.strokeStyle = '#fff8e0'; g.lineWidth = 8; g.stroke();
-    g.strokeStyle = '#ffd24c'; g.lineWidth = 3; roundRect(g, dx, sy + 9, doorW, sh - 18, 10); g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.stroke();
+    g.strokeStyle = '#ffd93d'; g.lineWidth = 3; roundRect(g, dx, sy + 9, doorW, sh - 18, 10); g.stroke();
     textBlock(g, shop[0], W / 2 - doorW * 0.21, sy + sh * 0.48, `bold ${Math.min(92, sh * 0.66) | 0}px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,0,0,.4)', 6);
-    textBlock(g, shop[1], W / 2 + doorW * 0.24, sy + sh * 0.52, `bold ${Math.min(54, sh * 0.42) | 0}px ${EN_FONT}`, '#ffe366', 'center', 'rgba(0,0,0,.4)', 5);
+    textBlock(g, shop[1], W / 2 + doorW * 0.24, sy + sh * 0.52, `bold ${Math.min(54, sh * 0.42) | 0}px ${EN_FONT}`, '#ffe852', 'center', 'rgba(0,0,0,.4)', 5);
 
     // Upper floors: Najdi farjat vents, carved wooden mashrabiya, limestone arches, louvered shutters
     const floors = Math.max(1, Math.floor((hM - 4.5 - 1.2) / 3.4));
@@ -1033,22 +1033,22 @@ function facadeTexture(wM, hM, pal, shop, style) {
           // Najdi / Salmani arched window with crisp white limestone surround & sky glass
           g.fillStyle = 'rgba(40,18,8,.22)';
           g.beginPath(); g.moveTo(cx - ww / 2 - 10 + 6, wy + wh + 14); g.lineTo(cx - ww / 2 - 10 + 6, wy + ww / 2 + 6); g.arc(cx + 6, wy + ww / 2 + 6, ww / 2 + 10, Math.PI, 0); g.lineTo(cx + ww / 2 + 10 + 6, wy + wh + 14); g.fill();
-          g.fillStyle = '#fff6e6';
+          g.fillStyle = '#ffffff';
           g.beginPath(); g.moveTo(cx - ww / 2 - 10, wy + wh + 8); g.lineTo(cx - ww / 2 - 10, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2 + 10, Math.PI, 0); g.lineTo(cx + ww / 2 + 10, wy + wh + 8); g.fill();
-          g.fillStyle = fillLinearGrad(g, cx, wy, cx, wy + wh, [[0, '#62b8ff'], [0.55, '#2b77c9'], [1, '#184480']]);
+          g.fillStyle = fillLinearGrad(g, cx, wy, cx, wy + wh, [[0, '#72c8ff'], [0.55, '#2282e0'], [1, '#124a94']]);
           g.beginPath(); g.moveTo(cx - ww / 2, wy + wh); g.lineTo(cx - ww / 2, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2, Math.PI, 0); g.lineTo(cx + ww / 2, wy + wh); g.fill();
           // Window panes & white reflection
-          g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(cx - ww / 2 + 10, wy + ww * 0.45, 11, wh - ww * 0.5);
-          g.fillStyle = '#fff6e6'; g.fillRect(cx - 3, wy + 8, 6, wh - 8); g.fillRect(cx - ww / 2, wy + wh * 0.56, ww, 6);
+          g.fillStyle = 'rgba(255,255,255,.52)'; g.fillRect(cx - ww / 2 + 10, wy + ww * 0.45, 11, wh - ww * 0.5);
+          g.fillStyle = '#ffffff'; g.fillRect(cx - 3, wy + 8, 6, wh - 8); g.fillRect(cx - ww / 2, wy + wh * 0.56, ww, 6);
           g.fillStyle = pal.dark; g.fillRect(cx - ww / 2 - 14, wy + wh + 4, ww + 28, 14);
         } else {
           // Framed window with vibrant louvered Riyadh wooden shutters & window sill
           g.fillStyle = 'rgba(40,18,8,.22)'; g.fillRect(cx - ww / 2 - 26 + 6, wy + 6, ww + 52, wh + 12);
-          g.fillStyle = '#fff6e6'; g.fillRect(cx - ww / 2 - 8, wy - 8, ww + 16, wh + 16);
-          g.fillStyle = fillLinearGrad(g, cx, wy, cx, wy + wh, [[0, '#62b8ff'], [0.55, '#2772c2'], [1, '#153d73']]);
+          g.fillStyle = '#ffffff'; g.fillRect(cx - ww / 2 - 8, wy - 8, ww + 16, wh + 16);
+          g.fillStyle = fillLinearGrad(g, cx, wy, cx, wy + wh, [[0, '#72c8ff'], [0.55, '#207cd9'], [1, '#10448a']]);
           g.fillRect(cx - ww / 2, wy, ww, wh);
-          g.fillStyle = '#fff6e6'; g.fillRect(cx - 3, wy, 6, wh); g.fillRect(cx - ww / 2, wy + wh * 0.48, ww, 6);
-          g.fillStyle = 'rgba(255,255,255,.42)'; g.fillRect(cx - ww / 2 + 8, wy + 8, ww * 0.28, 12);
+          g.fillStyle = '#ffffff'; g.fillRect(cx - 3, wy, 6, wh); g.fillRect(cx - ww / 2, wy + wh * 0.48, ww, 6);
+          g.fillStyle = 'rgba(255,255,255,.48)'; g.fillRect(cx - ww / 2 + 8, wy + 8, ww * 0.28, 12);
           // Louvered wooden shutters on left & right
           for (const sx of [cx - ww / 2 - 28, cx + ww / 2 + 4]) {
             g.fillStyle = shutterCol; g.fillRect(sx, wy - 4, 24, wh + 8);
