@@ -185,6 +185,44 @@ function getMajdoulTex() {
   });
 }
 
+function getPIFTex() {
+  return lmTex('pif', 512, 1024, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, W, 0);
+    gr.addColorStop(0.0, '#1b3860');
+    gr.addColorStop(0.35, '#3b73a8');
+    gr.addColorStop(0.50, '#7cc0ee');
+    gr.addColorStop(0.65, '#3b73a8');
+    gr.addColorStop(1.0, '#1b3860');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // sunlit crystalline highlight
+    g.fillStyle = 'rgba(255,244,210,0.22)';
+    g.beginPath(); g.moveTo(0, H * 0.35); g.lineTo(W, H * 0.08); g.lineTo(W, H * 0.25); g.lineTo(0, H * 0.52); g.closePath(); g.fill();
+    // floor-by-floor glazing lines
+    for (let y = 0; y < H; y += 10) {
+      g.fillStyle = 'rgba(14,32,58,0.42)'; g.fillRect(0, y, W, 2.5);
+      g.fillStyle = 'rgba(205,236,255,0.22)'; g.fillRect(0, y + 3, W, 1);
+    }
+    // bold KAFD PIF diamond exoskeletal tracery (outer + inner nested faceted ribs)
+    const dh = H / 5;
+    for (let k = 0; k < 5; k++) {
+      const y0 = k * dh;
+      // subtle triangular facet shading
+      g.fillStyle = 'rgba(255,255,255,0.12)';
+      g.beginPath(); g.moveTo(W / 2, y0); g.lineTo(W, y0 + dh / 2); g.lineTo(W / 2, y0 + dh / 2); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(10,24,48,0.18)';
+      g.beginPath(); g.moveTo(0, y0 + dh / 2); g.lineTo(W / 2, y0 + dh); g.lineTo(W / 2, y0 + dh / 2); g.closePath(); g.fill();
+      // crisp silver-white exoskeleton diamond ribs
+      g.strokeStyle = '#eaf4ff'; g.lineWidth = 8;
+      g.beginPath(); g.moveTo(W / 2, y0); g.lineTo(W, y0 + dh / 2); g.lineTo(W / 2, y0 + dh); g.lineTo(0, y0 + dh / 2); g.closePath(); g.stroke();
+      // horizontal chord & secondary diagonal mullions
+      g.strokeStyle = 'rgba(215,235,250,0.65)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(0, y0 + dh / 2); g.lineTo(W, y0 + dh / 2); g.stroke();
+      g.beginPath(); g.moveTo(W * 0.25, y0 + dh * 0.25); g.lineTo(W * 0.75, y0 + dh * 0.75); g.stroke();
+      g.beginPath(); g.moveTo(W * 0.75, y0 + dh * 0.25); g.lineTo(W * 0.25, y0 + dh * 0.75); g.stroke();
+    }
+  });
+}
+
 function lmKingdom() {
   const g = new THREE.Group();
   const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
