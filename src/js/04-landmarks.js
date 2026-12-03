@@ -1122,20 +1122,31 @@ function lmKAFDStation() {
 
 function lmRafal() {
   const g = new THREE.Group();
-  const H = 308, W = 36, D = 24;
+  const H = 308, W = 38, D = 25;
+  const hLeft = H * 0.82, hRight = H * 0.985;
+  const roofAt = (x) => lerp(hLeft, hRight, (x + W / 2) / W);
+
+  // Main dramatic sloped-crown crystal prism with clean facade UV mapping
   const sh = new THREE.Shape();
-  sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(W / 2, H * 0.97); sh.lineTo(-W / 2, H * 0.84); sh.closePath();
-  const geo = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false });
+  sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(W / 2, hRight); sh.lineTo(-W / 2, hLeft); sh.closePath();
+  let geo = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false });
   geo.translate(0, 0, -D / 2);
-  g.add(new THREE.Mesh(geo, facadeTexMat('fGlassBlue', 1 / 8, 1 / 7, 0.8)));
+  geo = flatGeo(geo);
+  const p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (Math.abs(z) > D * 0.45) uv.setXY(i, (x + W / 2) / W, y / H);
+    else uv.setXY(i, (z + D / 2) / D * 0.7, y / H);
+  }
+  const bodyMat = lmGlassMat('rafalGlass', getRafalTex(), { shininess: 100, specular: 0xdff2ff, emissive: 0x163868, emissiveIntensity: 0.28 });
+  g.add(new THREE.Mesh(geo, bodyMat));
+
   const parts = [];
-  for (let i = 0; i < 7; i++) parts.push(P.box(0.9, H * 0.82, 1.2, 0xc9d1db, { x: -W / 2 + 2 + i * (W - 4) / 6, y: H * 0.41, z: -D / 2 - 0.5 }));
-  parts.push(P.box(2.4, H * 0.16, 2.4, 0xe3e8ee, { x: W / 2 - 1.2, y: H * 1.03 }));
-  parts.push(P.cyl(0.5, 1.2, 26, 6, 0xe3e8ee, { x: W / 2 - 1.2, y: H * 1.15 }));
-  parts.push(P.box(80, 16, 60, 0xd9cdb5, { y: 8 }));
-  g.add(new THREE.Mesh(merge(parts), MAT.lamb));
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(W * 1.02, 1.2, D + 1), glowMat(0xff5aa5, 1));
-  edge.position.y = H * 0.905; edge.rotation.z = Math.atan2(H * 0.13, W); g.add(edge);
+  const glowParts = [];
+
+  g.add(new THREE.Mesh(merge(parts), lmArchMat()));
+  g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0xff3b82)));
+
   g.scale.setScalar(LSC);
   g.userData = { ar: 'برج رافال', en: 'Burj Rafal · 308 m', short: 'Burj Rafal', x: -70, color: '#e4002b' };
   return g;
