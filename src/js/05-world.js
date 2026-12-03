@@ -219,16 +219,18 @@ function buildWorld() {
   for (let i = 0; i < 6; i++) addSide(makeVilla(i), 'villa', 10);
   for (let i = 0; i < 4; i++) addSide(makeBillboard(i), 'billboard', 7);
   shuffleInPlace(WORLD.side);
+
+  // distant mid-rise Riyadh office towers framing the iconic landmarks
   const keys = ['fGlassBlue', 'fGlassTeal', 'fGlassSky', 'fGlassSilver', 'fGlassBronze', 'fGlassDark'];
-  for (let i = 0; i < 30; i++) {
-    const w = rand(18, 32), d = rand(18, 32), h = rand(40, 105);
+  for (let i = 0; i < 28; i++) {
+    const w = rand(18, 30), d = rand(18, 30), h = rand(42, 96);
     const t = makeTower(w, h, d, keys[i % keys.length], pick(['crown', 'slant', 'plain'])); t.visible = false; scene.add(t);
     WORLD.towers.push({ g: t, s: -1e9, len: d, side: i % 2 ? 1 : -1 });
   }
-  for (let i = 0; i < 3; i++) { const g = makeGantry(i * 2); g.visible = false; castAll(g); scene.add(g); WORLD.gantries.push({ g, s: -1e9 }); }
-  for (let i = 0; i < 2; i++) { const g = makeBridge(i); g.visible = false; castAll(g); scene.add(g); WORLD.bridges.push({ g, s: -1e9, len: g.userData.len }); }
-  buildAutoGeos();
-  for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(pick(AUTO_GEOS), MAT.toon); m.castShadow = true; scene.add(m); WORLD.cars.push({ m, s: 0, x: 0, v: 0, side: i % 2 ? 1 : -1 }); }
+
+  // overhead Najdi/Diriyah Souq Archways & Riyadh Metro Arched Overpass Bridges
+  for (let i = 0; i < 5; i++) { const g = makeGantry(i); g.visible = false; castAll(g); scene.add(g); WORLD.gantries.push({ g, s: -1e9, len: g.userData.len || 2.4 }); }
+  for (let i = 0; i < 3; i++) { const g = makeBridge(i); g.visible = false; castAll(g); scene.add(g); WORLD.bridges.push({ g, s: -1e9, len: g.userData.len }); }
   for (const fn of LANDMARK_BUILDERS) {
     const g = fn(); g.visible = false; scene.add(g);
     g.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.fog = false; });
