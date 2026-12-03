@@ -8,6 +8,10 @@ const PW_META = {
   x2: { badge: '2x', color: 'var(--m-purple)' }
 };
 const PW_EL = {};
+function fmtScore(n) {
+  const s = String(Math.floor(n));
+  return s.length < 5 ? s.padStart(5, '0') : s;
+}
 function buildHUD() {
   const box = $('#powers');
   for (const k in PW_META) {
