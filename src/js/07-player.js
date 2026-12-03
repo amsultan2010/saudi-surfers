@@ -399,21 +399,37 @@ function updateActors(dt, t, mode) {
   const z = -P_.s;
   R.root.position.set(P_.x, P_.y, z);
   P_.lean = damp(P_.lean, (LX(P_.lane) - P_.x) * 0.16, 12, dt);
+  if (P_.outfitPop > 0) P_.outfitPop = Math.max(0, P_.outfitPop - dt);
+  if (P_.boardPop > 0) P_.boardPop = Math.max(0, P_.boardPop - dt);
   let pose = 'idle';
-  if (mode === 'title') { P_.faceY = damp(P_.faceY, 0.25, 3, dt); pose = 'dance'; }
-  else {
+  const hoverActive = P_.alive && P_.pw.hover > 0 && P_.pw.jetpack <= 0;
+  if (mode === 'title') {
+    if (P_.boardPreviewT > 0) {
+      P_.boardPreviewT = Math.max(0, P_.boardPreviewT - dt);
+      P_.faceY = damp(P_.faceY, 0.32, 5, dt);
+      pose = 'hover';
+    } else {
+      P_.faceY = damp(P_.faceY, 0.25, 3, dt);
+      pose = 'dance';
+    }
+  } else {
     P_.faceY = damp(P_.faceY, 0, 8, dt);
     if (!P_.alive) pose = 'fall';
     else if (P_.pw.jetpack > 0 || (P_.invulnT > 1.6 && !P_.grounded)) pose = 'fly';
     else if (P_.rolling > 0) pose = 'roll';
+    else if (hoverActive) pose = 'hover';
     else if (!P_.grounded) pose = 'jump';
     else pose = 'run';
   }
+  const titleLift = mode === 'title' && pose === 'hover' ? 0.34 : 0;
+  R.root.position.set(P_.x, P_.y + titleLift, z);
   P_.phase += dt * (P_.speed * 0.5 + 2);
   poseRig(R, P_.phase, pose, pose === 'roll' ? 1 - P_.rolling / PHY.ROLL_T : t, 1);
   R.root.rotation.set(0, P_.faceY, -P_.lean);
   if (!P_.alive) { R.body.rotation.x = Math.min(P_.deadT * 3, 1.25); R.body.position.y = 0.1; }
   if (P_.landT > 0) { P_.landT -= dt; R.hips.position.y -= P_.landT * 0.5; }
+  const baseScale = R._baseScale || (R._baseScale = R.body.scale.x || 1.15);
+  R.body.scale.setScalar(P_.outfitPop > 0 ? baseScale * (1 + Math.sin((P_.outfitPop / 0.25) * Math.PI) * 0.14) : baseScale);
   flapTails(R, t, P_.speed);
   R.jetpack.visible = P_.pw.jetpack > 0;
   for (const f of R.flames) { const k = 0.8 + Math.random() * 0.5; f.scale.set(0.45 * k, 0.95 * k, 1); }
