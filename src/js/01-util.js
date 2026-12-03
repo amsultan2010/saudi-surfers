@@ -182,6 +182,22 @@ function drawStarPath(g, cx, cy, spikes, rOut, rIn, rot = -Math.PI / 2) {
   }
   g.closePath();
 }
+function drawSaduPattern(g, x, y, w, h, cols = ['#d62828', '#fff5e1', '#1e1b24', '#f5b82e']) {
+  const [red, cream, dark, gold] = cols;
+  g.fillStyle = red; g.fillRect(x, y, w, h);
+  g.fillStyle = dark; g.fillRect(x, y, w, h * 0.14); g.fillRect(x, y + h * 0.86, w, h * 0.14);
+  g.fillStyle = gold; g.fillRect(x, y + h * 0.14, w, h * 0.08); g.fillRect(x, y + h * 0.78, w, h * 0.08);
+  const step = Math.max(12, h * 0.72);
+  const cy = y + h * 0.5, dy = h * 0.28;
+  for (let px = x; px < x + w + step; px += step) {
+    g.fillStyle = cream;
+    g.beginPath(); g.moveTo(px, cy - dy); g.lineTo(px + step * 0.48, cy); g.lineTo(px, cy + dy); g.lineTo(px - step * 0.48, cy); g.closePath(); g.fill();
+    g.fillStyle = dark;
+    g.beginPath(); g.moveTo(px, cy - dy * 0.52); g.lineTo(px + step * 0.25, cy); g.lineTo(px, cy + dy * 0.52); g.lineTo(px - step * 0.25, cy); g.closePath(); g.fill();
+    g.fillStyle = gold;
+    g.beginPath(); g.moveTo(px, cy - dy * 0.22); g.lineTo(px + step * 0.11, cy); g.lineTo(px, cy + dy * 0.22); g.lineTo(px - step * 0.11, cy); g.closePath(); g.fill();
+  }
+}
 // Box with UVs scaled to real metres so a repeating facade texture keeps its window size.
 function boxScaledUV(w, h, d, unitX, unitY) {
   const g = new THREE.BoxGeometry(w, h, d);
