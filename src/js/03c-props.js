@@ -22,7 +22,7 @@ function palmTrunk(x, z, h, y0, lean = 0) {
   }
   return { parts, top };
 }
-const _pc = [new THREE.Color(0x228b3b), new THREE.Color(0x52c75a), new THREE.Color(0x36a547), new THREE.Color(0x7ee068)];
+const _pc = [new THREE.Color(0x198c38), new THREE.Color(0x45d654), new THREE.Color(0x2cb545), new THREE.Color(0x80f260)];
 function frondGeo(len, wid, droop, seed) {
   const pos = [], col = [];
   const P3 = (t) => new THREE.Vector3(0, -droop * t * t * len, t * len);
@@ -69,8 +69,8 @@ function dateBunches(top, seed) {
   const parts = [];
   for (let b = 0; b < 3; b++) {
     const a = b * 2.1 + seed, cx = top.x + Math.cos(a) * 0.38, cz = top.z + Math.sin(a) * 0.38;
-    parts.push(P.cyl(0.02, 0.03, 0.55, 6, 0xdfa635, { x: cx, y: top.y - 0.32, z: cz, rz: Math.cos(a) * 0.5, rx: -Math.sin(a) * 0.5 }));
-    for (let k = 0; k < 8; k++) parts.push(P.sph(0.072, k % 3 ? 0xf29c1c : 0xc96814, { x: cx + Math.cos(k * 2.4) * 0.11, y: top.y - 0.5 - (k % 4) * 0.07, z: cz + Math.sin(k * 2.4) * 0.11, sy: 1.35 }, 5, 3));
+    parts.push(P.cyl(0.02, 0.03, 0.55, 6, 0xebb02e, { x: cx, y: top.y - 0.32, z: cz, rz: Math.cos(a) * 0.5, rx: -Math.sin(a) * 0.5 }));
+    for (let k = 0; k < 8; k++) parts.push(P.sph(0.072, k % 3 ? 0xf7aa18 : 0xdc6812, { x: cx + Math.cos(k * 2.4) * 0.11, y: top.y - 0.5 - (k % 4) * 0.07, z: cz + Math.sin(k * 2.4) * 0.11, sy: 1.35 }, 5, 3));
   }
   return parts;
 }
@@ -80,11 +80,11 @@ function palm(x, z, h, y0, lean, seed, solid, leaves, s = 1) {
 }
 function bougainvillea(x, z, y0, r) {
   const p = [];
-  for (let i = 0; i < 5; i++) { const a = i * 1.26; p.push(P.sph(r * (0.6 + (i % 2) * 0.2), i % 2 ? 0x389c3b : 0x268230, { x: x + Math.cos(a) * r * 0.48, y: y0 + r * 0.52, z: z + Math.sin(a) * r * 0.48, sy: 0.8 }, 8, 6)); }
-  for (let i = 0; i < 12; i++) { const a = i * 2.39, rr = r * (0.68 + (i % 4) * 0.1); p.push(P.sph(r * 0.18, i % 3 ? 0xe8268c : 0xff6ec0, { x: x + Math.cos(a) * rr, y: y0 + r * (0.48 + (i % 5) * 0.12), z: z + Math.sin(a) * rr }, 5, 4)); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.26; p.push(P.sph(r * (0.6 + (i % 2) * 0.2), i % 2 ? 0x2da83c : 0x1e8a30, { x: x + Math.cos(a) * r * 0.48, y: y0 + r * 0.52, z: z + Math.sin(a) * r * 0.48, sy: 0.8 }, 8, 6)); }
+  for (let i = 0; i < 12; i++) { const a = i * 2.39, rr = r * (0.68 + (i % 4) * 0.1); p.push(P.sph(r * 0.19, i % 3 ? 0xf51c8f : 0xff62c4, { x: x + Math.cos(a) * rr, y: y0 + r * (0.48 + (i % 5) * 0.12), z: z + Math.sin(a) * rr }, 5, 4)); }
   return p;
 }
-function shrub(x, z, y0, r, col) { return [P.sph(r, col, { x, y: y0 + r * 0.6, z, sy: 0.75 }, 10, 8), P.sph(r * 0.7, col === 0x3f9a3a ? 0x58b84a : 0x3f9a3a, { x: x + r * 0.5, y: y0 + r * 0.5, z: z + r * 0.3, sy: 0.75 }, 8, 6)]; }
+function shrub(x, z, y0, r, col) { return [P.sph(r, col, { x, y: y0 + r * 0.6, z, sy: 0.75 }, 10, 8), P.sph(r * 0.7, col === 0x32ab3c ? 0x55cc49 : 0x32ab3c, { x: x + r * 0.5, y: y0 + r * 0.5, z: z + r * 0.3, sy: 0.75 }, 8, 6)]; }
 
 /* ---------- trackside & sidewalk street-life props ---------- */
 function bougainvilleaPlanter(x, z, y0, solid) {
