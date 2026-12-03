@@ -590,7 +590,21 @@ function makeHoverboard(boardId = 'sadu') {
   return g;
 }
 
-/* pickups */
+/* ---------- Upgraded glowing 3D power-ups ---------- */
+const _PICKUP_TEX = {};
+function x2BadgeTex() {
+  if (!_PICKUP_TEX.x2) {
+    _PICKUP_TEX.x2 = canvasTex(256, 256, (c) => {
+      const gr = c.createRadialGradient(104, 92, 12, 128, 128, 124);
+      gr.addColorStop(0, '#c678ff'); gr.addColorStop(0.55, '#8c3bd6'); gr.addColorStop(1, '#4f1b8c');
+      c.fillStyle = gr; c.beginPath(); c.arc(128, 128, 120, 0, TAU); c.fill();
+      c.lineWidth = 14; c.strokeStyle = '#ffdf42'; c.stroke();
+      textBlock(c, '2X', 128, 134, `bold 118px ${EN_FONT}`, '#ffe359', 'center', '#261042', 16);
+    }, false);
+  }
+  return _PICKUP_TEX.x2;
+}
+
 function makePickupMesh(type) {
   const g = new THREE.Group();
   const inner = new THREE.Group(); g.add(inner);
