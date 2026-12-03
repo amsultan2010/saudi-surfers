@@ -766,17 +766,23 @@ function facadeTexture(wM, hM, pal, shop, style) {
   }, false);
 }
 
+/* ---------- Overhead Riyadh Souq / Metro archway & highway signs ---------- */
 const SIGN_TEXTS = [
-  ['طريق الملك فهد', 'King Fahd Rd'], ['العليا', 'Olaya'], ['المركز المالي', 'KAFD'], ['الدائري الشمالي', 'Northern Ring Rd'],
-  ['طريق العروبة', 'Al Urubah Rd'], ['طريق التخصصي', 'Takhassusi St'], ['الدرعية', 'Diriyah'], ['مطار الملك خالد', 'KKIA Airport']
+  ['سوق الرياض', 'RIYADH SOUQ'], ['الدرعية', 'DIRIYAH'], ['محطة العليا', 'OLAYA STATION'],
+  ['طريق الملك فهد', 'KING FAHD RD'], ['المركز المالي', 'KAFD'], ['طريق العروبة', 'AL URUBAH RD'],
+  ['طريق التخصصي', 'TAKHASSUSI ST'], ['مطار الملك خالد', 'KKIA AIRPORT']
 ];
 function signTex(i) {
   const [ar, en] = SIGN_TEXTS[i % SIGN_TEXTS.length];
   return canvasTex(1024, 320, (g, W, H) => {
-    g.fillStyle = '#0d8a4a'; roundRect(g, 6, 6, W - 12, H - 12, 34); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 14; roundRect(g, 24, 24, W - 48, H - 48, 24); g.stroke();
-    textBlock(g, ar, W * 0.5, H * 0.38, `118px ${AR_FONT}`, '#ffffff');
-    textBlock(g, en.toUpperCase(), W * 0.5, H * 0.74, `64px ${EN_FONT}`, '#ffe066');
+    g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#0f9e55'], [1, '#086b38']]);
+    roundRect(g, 8, 8, W - 16, H - 16, 36); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 14; roundRect(g, 26, 26, W - 52, H - 52, 24); g.stroke();
+    // Subtle Saudi gold corner accents
+    g.fillStyle = '#ffd24c';
+    for (const [cx, cy] of [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]]) { g.beginPath(); g.arc(cx, cy, 8, 0, TAU); g.fill(); }
+    textBlock(g, ar, W * 0.5, H * 0.37, `bold 116px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,30,15,.45)', 8);
+    textBlock(g, en.toUpperCase(), W * 0.5, H * 0.74, `bold 62px ${EN_FONT}`, '#ffe366', 'center', 'rgba(0,30,15,.45)', 6);
   }, false);
 }
 function bridgeTex(ar, en) {
