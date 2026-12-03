@@ -153,6 +153,11 @@ function drawTrainFront(g, W, H, L) {
   g.beginPath(); g.moveTo(W * 0.60, H * 0.52); g.lineTo(W * 0.78, H * 0.13); g.lineTo(W * 0.85, H * 0.13); g.lineTo(W * 0.67, H * 0.52); g.fill();
   g.restore();
 
+  // Glowing LED amber bilingual destination board tucked into upper/lower visor
+  g.fillStyle = '#0d111a'; roundRect(g, W * 0.17, H * 0.51, W * 0.66, H * 0.115, 10); g.fill();
+  g.strokeStyle = '#3c485e'; g.lineWidth = 4; g.stroke();
+  textBlock(g, `${L.ar} · ${L.dest}`, W * 0.5, H * 0.57, `bold ${H * 0.068 | 0}px ${AR_FONT}`, '#ffbe2e');
+
 }
 function drawTrainRoof(g, W, H) {
   g.fillStyle = '#8e95a3'; g.fillRect(0, 0, W, H);
