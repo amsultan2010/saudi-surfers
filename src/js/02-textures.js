@@ -282,58 +282,140 @@ function drawTrainSide(g, W, H, L) {
 }
 
 function drawTrainFront(g, W, H, L) {
-  // Sleek aerodynamic white upper + vibrant line-color lower nose
+  // 1. Clean pearl-white shell base
   g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [
-    [0, '#ffffff'], [0.16, '#eef3f9'], [0.60, '#dce5f0'], [0.62, L.c], [0.84, L.c], [0.85, L.dk], [1, '#252b38']
+    [0, '#ffffff'], [0.55, '#f6f9fe'], [0.85, '#e8f0f9'], [1, '#cedae8']
   ]);
   g.fillRect(0, 0, W, H);
-  // Top line-color roof brow
-  g.fillStyle = L.c; g.fillRect(0, 0, W, H * 0.085);
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, W, H * 0.03);
 
-  // Curved dark panoramic windscreen surround (Subway Surfers + Riyadh Metro sleek look)
-  g.fillStyle = '#151c2b';
-  roundRect(g, W * 0.08, H * 0.11, W * 0.84, H * 0.45, 36);
+  // 2. Sculpted swept lower white cheek / bumper fairing shading (frames recessed central coupler bay)
+  g.fillStyle = fillLinearGrad(g, 0, H * 0.62, 0, H, [[0, '#ffffff'], [0.55, '#eef4fb'], [1, '#d3dfec']]);
+  g.fillRect(0, H * 0.62, W, H * 0.38);
+
+  // 3. Glossy jet-black upper domed roof brow arching smoothly across top
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H * 0.26, [[0, '#0a0f18'], [0.55, '#162033'], [1, '#0c121e']]);
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.lineTo(W, 0);
+  g.lineTo(W, H * 0.22);
+  g.quadraticCurveTo(W * 0.5, H * 0.14, 0, H * 0.22);
+  g.closePath();
   g.fill();
-  g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.stroke();
-
-  // Bright sky-reflective panoramic glass
-  g.fillStyle = fillLinearGrad(g, 0, H * 0.14, 0, H * 0.52, [
-    [0, '#8ad8ff'], [0.38, '#3897ed'], [0.76, '#1a57a3'], [1, '#103160']
+  // Glossy curved sky sheen along black roof brow
+  g.fillStyle = fillLinearGrad(g, 0, H * 0.02, 0, H * 0.13, [
+    [0, 'rgba(160,218,255,.28)'], [0.5, 'rgba(120,190,255,.10)'], [1, 'rgba(255,255,255,0)']
   ]);
-  roundRect(g, W * 0.12, H * 0.14, W * 0.76, H * 0.37, 26);
+  g.beginPath();
+  g.ellipse(W * 0.5, H * 0.075, W * 0.38, H * 0.048, 0, 0, TAU);
   g.fill();
-  // Diagonal white glass gloss slashes
-  g.save(); roundRect(g, W * 0.12, H * 0.14, W * 0.76, H * 0.37, 26); g.clip();
-  g.fillStyle = 'rgba(255,255,255,.48)';
-  g.beginPath(); g.moveTo(W * 0.16, H * 0.52); g.lineTo(W * 0.40, H * 0.13); g.lineTo(W * 0.54, H * 0.13); g.lineTo(W * 0.30, H * 0.52); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.22)';
-  g.beginPath(); g.moveTo(W * 0.60, H * 0.52); g.lineTo(W * 0.78, H * 0.13); g.lineTo(W * 0.85, H * 0.13); g.lineTo(W * 0.67, H * 0.52); g.fill();
+
+  // 4. Thin glossy black chin-shadow collar directly underneath the colored U-collar & feeding into coupler bay
+  g.fillStyle = '#0e131e';
+  g.beginPath();
+  g.moveTo(W * 0.02, H * 0.44);
+  g.bezierCurveTo(W * 0.04, H * 0.64, W * 0.18, H * 0.77, W * 0.50, H * 0.815);
+  g.bezierCurveTo(W * 0.82, H * 0.77, W * 0.96, H * 0.64, W * 0.98, H * 0.44);
+  g.lineTo(W * 0.94, H * 0.10);
+  g.lineTo(W * 0.06, H * 0.10);
+  g.closePath();
+  g.fill();
+
+  // 5. SIGNATURE BOLD LINE-COLORED U-SHAPED / V-SHAPED WRAPAROUND COLLAR (Iconic across all 3 Riyadh Metro photos!)
+  g.save();
+  g.fillStyle = fillLinearGrad(g, 0, H * 0.08, 0, H * 0.78, [
+    [0, L.c], [0.24, L.c], [0.74, L.c], [1, L.dk]
+  ]);
+  g.beginPath();
+  // Outer sweeping U/V curve hugging the left, bottom curve, and right cheeks
+  g.moveTo(W * 0.045, H * 0.065);
+  g.bezierCurveTo(W * 0.015, H * 0.32, W * 0.045, H * 0.56, W * 0.16, H * 0.675);
+  g.bezierCurveTo(W * 0.28, H * 0.76, W * 0.40, H * 0.785, W * 0.50, H * 0.79);
+  g.bezierCurveTo(W * 0.60, H * 0.785, W * 0.72, H * 0.76, W * 0.84, H * 0.675);
+  g.bezierCurveTo(W * 0.955, H * 0.56, W * 0.985, H * 0.32, W * 0.955, H * 0.065);
+  // Top transition back to inner windshield edge
+  g.lineTo(W * 0.845, H * 0.135);
+  g.bezierCurveTo(W * 0.865, H * 0.34, W * 0.82, H * 0.53, W * 0.71, H * 0.62);
+  g.bezierCurveTo(W * 0.62, H * 0.685, W * 0.55, H * 0.705, W * 0.50, H * 0.708);
+  g.bezierCurveTo(W * 0.45, H * 0.705, W * 0.38, H * 0.685, W * 0.29, H * 0.62);
+  g.bezierCurveTo(W * 0.18, H * 0.53, W * 0.135, H * 0.34, W * 0.155, H * 0.135);
+  g.closePath();
+  g.fill();
+  // Subtle glossy specular catchlights along both curved U-collar shoulders (stays saturated in daylight!)
+  g.clip();
+  g.fillStyle = 'rgba(255,255,255,.15)';
+  g.beginPath(); g.ellipse(W * 0.095, H * 0.27, W * 0.024, H * 0.16, -0.08, 0, TAU); g.fill();
+  g.beginPath(); g.ellipse(W * 0.905, H * 0.27, W * 0.024, H * 0.16, 0.08, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.14)';
+  g.beginPath(); g.ellipse(W * 0.50, H * 0.745, W * 0.22, H * 0.018, 0, 0, TAU); g.fill();
   g.restore();
 
-  // Glowing LED amber bilingual destination board tucked into upper/lower visor
-  g.fillStyle = '#0d111a'; roundRect(g, W * 0.17, H * 0.51, W * 0.66, H * 0.115, 10); g.fill();
-  g.strokeStyle = '#3c485e'; g.lineWidth = 4; g.stroke();
-  textBlock(g, `${L.ar} · ${L.dest}`, W * 0.5, H * 0.57, `bold ${H * 0.068 | 0}px ${AR_FONT}`, '#ffbe2e');
-
-  // Headlight pods + glowing warm halogen cores + ruby marker dots
-  for (const s of [-1, 1]) {
-    const hx = W * (0.5 + s * 0.31), hy = H * 0.725;
-    g.fillStyle = '#1d2433'; roundRect(g, hx - W * 0.12, hy - H * 0.055, W * 0.24, H * 0.11, 16); g.fill();
-    const gr = g.createRadialGradient(hx - s * 10, hy, 4, hx - s * 10, hy, W * 0.075);
-    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#fff4a8'); gr.addColorStop(1, '#ffb624');
-    g.fillStyle = gr; g.beginPath(); g.arc(hx - s * 12, hy, W * 0.06, 0, TAU); g.fill();
-    g.fillStyle = '#ff3830'; g.beginPath(); g.arc(hx + s * 28, hy, W * 0.028, 0, TAU); g.fill();
+  // 6. TALL GLOSSY BLACK PANORAMIC TEARDROP / SHIELD WINDSHIELD MASK
+  const shieldPath = (inset = 0) => {
+    const t = inset;
+    g.beginPath();
+    g.moveTo(W * (0.155 + t), H * (0.145 + t * 0.8));
+    g.quadraticCurveTo(W * 0.50, H * (0.115 + t * 0.8), W * (0.845 - t), H * (0.145 + t * 0.8));
+    g.bezierCurveTo(W * (0.855 - t), H * 0.36, W * (0.80 - t), H * 0.54, W * (0.695 - t * 0.8), H * (0.625 - t * 0.6));
+    g.quadraticCurveTo(W * 0.57, H * (0.70 - t * 0.8), W * 0.50, H * (0.704 - t * 0.8));
+    g.quadraticCurveTo(W * 0.43, H * (0.70 - t * 0.8), W * (0.305 + t * 0.8), H * (0.625 - t * 0.6));
+    g.bezierCurveTo(W * (0.20 + t), H * 0.54, W * (0.145 + t), H * 0.36, W * (0.155 + t), H * (0.145 + t * 0.8));
+    g.closePath();
+  };
+  // Deep jet-black shield bezel frame
+  g.fillStyle = '#070b12';
+  shieldPath(0);
+  g.fill();
+  // Glossy dark obsidian-sapphire panoramic windshield glass pane (unmistakably black-tinted like Photos 1, 2, 3!)
+  g.save();
+  shieldPath(0.034);
+  g.fillStyle = fillLinearGrad(g, 0, H * 0.14, 0, H * 0.67, [
+    [0, '#09101c'], [0.22, '#132640'], [0.55, '#0b182b'], [0.84, '#070f1c'], [1, '#0d192b']
+  ]);
+  g.fill();
+  g.clip();
+  // Subtle interior cab depth ribs (like Photo 3!)
+  g.strokeStyle = 'rgba(120,175,235,.13)';
+  g.lineWidth = 3;
+  for (const ix of [0.34, 0.43, 0.57, 0.66]) {
+    g.beginPath(); g.moveTo(W * ix, H * 0.24); g.lineTo(W * (0.5 + (ix - 0.5) * 0.62), H * 0.65); g.stroke();
   }
-  // Center Riyadh Metro emblem disc
-  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W * 0.5, H * 0.725, W * 0.072, 0, TAU); g.fill();
-  g.strokeStyle = L.dk; g.lineWidth = 6; g.stroke();
-  textBlock(g, String(L.id), W * 0.5, H * 0.73, `bold ${H * 0.09 | 0}px ${EN_FONT}`, L.dk);
+  // Sleek curved panoramic sky reflection gloss bands
+  g.fillStyle = 'rgba(145,212,255,.22)';
+  g.beginPath();
+  g.moveTo(W * 0.20, H * 0.64); g.lineTo(W * 0.45, H * 0.14);
+  g.lineTo(W * 0.56, H * 0.14); g.lineTo(W * 0.31, H * 0.64);
+  g.closePath(); g.fill();
+  g.fillStyle = 'rgba(220,242,255,.24)';
+  g.beginPath();
+  g.moveTo(W * 0.60, H * 0.64); g.lineTo(W * 0.77, H * 0.14);
+  g.lineTo(W * 0.82, H * 0.14); g.lineTo(W * 0.65, H * 0.64);
+  g.closePath(); g.fill();
+  // Sleek upper glowing white LED accent bracket (\_____/) + destination LED display (Photo 1!)
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = 5;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(W * 0.21, H * 0.175);
+  g.lineTo(W * 0.26, H * 0.225);
+  g.lineTo(W * 0.74, H * 0.225);
+  g.lineTo(W * 0.79, H * 0.175);
+  g.stroke();
+  g.fillStyle = 'rgba(5,8,15,.84)';
+  roundRect(g, W * 0.27, H * 0.165, W * 0.46, H * 0.056, 8);
+  g.fill();
+  textBlock(g, `${L.dest} · ${L.ar}`, W * 0.50, H * 0.194, `bold ${H * 0.040 | 0}px ${AR_FONT}`, '#ffe780');
+  // Single sleek diagonal windshield wiper parked cleanly left of center emblem (Photo 1!)
+  g.strokeStyle = '#06090f';
+  g.lineWidth = 6;
+  g.beginPath(); g.moveTo(W * 0.43, H * 0.65); g.lineTo(W * 0.27, H * 0.31); g.stroke();
+  g.strokeStyle = '#3d4a61';
+  g.lineWidth = 2;
+  g.beginPath(); g.moveTo(W * 0.428, H * 0.645); g.lineTo(W * 0.272, H * 0.315); g.stroke();
+  g.restore();
 
-  // Lower coupler & intake grille
-  g.fillStyle = '#1e232e'; roundRect(g, W * 0.26, H * 0.86, W * 0.48, H * 0.1, 8); g.fill();
-  g.fillStyle = '#475266';
-  for (let y = H * 0.885; y < H * 0.94; y += 11) g.fillRect(W * 0.30, y, W * 0.40, 4);
+  // Crisp white Riyadh Metro geometric arrow/chevron emblem centered clearly near lower windshield apex (Photo 3!)
+  drawRiyadhMetroEmblem(g, W * 0.50, H * 0.575, 24, '#ffffff');
+
 }
 
 function drawTrainRoof(g, W, H, L) {
