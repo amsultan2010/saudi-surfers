@@ -517,7 +517,20 @@ function makeStreetBuilding(design) {
     P.box(0.14, 2.0, 0.14, wood, { x: 2.1, y: h + 1.0, z: d * 0.2 + 1.4 })
   );
 
+  // 3D cantilevered bilingual shop blade sign jutting out into the sidewalk
+  const signZ = d * 0.34 * (seed % 2 ? 1 : -1);
+  det.push(
+    P.box(1.38, 0.07, 0.07, iron, { x: fx - 0.68, y: 5.42, z: signZ }),
+    P.box(0.9, 0.06, 0.06, iron, { x: fx - 0.42, y: 5.72, z: signZ, rz: -0.55 })
+  );
+  const bCol = SIGN_COLS[seed % SIGN_COLS.length];
+  const bladeMat = new THREE.MeshToonMaterial({ map: bladeSignTex(shop[0], shop[1], bCol), gradientMap: TOON_GRAD });
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.64, 0.08), [MAT.darkTrim, MAT.darkTrim, MAT.darkTrim, MAT.darkTrim, bladeMat, bladeMat]);
+  blade.position.set(fx - 0.74, 5.04, signZ);
+  g.add(blade);
+
   g.add(new THREE.Mesh(merge(det), MAT.toon));
+  if (glow.length) g.add(new THREE.Mesh(merge(glow), MAT.emissiveVC));
   g.userData = { len: d, w };
   return g;
 }
