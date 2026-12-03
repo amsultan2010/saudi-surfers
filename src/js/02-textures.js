@@ -53,6 +53,36 @@ function drawTrainSide(g, W, H, L) {
     g.lineTo(W * (sx + 0.042), H * 0.64); g.lineTo(W * (sx + 0.017), H * 0.85);
     g.closePath(); g.fill();
   }
+  // Continuous sleek dark charcoal window mask band
+  g.fillStyle = '#1b2436';
+  roundRect(g, W * 0.015, H * 0.14, W * 0.97, H * 0.44, 18);
+  g.fill();
+  g.strokeStyle = '#c8d4e3'; g.lineWidth = 4; g.stroke();
+
+  // Panoramic reflective passenger windows
+  const winCount = 8;
+  const padX = W * 0.032, usable = W - padX * 2, cell = usable / winCount;
+  for (let i = 0; i < winCount; i++) {
+    const cx = padX + (i + 0.5) * cell;
+    // Leave clean room for bi-parting doors at 25% and 75%
+    if (Math.abs(cx - W * 0.25) < W * 0.08 || Math.abs(cx - W * 0.75) < W * 0.08) continue;
+    const ww = cell * 0.82, wh = H * 0.34, wx = cx - ww / 2, wy = H * 0.19;
+    // Dark rubber seal frame
+    g.fillStyle = '#0e1420'; roundRect(g, wx - 6, wy - 6, ww + 12, wh + 12, 16); g.fill();
+    // Sky-gradient glass pane
+    g.fillStyle = fillLinearGrad(g, wx, wy, wx, wy + wh, [
+      [0, '#72ccff'], [0.42, '#3490e6'], [0.78, '#1b5399'], [1, '#123666']
+    ]);
+    roundRect(g, wx, wy, ww, wh, 12); g.fill();
+    // Crisp Subway Surfers diagonal white specular gloss
+    g.save(); roundRect(g, wx, wy, ww, wh, 12); g.clip();
+    g.fillStyle = 'rgba(255,255,255,.46)';
+    g.beginPath(); g.moveTo(wx + ww * 0.08, wy + wh); g.lineTo(wx + ww * 0.36, wy); g.lineTo(wx + ww * 0.54, wy); g.lineTo(wx + ww * 0.26, wy + wh); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.22)';
+    g.beginPath(); g.moveTo(wx + ww * 0.62, wy + wh); g.lineTo(wx + ww * 0.82, wy); g.lineTo(wx + ww * 0.90, wy); g.lineTo(wx + ww * 0.70, wy + wh); g.fill();
+    g.restore();
+  }
+
 }
 function drawTrainFront(g, W, H, L) {
   g.fillStyle = L.c; g.fillRect(0, 0, W, H);
