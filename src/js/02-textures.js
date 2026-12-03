@@ -416,6 +416,74 @@ function drawTrainFront(g, W, H, L) {
   // Crisp white Riyadh Metro geometric arrow/chevron emblem centered clearly near lower windshield apex (Photo 3!)
   drawRiyadhMetroEmblem(g, W * 0.50, H * 0.575, 24, '#ffffff');
 
+  // 7. ICONIC SLANTED TEARDROP LED HEADLIGHTS nestled along inner angled edges of black windshield shield (Photos 1, 2, 3!)
+  for (const s of [-1, 1]) {
+    g.save();
+    // Slanted teardrop housing following the shield contour
+    g.fillStyle = '#0d1320';
+    g.beginPath();
+    g.moveTo(W * (0.5 + s * 0.335), H * 0.33);
+    g.lineTo(W * (0.5 + s * 0.290), H * 0.38);
+    g.lineTo(W * (0.5 + s * 0.228), H * 0.575);
+    g.lineTo(W * (0.5 + s * 0.278), H * 0.595);
+    g.closePath();
+    g.fill();
+    // Crisp glowing white-cyan LED array core
+    const gx = W * (0.5 + s * 0.285);
+    g.fillStyle = fillLinearGrad(g, gx, H * 0.35, gx, H * 0.58, [
+      [0, '#ffffff'], [0.5, '#dff6ff'], [0.85, '#9ce2ff'], [1, '#ff9d2e']
+    ]);
+    g.beginPath();
+    g.moveTo(W * (0.5 + s * 0.322), H * 0.355);
+    g.lineTo(W * (0.5 + s * 0.296), H * 0.39);
+    g.lineTo(W * (0.5 + s * 0.242), H * 0.565);
+    g.lineTo(W * (0.5 + s * 0.268), H * 0.575);
+    g.closePath();
+    g.fill();
+    // Individual crisp LED cell bars inside teardrop array
+    g.strokeStyle = 'rgba(20,40,70,.35)';
+    g.lineWidth = 2;
+    for (let k = 1; k <= 5; k++) {
+      const t = k / 6;
+      const lx1 = W * (0.5 + s * lerp(0.322, 0.242, t));
+      const lx2 = W * (0.5 + s * lerp(0.296, 0.268, t));
+      const ly = H * lerp(0.36, 0.57, t);
+      g.beginPath(); g.moveTo(lx1, ly); g.lineTo(lx2, ly + 3); g.stroke();
+    }
+    g.restore();
+  }
+
+  // 8. Sculpted Swept White Lower Cheek Fairings + Recessed Matte Black Central Coupler Bay (Photos 2 & 3!)
+  // Recessed dark matte coupler cavity
+  g.fillStyle = '#10141c';
+  roundRect(g, W * 0.27, H * 0.775, W * 0.46, H * 0.165, 22);
+  g.fill();
+  g.strokeStyle = '#2d3647';
+  g.lineWidth = 4;
+  g.stroke();
+  // Subtle coupler bay interior bolts & brake sockets
+  g.fillStyle = '#2a3140';
+  g.fillRect(W * 0.32, H * 0.83, W * 0.36, H * 0.055);
+  g.fillStyle = '#5c687d';
+  for (const bx of [0.35, 0.65]) { g.beginPath(); g.arc(W * bx, H * 0.86, 8, 0, TAU); g.fill(); }
+  // Sculpted white lower chin lip & cheek bevel highlights framing the bay
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.moveTo(W * 0.22, H * 0.935);
+  g.quadraticCurveTo(W * 0.50, H * 0.975, W * 0.78, H * 0.935);
+  g.lineTo(W * 0.74, H * 0.968);
+  g.quadraticCurveTo(W * 0.50, H * 1.00, W * 0.26, H * 0.968);
+  g.closePath();
+  g.fill();
+  // Clean aerodynamic cheek contour lines on left & right white bumpers
+  g.strokeStyle = 'rgba(130,150,180,.35)';
+  g.lineWidth = 4;
+  for (const s of [-1, 1]) {
+    g.beginPath();
+    g.moveTo(W * (0.5 + s * 0.48), H * 0.62);
+    g.quadraticCurveTo(W * (0.5 + s * 0.30), H * 0.76, W * (0.5 + s * 0.24), H * 0.93);
+    g.stroke();
+  }
 }
 
 function drawTrainRoof(g, W, H, L) {
