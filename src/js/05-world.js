@@ -212,6 +212,13 @@ function buildWorld() {
     WORLD.shops.push({ g: obj, s: -1e9, len: p.len, w: p.w });
   }
   shuffleInPlace(WORLD.shops);
+
+  // backing Riyadh city fabric behind the corridor row (fills side alleys without blocking skyscrapers)
+  const addSide = (g, kind, w) => { g.visible = false; castAll(g); scene.add(g); WORLD.side.push({ g, s: -1e9, len: g.userData.len || 20, w, kind }); };
+  for (let i = 0; i < 16; i++) { const b = makeBackingBlock(i); addSide(b, 'block', b.userData.w * 0.5); }
+  for (let i = 0; i < 6; i++) addSide(makeVilla(i), 'villa', 10);
+  for (let i = 0; i < 4; i++) addSide(makeBillboard(i), 'billboard', 7);
+  shuffleInPlace(WORLD.side);
   const keys = ['fGlassBlue', 'fGlassTeal', 'fGlassSky', 'fGlassSilver', 'fGlassBronze', 'fGlassDark'];
   for (let i = 0; i < 30; i++) {
     const w = rand(18, 32), d = rand(18, 32), h = rand(40, 105);
