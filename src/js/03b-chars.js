@@ -382,6 +382,28 @@ function makeRunnerThobe(CM) {
     ],
     headParts: runnerFaceParts(skin)
   });
+  // Sporty Riyadh Desert Daypack (vibrant back-view silhouette; hides automatically when jetpack is active)
+  const pack = new THREE.Group();
+  pack.add(new THREE.Mesh(merge([
+    P.box(0.36, 0.42, 0.19, sand, { y: 0.35, z: 0.28 }),
+    P.sph(0.175, crim, { y: 0.53, z: 0.275, sx: 1.04, sy: 0.52, sz: 0.58 }, 20, 14),
+    // Sadu accent stripe across pack pocket
+    P.box(0.30, 0.17, 0.05, 0xfbf7ee, { y: 0.28, z: 0.38 }),
+    P.box(0.305, 0.045, 0.055, crim, { y: 0.31, z: 0.384 }),
+    P.box(0.305, 0.022, 0.056, 0x1b1a1f, { y: 0.265, z: 0.385 }),
+    // Brass flap buckles & top carry handle
+    P.box(0.04, 0.09, 0.03, 0x4a2c18, { x: -0.10, y: 0.45, z: 0.385 }),
+    P.box(0.04, 0.09, 0.03, 0x4a2c18, { x: 0.10, y: 0.45, z: 0.385 }),
+    P.box(0.05, 0.032, 0.036, gold, { x: -0.10, y: 0.41, z: 0.39 }),
+    P.box(0.05, 0.032, 0.036, gold, { x: 0.10, y: 0.41, z: 0.39 }),
+    P.tor(0.055, 0.014, 6, 16, Math.PI, 0x3b2a22, { y: 0.59, z: 0.27 }),
+    // Turquoise side desert flask tucked in mesh pocket
+    P.cyl(0.045, 0.045, 0.16, 14, 0x19a8a0, { x: 0.21, y: 0.30, z: 0.28 }),
+    P.cyl(0.025, 0.028, 0.03, 12, 0x22252e, { x: 0.21, y: 0.39, z: 0.28 })
+  ]), MAT.toon));
+  rig.torso.add(pack);
+  rig.pack = pack;
+  rig.tails = addHeadscarf(rig, CM.shemagh, false);
   return rig;
 }
 
