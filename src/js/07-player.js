@@ -203,12 +203,14 @@ function doJump() {
 }
 function stumble(why) {
   if (PL.invulnT > 0) return;
+  if (PL.pw.hover > 0) { PL.shake = Math.max(PL.shake, 0.22); SFX.land(); return; }
   if (PL.stumbleT > 0) { caught(); return; }
   PL.stumbleT = 3.4; PL.shake = Math.max(PL.shake, 0.35); SFX.stumble(); SFX.whistle(); if (window.buzz) buzz(60);
 }
 function caught() { die('caught'); }
 function crash(why) {
   if (PL.invulnT > 0) return;
+  if (PL.pw.hover > 0) { triggerHoverShield(); return; }
   PL.what = why;
   die('crash');
 }
