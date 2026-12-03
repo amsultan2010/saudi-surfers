@@ -988,6 +988,19 @@ function lmKAFD() {
   crys.position.set(66, 0, -18);
   g.add(crys);
 
+  // 3. KAFD GEOMETRIC SUN-SHADE LATTICE TOWER (front-left of cluster, clear of tracks)
+  const latTex = getKafdLatticeTex();
+  const lat = texBox(30, 232, 28, latTex, 2.5, 12, 65);
+  lat.position.set(-44, 116, 24);
+  g.add(lat);
+  // Sculpted chamfered crown & glowing cyan cap on Lattice Tower
+  arch.push(
+    P.box(32, 3.5, 30, 0xf6f3ea, { x: -44, y: 233.5, z: 24 }),
+    P.box(22, 16, 20, 0x3b7cb8, { x: -44, y: 243, z: 24 }),
+    P.box(25, 2.5, 23, 0xfbf8f0, { x: -44, y: 252, z: 24 })
+  );
+  glowCyan.push(P.box(32.8, 1.2, 30.8, 0x4ef4ff, { x: -44, y: 235.6, z: 24 }));
+
   g.add(new THREE.Mesh(merge(arch), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowCyan), lmAccentMat(0x4ef4ff)));
   g.add(new THREE.Mesh(merge(glowGold), lmAccentMat(0xffd858)));
