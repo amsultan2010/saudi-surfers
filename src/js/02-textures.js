@@ -747,47 +747,47 @@ function buildTextures() {
   // 7. Gleaming gold coin face (256x256 rich warm Subway Surfers gold + bold embossed star contrast)
   TEX.coin = canvasTex(256, 256, (g, W, H) => {
     // Edge rim band (sampled at u=0.02 for torus/cylinder rim) in rich burnished amber-gold
-    g.fillStyle = '#c26500'; g.fillRect(0, 0, W, H);
-    const gr = g.createRadialGradient(94, 80, 12, 128, 128, 126);
-    gr.addColorStop(0, '#ffe873'); gr.addColorStop(0.32, '#ffc21a'); gr.addColorStop(0.72, '#e88a00'); gr.addColorStop(1, '#b55600');
+    g.fillStyle = '#cc6600'; g.fillRect(0, 0, W, H);
+    const gr = g.createRadialGradient(92, 78, 12, 128, 128, 126);
+    gr.addColorStop(0, '#fff48c'); gr.addColorStop(0.32, '#ffd014'); gr.addColorStop(0.72, '#f29000'); gr.addColorStop(1, '#bd5600');
     g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 124, 0, TAU); g.fill();
     // Bold recessed dark-amber groove + crisp bright gold inner bevel ring
-    g.strokeStyle = '#8f3f00'; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 102, 0, TAU); g.stroke();
-    g.strokeStyle = '#ffdf5e'; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 92, 0, TAU); g.stroke();
+    g.strokeStyle = '#943c00'; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 102, 0, TAU); g.stroke();
+    g.strokeStyle = '#ffe866'; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 92, 0, TAU); g.stroke();
     // Subtle glossy diagonal specular band across face
     g.save(); g.beginPath(); g.arc(128, 128, 88, 0, TAU); g.clip();
-    g.fillStyle = 'rgba(255,248,200,.24)';
+    g.fillStyle = 'rgba(255,252,215,.30)';
     g.beginPath(); g.moveTo(28, 192); g.lineTo(142, 26); g.lineTo(182, 26); g.lineTo(68, 192); g.fill();
     g.restore();
     // High-contrast embossed 5-point Subway Surfers star (deep bronze drop shadow + rich gold face + crisp outline)
-    drawStarPath(g, 132, 136, 5, 70, 31); g.fillStyle = '#7a3300'; g.fill();
+    drawStarPath(g, 132, 136, 5, 70, 31); g.fillStyle = '#7d3000'; g.fill();
     drawStarPath(g, 128, 128, 5, 67, 30);
-    g.fillStyle = fillLinearGrad(g, 80, 68, 176, 188, [[0, '#ffef8a'], [0.42, '#ffc824'], [1, '#d47100']]);
+    g.fillStyle = fillLinearGrad(g, 80, 68, 176, 188, [[0, '#fff899'], [0.42, '#ffd41f'], [1, '#de7200']]);
     g.fill();
-    g.strokeStyle = '#994400'; g.lineWidth = 5; g.stroke();
+    g.strokeStyle = '#9e4200'; g.lineWidth = 5; g.stroke();
   }, false);
 
   // 8. Hoverboard deck textures (512x1024 crisp stylized art for 'sadu', 'falcon', 'metro')
   TEX.board = {
     sadu: canvasTex(512, 1024, (g, W, H) => {
-      g.fillStyle = '#c81d25'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#e0192b'; g.fillRect(0, 0, W, H);
       // Outer obsidian & gold border strips
-      g.fillStyle = '#1b1822'; g.fillRect(0, 0, 56, H); g.fillRect(W - 56, 0, 56, H);
-      g.fillStyle = '#f5b82e'; g.fillRect(56, 0, 24, H); g.fillRect(W - 80, 0, 24, H);
-      g.fillStyle = '#fff5e1'; g.fillRect(80, 0, 14, H); g.fillRect(W - 94, 0, 14, H);
+      g.fillStyle = '#181620'; g.fillRect(0, 0, 56, H); g.fillRect(W - 56, 0, 56, H);
+      g.fillStyle = '#ffc41a'; g.fillRect(56, 0, 24, H); g.fillRect(W - 80, 0, 24, H);
+      g.fillStyle = '#ffffff'; g.fillRect(80, 0, 14, H); g.fillRect(W - 94, 0, 14, H);
       // Traditional Saudi Sadu geometric spine diamonds
       for (let y = 76; y < H - 40; y += 116) {
-        g.fillStyle = '#fff5e1';
+        g.fillStyle = '#ffffff';
         g.beginPath(); g.moveTo(W / 2, y - 50); g.lineTo(W / 2 + 128, y); g.lineTo(W / 2, y + 50); g.lineTo(W / 2 - 128, y); g.closePath(); g.fill();
-        g.fillStyle = '#1b1822';
+        g.fillStyle = '#181620';
         g.beginPath(); g.moveTo(W / 2, y - 34); g.lineTo(W / 2 + 86, y); g.lineTo(W / 2, y + 34); g.lineTo(W / 2 - 86, y); g.closePath(); g.fill();
-        g.fillStyle = '#f5b82e';
+        g.fillStyle = '#ffc41a';
         g.beginPath(); g.moveTo(W / 2, y - 18); g.lineTo(W / 2 + 44, y); g.lineTo(W / 2, y + 18); g.lineTo(W / 2 - 44, y); g.closePath(); g.fill();
-        g.fillStyle = '#d62828';
+        g.fillStyle = '#e61c2e';
         g.beginPath(); g.arc(W / 2, y, 10, 0, TAU); g.fill();
       }
       // Subtle woven thread lines
-      g.fillStyle = 'rgba(255,255,255,.08)';
+      g.fillStyle = 'rgba(255,255,255,.09)';
       for (let y = 0; y < H; y += 8) g.fillRect(0, y, W, 2);
       // Nose/tail Sadu cross bands
       drawSaduPattern(g, 0, 18, W, 62);
@@ -795,34 +795,34 @@ function buildTextures() {
     }, false),
 
     falcon: canvasTex(512, 1024, (g, W, H) => {
-      g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#00a854'], [0.5, '#007a3d'], [1, '#004d26']]);
+      g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#00c45e'], [0.5, '#009144'], [1, '#005c2b']]);
       g.fillRect(0, 0, W, H);
       // Sweeping metallic gold rim rails
-      g.fillStyle = '#f5c542'; g.fillRect(0, 0, 44, H); g.fillRect(W - 44, 0, 44, H);
-      g.fillStyle = '#fff2b0'; g.fillRect(44, 0, 10, H); g.fillRect(W - 54, 0, 10, H);
+      g.fillStyle = '#ffd029'; g.fillRect(0, 0, 44, H); g.fillRect(W - 44, 0, 44, H);
+      g.fillStyle = '#fff5b8'; g.fillRect(44, 0, 10, H); g.fillRect(W - 54, 0, 10, H);
       // Stylized layered golden falcon wing chevrons
       for (let i = 0; i < 6; i++) {
         const y = 170 + i * 118;
-        g.fillStyle = i % 2 === 0 ? '#f5c542' : '#d99a1e';
+        g.fillStyle = i % 2 === 0 ? '#ffd029' : '#e6a010';
         g.beginPath();
         g.moveTo(W / 2, y - 48); g.lineTo(W - 64, y + 32); g.lineTo(W - 64, y + 72);
         g.lineTo(W / 2, y - 4); g.lineTo(64, y + 72); g.lineTo(64, y + 32);
         g.closePath(); g.fill();
       }
       // Central royal crest medallion
-      g.fillStyle = '#073b20'; g.beginPath(); g.arc(W / 2, H * 0.44, 118, 0, TAU); g.fill();
-      g.strokeStyle = '#ffdf6b'; g.lineWidth = 14; g.stroke();
-      textBlock(g, 'صقر', W / 2, H * 0.445, `bold 104px ${AR_FONT}`, '#ffdf6b', 'center', '#052915', 8);
+      g.fillStyle = '#054020'; g.beginPath(); g.arc(W / 2, H * 0.44, 118, 0, TAU); g.fill();
+      g.strokeStyle = '#ffe55c'; g.lineWidth = 14; g.stroke();
+      textBlock(g, 'صقر', W / 2, H * 0.445, `bold 104px ${AR_FONT}`, '#ffe55c', 'center', '#032914', 8);
     }, false),
 
     metro: canvasTex(512, 1024, (g, W, H) => {
-      g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#ffffff'], [0.5, '#e8f3fc'], [1, '#cfe4f7']]);
+      g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#ffffff'], [0.5, '#eef7ff'], [1, '#d8ecfc']]);
       g.fillRect(0, 0, W, H);
       // Carbon nose & tail grip pads
-      g.fillStyle = '#1b2436'; g.fillRect(0, 0, W, 150); g.fillRect(0, H - 150, W, 150);
-      // Neon cyan edge rails
-      g.fillStyle = '#0ea5e9'; g.fillRect(0, 0, 38, H); g.fillRect(W - 38, 0, 38, H);
-      g.fillStyle = '#7dd3fc'; g.fillRect(38, 0, 12, H); g.fillRect(W - 50, 0, 12, H);
+      g.fillStyle = '#141c2c'; g.fillRect(0, 0, W, 150); g.fillRect(0, H - 150, W, 150);
+      // Electric cyan edge rails
+      g.fillStyle = '#00aaff'; g.fillRect(0, 0, 38, H); g.fillRect(W - 38, 0, 38, H);
+      g.fillStyle = '#7ee0ff'; g.fillRect(38, 0, 12, H); g.fillRect(W - 50, 0, 12, H);
       // All 6 Riyadh Metro line racing stripes running down the deck
       const sw = 36, startX = W / 2 - sw * 3;
       for (let i = 0; i < 6; i++) {
@@ -830,10 +830,10 @@ function buildTextures() {
         g.fillRect(startX + i * sw + 3, 120, sw - 6, H - 240);
       }
       // Crisp futuristic center visor badge
-      g.fillStyle = '#151f33'; roundRect(g, 92, H * 0.41, W - 184, 152, 34); g.fill();
-      g.strokeStyle = '#38bdf8'; g.lineWidth = 10; g.stroke();
+      g.fillStyle = '#111a2e'; roundRect(g, 92, H * 0.41, W - 184, 152, 34); g.fill();
+      g.strokeStyle = '#38ccff'; g.lineWidth = 10; g.stroke();
       textBlock(g, 'مترو', W / 2, H * 0.465, `bold 74px ${AR_FONT}`, '#ffffff');
-      textBlock(g, 'RIYADH METRO', W / 2, H * 0.52, `bold 32px ${EN_FONT}`, '#7dd3fc');
+      textBlock(g, 'RIYADH METRO', W / 2, H * 0.52, `bold 32px ${EN_FONT}`, '#7ee0ff');
     }, false)
   };
 
@@ -897,12 +897,12 @@ function buildTextures() {
       for (let r = 0; r < 4; r++) g.fillRect(0, r * 64 + 56, W, 8);
     });
   };
-  glass('fGlassBlue', '#3e9ee8', '#a9dcff', '#e9f6ff');
-  glass('fGlassTeal', '#25bdb0', '#a2f0e6', '#effffb');
-  glass('fGlassDark', '#34588c', '#7fa6d8', '#dfeaff');
-  glass('fGlassBronze', '#d9a35a', '#ffe0a8', '#fff3dc');
-  glass('fGlassSilver', '#9fb2c8', '#eef4fa', '#ffffff');
-  glass('fGlassSky', '#74bcee', '#e6f6ff', '#ffffff');
+  glass('fGlassBlue', '#2898f2', '#9ee0ff', '#f2faff');
+  glass('fGlassTeal', '#10c9b8', '#98faf0', '#f0fffc');
+  glass('fGlassDark', '#2b5ca3', '#7cb3f0', '#e6f0ff');
+  glass('fGlassBronze', '#e8a445', '#ffe39e', '#fff6e0');
+  glass('fGlassSilver', '#96b4d4', '#f2f7fc', '#ffffff');
+  glass('fGlassSky', '#54b8f5', '#e6f7ff', '#ffffff');
   for (const k of ['fGlassBlue', 'fGlassTeal', 'fGlassDark', 'fGlassBronze', 'fGlassSilver', 'fGlassSky']) TEX[k + 'N'] = TEX[k];
 }
 
