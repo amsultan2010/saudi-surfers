@@ -208,6 +208,26 @@ function catenaryPortal(z, solid, glow) {
   // small warm beacon on outer truss corners
   for (const s of [-1, 1]) glow.push(P.sph(0.06, 0xffe49c, { x: s * 4.85, y: yBeam - 0.16, z: z + 0.14 }, 6, 4));
 }
+function cafeSet(x, z, y0, seed, solid) {
+  const cols = [0x0b9a68, 0xe04235, 0x1d78c8, 0xe88a1a];
+  const col = cols[seed % cols.length];
+  // round marble table + pedestal + brass dallah pot
+  solid.push(
+    P.cyl(0.28, 0.34, 0.06, 10, 0x2e343d, { x, y: y0 + 0.03, z }),
+    P.cyl(0.05, 0.06, 0.74, 8, 0x2e343d, { x, y: y0 + 0.4, z }),
+    P.cyl(0.52, 0.52, 0.06, 12, 0xf7efe0, { x, y: y0 + 0.78, z }),
+    P.cyl(0.05, 0.08, 0.22, 8, 0xe2a82e, { x: x + 0.12, y: y0 + 0.92, z: z + 0.05 })
+  );
+  // two bistro chairs
+  for (const dz of [-0.66, 0.66]) {
+    solid.push(
+      P.box(0.42, 0.06, 0.42, 0x8f562e, { x, y: y0 + 0.46, z: z + dz }),
+      P.box(0.42, 0.46, 0.06, 0x8f562e, { x, y: y0 + 0.72, z: z + dz + Math.sign(dz) * 0.18 }),
+      P.cyl(0.04, 0.04, 0.46, 6, 0x2e343d, { x: x - 0.15, y: y0 + 0.23, z: z + dz - 0.14 }),
+      P.cyl(0.04, 0.04, 0.46, 6, 0x2e343d, { x: x + 0.15, y: y0 + 0.23, z: z + dz + 0.14 })
+    );
+  }
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
