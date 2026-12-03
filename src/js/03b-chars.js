@@ -302,6 +302,18 @@ function addHeadscarf(rig, clothMat, goldAgal) {
     P.sph(0.028, goldAgal ? 0xe5b324 : 0x131318, { x: -0.04, y: 0.16, z: 0.275 }, 10, 8),
     P.sph(0.028, goldAgal ? 0xe5b324 : 0x131318, { x: 0.04, y: 0.16, z: 0.275 }, 10, 8)
   ];
+  if (goldAgal) {
+    // Royal gold metallic thread bands wrapped around the black Agal
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * TAU;
+      const cx = Math.cos(a) * 0.236, cz = Math.sin(a) * 0.236;
+      const dy = -cz * Math.sin(0.10);
+      agalParts.push(
+        P.tor(0.039, 0.011, 6, 14, TAU, 0xf2c53d, { x: cx, y: 0.475 + dy, z: cz, ry: -a }),
+        P.tor(0.039, 0.011, 6, 14, TAU, 0xf2c53d, { x: cx, y: 0.532 + dy, z: cz, ry: -a })
+      );
+    }
+  }
   rig.head.add(new THREE.Mesh(merge(agalParts), MAT.toon));
   return [];
 }
