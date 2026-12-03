@@ -86,12 +86,13 @@ function toast(ar, en, bonus) {
   $('#toastAr').textContent = ar; $('#toastEn').textContent = en; $('#toastBonus').textContent = bonus; $('#toastBonus').hidden = !bonus;
   const t = $('#toast'); t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); G.toastT = 2.8;
 }
-function hudFlash(txt) { const f = $('#flash'); f.textContent = txt; f.classList.remove('show'); void f.offsetWidth; f.classList.add('show'); G.flashT = 1.0; }
+function hudFlash(txt) { const f = $('#flash'); f.textContent = txt; f.classList.remove('show'); void f.offsetWidth; f.classList.add('show'); G.flashT = 1.05; }
 window.onLandmark = (info) => {
   if (G.state !== 'run' && G.state !== 'intro') return;
   PL.baseMult = Math.min(PL.baseMult + 1, 30);
   toast(info.ar, info.en, `Landmark bonus · x${PL.baseMult}`);
   SFX.power();
+  emitFX(PL.x, PL.y + 2.0, -(PL.s + 4), 0xffd21f, 22, 'burst');
 };
 
 /* flow */
