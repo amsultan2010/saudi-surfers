@@ -628,17 +628,31 @@ function makeRunner(outfitId = 'thobe') {
 }
 
 function makeGuard() {
-  // Saudi police: khaki uniform, black beret with gold badge, sunglasses, black duty belt, green rank slides
-  const skin = 0xb37c52, khaki = 0xc8b27f, khakiDk = 0xa6905c, beret = 0x1b1b20, gold = 0xe0b84a, blk = 0x141418;
+  // Upgraded Saudi Police Officer: crisp olive-navy uniform, gold epaulettes, chest badge,
+  // shoulder radio mic, peaked cap with emblem, heavy duty belt, expressive mustache/brows, sturdy boots
+  const skin = 0xb87f54, shirt = 0x5c6d4a, shirtDk = 0x455336, pants = 0x2c362c;
+  const capCol = 0x263228, em = 0x0e7c3e, gold = 0xebb928, goldHi = 0xffe27a, blk = 0x15171e;
   const rig = buildRig({
-    hipY: 1.02, pants: khakiDk, pantsLow: khakiDk, skin, sleeve: khaki, lowerArm: khaki, cuff: khakiDk,
-    legX: 0.15, legR: 0.12, thLen: 0.44, shLen: 0.44,
-    shX: 0.42, shY: 0.54, armR: 0.1, upLen: 0.32, loLen: 0.3, neckY: 0.66,
+    hipY: 1.0, pants, pantsLow: pants, skin, sleeve: shirt, lowerArm: shirt, cuff: shirtDk,
+    legX: 0.155, legR: 0.125, thLen: 0.43, shLen: 0.42,
+    shX: 0.43, shY: 0.54, armR: 0.105, upLen: 0.31, loLen: 0.29, neckY: 0.65,
+    armUpperExtra: (side) => [
+      // Saudi police emerald-and-gold sleeve shield patch + rank chevrons
+      P.box(0.024, 0.095, 0.08, em, { x: side * 0.102, y: -0.07 }),
+      P.box(0.028, 0.055, 0.048, gold, { x: side * 0.104, y: -0.07 }),
+      P.box(0.024, 0.016, 0.068, gold, { x: side * 0.10, y: -0.155 }),
+      P.box(0.024, 0.016, 0.068, gold, { x: side * 0.10, y: -0.18 })
+    ],
     foot: (y) => [
-      lathe([[0, -0.02], [0.12, -0.02], [0.125, 0.1], [0, 0.11]], blk, { y: y - 0.02 }),
-      P.sph(0.12, blk, { y: y - 0.06, z: -0.08, sx: 1.0, sy: 0.65, sz: 1.75 }, 20, 14),
-      P.cyl(0.13, 0.13, 0.05, 28, 0x070709, { y: y - 0.12, z: -0.07, sz: 1.65 }),
-      ...[0, 1, 2].map((k) => P.box(0.1, 0.012, 0.012, 0x3a3a44, { y: y + 0.0 - k * 0.025, z: -0.17 + k * 0.035 }))
+      // Sturdy polished tactical combat boots (sole flush at y - 0.11 -> ground y = 0)
+      lathe([[0, 0.0], [0.122, 0.0], [0.132, 0.11], [0, 0.12]], blk, { y: y - 0.01 }),
+      P.tor(0.128, 0.02, 8, 22, TAU, 0x252834, { y: y + 0.095, rx: Math.PI / 2 }),
+      P.sph(0.122, blk, { y: y - 0.042, z: -0.08, sx: 1.02, sy: 0.68, sz: 1.82 }, 20, 14),
+      // Reinforced glossy toe cap
+      P.sph(0.098, 0x1f232e, { y: y - 0.05, z: -0.20, sx: 0.96, sy: 0.56, sz: 0.95 }, 16, 12),
+      // Chunky gripped boot outsole
+      P.cyl(0.138, 0.142, 0.04, 26, 0x0a0b0e, { y: y - 0.09, z: -0.075, sz: 1.78, sx: 0.96 }),
+      ...[0, 1, 2].map((k) => P.box(0.105, 0.013, 0.014, 0x45495a, { y: y + 0.015 - k * 0.024, z: -0.175 + k * 0.032 }))
     ],
     hipParts: [
       lathe([[0, 0.12], [0.33, 0.12], [0.34, 0.0], [0.3, -0.12], [0, -0.12]], khakiDk, { sz: 0.8 }),
