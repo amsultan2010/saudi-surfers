@@ -497,6 +497,26 @@ function makeStreetBuilding(design) {
     );
   }
 
+  // warm glowing wall lanterns flanking storefront
+  for (const lz of [-aw * 0.42, aw * 0.42]) {
+    det.push(
+      P.box(0.36, 0.06, 0.06, iron, { x: fx - 0.18, y: 3.35, z: lz }),
+      P.cone(0.15, 0.16, 6, iron, { x: fx - 0.32, y: 3.32, z: lz })
+    );
+    glow.push(P.cyl(0.1, 0.08, 0.24, 6, 0xffee99, { x: fx - 0.32, y: 3.12, z: lz }));
+  }
+
+  // rooftop details (visible when riding on train roofs!)
+  det.push(
+    P.box(1.6, 1.0, 1.2, 0xd8cfc0, { x: 0.4, y: h + 0.5, z: -d * 0.22 }),
+    P.box(0.1, 0.72, 0.72, 0x3b424d, { x: -0.42, y: h + 0.5, z: -d * 0.22 }),
+    P.box(2.8, 0.14, 3.2, woodLt, { x: 0.8, y: h + 2.05, z: d * 0.2 }),
+    P.box(0.14, 2.0, 0.14, wood, { x: -0.5, y: h + 1.0, z: d * 0.2 - 1.4 }),
+    P.box(0.14, 2.0, 0.14, wood, { x: -0.5, y: h + 1.0, z: d * 0.2 + 1.4 }),
+    P.box(0.14, 2.0, 0.14, wood, { x: 2.1, y: h + 1.0, z: d * 0.2 - 1.4 }),
+    P.box(0.14, 2.0, 0.14, wood, { x: 2.1, y: h + 1.0, z: d * 0.2 + 1.4 })
+  );
+
   g.add(new THREE.Mesh(merge(det), MAT.toon));
   g.userData = { len: d, w };
   return g;
