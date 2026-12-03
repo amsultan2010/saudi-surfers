@@ -413,32 +413,44 @@ function buildEnvMaterials() {
   MAT.towerVC = new THREE.MeshLambertMaterial({ vertexColors: true });
 }
 
-/* shop block (used sparingly by the roadside) */
+/* ---------- close-up Riyadh corridor buildings (front facade at local x = -w/2) ---------- */
+function bladeSignTex(ar, en, bg) {
+  return canvasTex(256, 128, (g, W, H) => {
+    g.fillStyle = bg; roundRect(g, 4, 4, W - 8, H - 8, 16); g.fill();
+    g.strokeStyle = '#fff5d6'; g.lineWidth = 6; roundRect(g, 10, 10, W - 20, H - 20, 12); g.stroke();
+    textBlock(g, ar, W * 0.5, H * 0.38, `46px ${AR_FONT}`, '#ffffff');
+    textBlock(g, en.toUpperCase(), W * 0.5, H * 0.76, `24px ${EN_FONT}`, '#ffe066');
+  }, false);
+}
 function makeStreetBuilding(design) {
-  const { w, h, d, pal, shop, style } = design;
+  const { w, h, d, pal, shop, style, seed = 0 } = design;
+  const g = new THREE.Group();
   const tex = facadeTexture(d, h, pal, shop, style);
   const mat = new THREE.MeshToonMaterial({ map: tex, gradientMap: TOON_GRAD, vertexColors: true });
   const box = new THREE.BoxGeometry(w, h, d);
   const ART = (u1) => [0, u1, 0.125, 1], PATCH = [0.05, 0.3, 0.02, 0.1];
   remapUV(box, [ART(1), ART(1), PATCH, PATCH, ART(Math.min(1, w / d)), ART(Math.min(1, w / d))]);
   box.translate(0, h / 2, 0);
-  const parts = [tint(box, 0xffffff)];
-  const det = [];
-  for (const sx of [-1, 1]) {
-    const fx = sx * (w / 2);
-    const n = Math.max(3, Math.round(d / 1.5));
-    for (let i = 0; i < n; i++) det.push(P.cone(0.5, 1.0, 4, pal.dark, { x: fx - sx * 0.3, y: h + 0.45, z: -d / 2 + (i + 0.5) * d / n, ry: Math.PI / 4 }));
-    det.push(P.box(0.5, 0.35, d + 0.3, pal.trim, { x: fx - sx * 0.2, y: h, z: 0 }));
-    const aw = Math.min(d * 0.66, 9.5), na = 8;
-    const awCol = [0x0b9e4f, 0xe53935, 0x1d6fd1, 0xff8f00][shop[1].length % 4];
-    for (let i = 0; i < na; i++) {
-      const b = new THREE.BoxGeometry(1.5, 0.08, aw / na);
-      xf(b, { rz: sx * 0.42 }); xf(b, { x: fx + sx * 0.68, y: 4.55, z: -aw / 2 + (i + 0.5) * aw / na });
-      det.push(tint(b, i % 2 ? 0xffffff : awCol));
-    }
+  g.add(new THREE.Mesh(tint(box, 0xffffff), mat));
+
+  const det = [], glow = [];
+  const fx = -w / 2; // track-facing facade
+  const wallHex = new THREE.Color(pal.wall).getHex();
+  const trimHex = new THREE.Color(pal.trim).getHex();
+  const darkHex = new THREE.Color(pal.dark).getHex();
+  const wood = 0x6e3f20, woodLt = 0x9b5c30, iron = 0x262c36;
+
+  // plinth base & exterior stone entrance steps (like Screenshot 1)
+  det.push(P.box(0.28, 0.55, d + 0.16, trimHex, { x: fx - 0.1, y: 0.28 }));
+  const stepZ = seed % 2 ? d * 0.18 : -d * 0.18;
+  for (let k = 0; k < 3; k++) {
+    det.push(P.box(0.88 - k * 0.22, 0.18, 2.2, 0xe6d6bc, { x: fx - 0.44 + k * 0.11, y: 0.09 + k * 0.18, z: stepZ }));
   }
-  for (const g of det) { uvConst(g, 0.9, 0.05); parts.push(g); }
-  return new THREE.Mesh(merge(parts), mat);
+  det.push(P.box(0.08, 0.9, 0.08, iron, { x: fx - 0.82, y: 0.48, z: stepZ - 1.05 }), P.box(0.08, 0.9, 0.08, iron, { x: fx - 0.82, y: 0.48, z: stepZ + 1.05 }));
+
+  g.add(new THREE.Mesh(merge(det), MAT.toon));
+  g.userData = { len: d, w };
+  return g;
 }
 function lowDesigns() {
   const out = [], styles = ['mash', 'arch', 'shut'];
