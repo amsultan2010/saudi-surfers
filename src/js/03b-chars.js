@@ -150,6 +150,7 @@ function buildRig(o) {
   const M = MAT.toon;
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
+  const boardAnchor = new THREE.Group(); root.add(boardAnchor);
   const hips = new THREE.Group(); hips.position.y = o.hipY; body.add(hips);
   hips.add(new THREE.Mesh(merge(o.hipParts), M));
   const torso = new THREE.Group(); torso.position.y = 0.1; hips.add(torso);
@@ -158,21 +159,31 @@ function buildRig(o) {
   head.add(new THREE.Mesh(merge(o.headParts), M));
   const arm = (side) => {
     const sh = new THREE.Group(); sh.position.set(side * o.shX, o.shY, 0); torso.add(sh);
-    sh.add(new THREE.Mesh(merge(limb(o.armR, o.armR * 0.9, o.upLen, o.sleeve)), M));
+    const upParts = [...limb(o.armR, o.armR * 0.9, o.upLen, o.sleeve)];
+    if (o.armUpperExtra) upParts.push(...o.armUpperExtra(side));
+    sh.add(new THREE.Mesh(merge(upParts), M));
     const el = new THREE.Group(); el.position.y = -o.upLen; sh.add(el);
-    el.add(new THREE.Mesh(merge([...limb(o.armR * 0.9, o.armR * 0.82, o.loLen, o.lowerArm),
-      P.tor(o.armR * 0.85, o.armR * 0.16, 8, 24, TAU, o.cuff || o.lowerArm, { y: -o.loLen + 0.02, rx: Math.PI / 2 }),
-      ...handParts(o.armR * 0.95, o.skin, side, -o.loLen - 0.02)]), M));
+    const loParts = [
+      ...limb(o.armR * 0.9, o.armR * 0.8, o.loLen, o.lowerArm),
+      P.tor(o.armR * 0.86, o.armR * 0.18, 8, 24, TAU, o.cuff || o.lowerArm, { y: -o.loLen + 0.025, rx: Math.PI / 2 }),
+      ...handParts(o.armR * 0.96, o.skin, side, -o.loLen - 0.015, o.glove)
+    ];
+    if (o.armLowerExtra) loParts.push(...o.armLowerExtra(side, -o.loLen));
+    el.add(new THREE.Mesh(merge(loParts), M));
     return { sh, el };
   };
   const leg = (side) => {
     const hp = new THREE.Group(); hp.position.set(side * o.legX, -0.04, 0); hips.add(hp);
-    hp.add(new THREE.Mesh(merge(limb(o.legR, o.legR * 0.92, o.thLen, o.pants)), M));
+    const thParts = [...limb(o.legR, o.legR * 0.92, o.thLen, o.pants)];
+    if (o.legUpperExtra) thParts.push(...o.legUpperExtra(side, -o.thLen));
+    hp.add(new THREE.Mesh(merge(thParts), M));
     const kn = new THREE.Group(); kn.position.y = -o.thLen; hp.add(kn);
-    kn.add(new THREE.Mesh(merge([...limb(o.legR * 0.92, o.legR * 0.82, o.shLen, o.pantsLow), ...o.foot(-o.shLen)]), M));
+    const shParts = [...limb(o.legR * 0.92, o.legR * 0.82, o.shLen, o.pantsLow), ...o.foot(-o.shLen, side)];
+    if (o.legLowerExtra) shParts.push(...o.legLowerExtra(side, -o.shLen));
+    kn.add(new THREE.Mesh(merge(shParts), M));
     return { hp, kn };
   };
-  return { root, body, hips, torso, head, aL: arm(-1), aR: arm(1), lL: leg(-1), lR: leg(1), o };
+  return { root, body, boardAnchor, hips, torso, head, aL: arm(-1), aR: arm(1), lL: leg(-1), lR: leg(1), o };
 }
 
 function makeRunner() {
