@@ -7,6 +7,12 @@ const LINES = [
   { id: 5, name: 'Green',  c: '#22b84f', dk: '#137d33', hi: '#6be68d', dest: 'MUSEUM',    ar: 'المتحف' },
   { id: 6, name: 'Purple', c: '#9a4ce0', dk: '#6526a3', hi: '#c78cff', dest: 'KAFD',      ar: 'كافد' }
 ];
+const FREIGHT_START = 7;
+const FREIGHT_STYLES = [
+  { id: 7, name: 'Basalt', c: '#b84230', hi: '#d85a44', dk: '#7a261a', rim: '#5e1a12', cargo: 'gravel', label: 'شحن الرياض · 07' },
+  { id: 8, name: 'Dates',  c: '#247d7f', hi: '#3aa3a5', dk: '#154e50', rim: '#0e3a3c', cargo: 'crates', label: 'تمور نجد · 08' },
+  { id: 9, name: 'Spices', c: '#cf8828', hi: '#eba844', dk: '#8c5412', rim: '#693c0a', cargo: 'sacks',  label: 'سوق الرياض · 09' }
+];
 const AR_FONT = "'Lalezar','Geeza Pro','Noto Kufi Arabic',sans-serif";
 const EN_FONT = "'Lilita One','Arial Rounded MT Bold','Trebuchet MS',sans-serif";
 const TEX = {};
