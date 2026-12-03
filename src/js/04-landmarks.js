@@ -376,14 +376,36 @@ function lmKingdom() {
   const glassMat = lmGlassMat('kingdomGlass', getKingdomTex(), { shininess: 105, specular: 0xe6f7ff, emissive: 0x1e4472, emissiveIntensity: 0.28 });
   g.add(new THREE.Mesh(geo, glassMat));
 
-  const by = 0.89 * H, bx = inn * Math.pow((by - h0) / (H - h0), 1 / 2.2);
-  g.add(new THREE.Mesh(merge([P.box(bx * 2 + 3, 5, 12, 0x6f8196, { y: by }), P.box(bx * 2 + 3, 0.8, 12.6, 0xd7e0ea, { y: by - 2.8 }), P.box(bx * 2 + 3, 0.8, 12.6, 0xd7e0ea, { y: by + 2.8 })]), MAT.lamb));
-  // curved mall podium
-  const pod = [];
-  pod.push(P.geo(new THREE.CylinderGeometry(78, 78, 22, 48, 1, false, -Math.PI * 0.55, Math.PI * 1.1), 0xe9e4da, { y: 11, z: 18 }));
-  pod.push(P.geo(new THREE.CylinderGeometry(79, 79, 5, 48, 1, true, -Math.PI * 0.55, Math.PI * 1.1), 0x6f8fae, { y: 15, z: 18 }));
-  pod.push(P.geo(new THREE.CylinderGeometry(80, 80, 1.5, 48, 1, false, -Math.PI * 0.55, Math.PI * 1.1), 0xf7f4ee, { y: 22.6, z: 18 }));
-  g.add(new THREE.Mesh(merge(pod), MAT.lamb));
+  // Luminous cyan/turquoise parabolic contour ribs + outer flank fins + Sky Bridge
+  const metalParts = [];
+  const glowParts = [];
+  for (const sg of [-1, 1]) {
+    const rimPts = [], ledPts = [];
+    for (let i = -28; i <= 28; i++) {
+      const x = inn * i / 28, y = archY(x), z = sg * (DEP * lens(x) + 0.35);
+      rimPts.push(new THREE.Vector3(x, y, z));
+      ledPts.push(new THREE.Vector3(x * 0.985, y + 0.3, z + sg * 0.45));
+    }
+    metalParts.push(tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts), 64, 1.05, 8, false), 0xeaf4ff));
+    glowParts.push(tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ledPts), 64, 0.72, 8, false), 0x3beeff));
+  }
+  // Outer tapered vertical aluminum spine ribs on both flanks + illuminated horn tips
+  for (const sx of [-1, 1]) {
+    const edgePts = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, y = 20 + (H - 20) * t;
+      edgePts.push(new THREE.Vector3(sx * (outer(y / H) + 0.45), y, 0));
+    }
+    metalParts.push(tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePts), 32, 1.1, 8, false), 0xf2f7fc));
+    // Twin horn crest caps
+    const topX = sx * ((top + inn) * 0.5);
+    metalParts.push(P.box(top - inn + 1.4, 2.2, DEP * lens(topX) * 2.05, 0xf2f7fc, { x: topX, y: H + 0.8 }));
+    glowParts.push(P.box(top - inn + 1.8, 1.1, DEP * lens(topX) * 2.15, 0x5ef2ff, { x: topX, y: H + 2.1 }));
+  }
+
+  g.add(new THREE.Mesh(merge(metalParts), lmArchMat()));
+  g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0x46f0ff)));
+
   g.scale.setScalar(LSC);
   g.userData = { ar: 'برج المملكة', en: 'Kingdom Centre · 302 m', short: 'Kingdom Centre', x: 78, color: '#00a3e0' };
   return g;
