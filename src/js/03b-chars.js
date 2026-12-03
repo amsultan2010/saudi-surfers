@@ -483,21 +483,36 @@ function attachRunnerGear(rig) {
   const shd = new THREE.Mesh(GEO.shadow, MAT.shadow); shd.scale.set(1.25, 1, 1.45); shd.renderOrder = 1; rig.shadow = shd;
 }
 
-/* ---------- footwear builders (sole bottom aligned cleanly at y - 0.11 -> ground y = 0) ---------- */
+/* ---------- high-poly stylized footwear (sole bottom flush at y - 0.11 -> ground y = 0) ---------- */
 function sandalFoot(y, cuffCol, soleCol, strapCol, buckleCol, skin) {
-  return [
-    lathe([[0.0, -0.01], [0.102, -0.01], [0.112, 0.08], [0.0, 0.09]], cuffCol, { y: y + 0.01, sz: 0.88 }),
-    P.sph(0.086, skin, { y: y - 0.04, z: -0.06, sx: 1.05, sy: 0.56, sz: 1.85 }, 18, 12),
-    ...[-0.044, -0.015, 0.015, 0.044].map((tx, i) => P.sph(0.022, skin, { x: tx, y: y - 0.055, z: -0.205 + Math.abs(i - 1.5) * 0.012 }, 8, 6)),
-    // Sporty cushioned midsole + stitched leather outsole
-    P.cyl(0.128, 0.132, 0.036, 26, 0xf2eee6, { y: y - 0.075, z: -0.068, sz: 1.82, sx: 0.88 }),
-    P.cyl(0.13, 0.13, 0.024, 26, soleCol, { y: y - 0.10, z: -0.068, sz: 1.84, sx: 0.89 }),
-    // Double traditional cross-straps + metallic clasp
-    P.tor(0.088, 0.025, 8, 20, Math.PI, strapCol, { y: y - 0.068, z: -0.118, sx: 1.12 }),
-    P.tor(0.088, 0.025, 8, 20, Math.PI, strapCol, { y: y - 0.068, z: -0.008, sx: 1.12 }),
-    P.box(0.055, 0.02, 0.045, buckleCol, { y: y - 0.036, z: -0.118 })
+  const leatherLt = new THREE.Color(strapCol).lerp(new THREE.Color(0xf0c28b), 0.28).getHex();
+  const soleShape = roundedRectShape(0.22, 0.42, 0.10);
+  const footParts = [
+    // Draped thobe trouser cuff above ankle
+    sculptLathe([[0, -0.005], [0.098, -0.005], [0.108, 0.085], [0, 0.095]], cuffCol, { y: y + 0.012, sz: 0.88 }, 28),
+    // Sculpted barefoot arch, heel & instep
+    P.sph(0.082, skin, { y: y - 0.036, z: -0.055, sx: 0.98, sy: 0.56, sz: 1.78 }, 22, 16),
+    P.sph(0.072, skin, { y: y - 0.044, z: 0.045, sx: 0.92, sy: 0.62, sz: 0.95 }, 16, 12),
+    // 5 contoured individual toes (big toe slightly fuller)
+    ...[[-0.046, 0.024, -0.198], [-0.020, 0.020, -0.208], [0.005, 0.019, -0.205], [0.028, 0.018, -0.196], [0.048, 0.016, -0.184]].map(([tx, tr, tz]) =>
+      P.sph(tr, skin, { x: tx, y: y - 0.054, z: tz, sy: 0.82, sz: 1.15 }, 12, 10)
+    ),
+    // Contoured cushioned leather footbed + beveled dark stitched outsole
+    P.extrude(soleShape, 0.036, 0.012, 0xf2ece0, { y: y - 0.076, z: -0.068, rx: Math.PI / 2 }, 3, 10),
+    P.extrude(soleShape, 0.024, 0.008, soleCol, { y: y - 0.100, z: -0.068, rx: Math.PI / 2 }, 2, 10),
+    // Layered traditional stitched Saudi leather straps (arched & beveled)
+    P.tor(0.090, 0.024, 10, 24, Math.PI, strapCol, { y: y - 0.068, z: -0.122, sx: 1.12 }),
+    P.tor(0.092, 0.010, 8, 24, Math.PI, leatherLt, { y: y - 0.064, z: -0.122, sx: 1.12 }),
+    P.tor(0.090, 0.024, 10, 24, Math.PI, strapCol, { y: y - 0.066, z: -0.012, sx: 1.12 }),
+    P.tor(0.092, 0.010, 8, 24, Math.PI, leatherLt, { y: y - 0.062, z: -0.012, sx: 1.12 }),
+    // Center connecting leather bridge + metallic gold buckle clasp
+    P.rbox(0.048, 0.022, 0.12, 0.012, strapCol, { y: y - 0.030, z: -0.068 }, 0.006, 2),
+    P.rbox(0.056, 0.022, 0.046, 0.010, buckleCol, { y: y - 0.024, z: -0.122 }, 0.006, 2),
+    P.box(0.024, 0.026, 0.018, strapCol, { y: y - 0.024, z: -0.122 })
   ];
+  return footParts;
 }
+
 function sneakerFoot(y, upperCol, accentCol) {
   return [
     // Striped athletic sock peeking above high-top collar
