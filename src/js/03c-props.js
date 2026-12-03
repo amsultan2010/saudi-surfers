@@ -882,7 +882,21 @@ function makeBridge(i) {
       P.cyl(0.95, 1.1, yDeck, 14, 0xdcd0bb, { x: s * 15.5, y: yDeck / 2, z: -D / 2 })
     );
   }
+  // upper bridge deck parapets + Riyadh Metro blue stripe + ornamental bridge lamps
+  parts.push(
+    P.box(W, 0.28, D + 0.5, 0x1d9bf0, { y: yDeck + 0.08, z: -D / 2 }),
+    P.box(W, 1.15, 0.42, 0xdcc7a4, { y: yTop + 0.52, z: -0.22 }),
+    P.box(W, 1.15, 0.42, 0xdcc7a4, { y: yTop + 0.52, z: -D + 0.22 }),
+    P.box(W, 0.22, 0.56, 0xf4ead8, { y: yTop + 1.16, z: -0.22 }),
+    P.box(W, 0.22, 0.56, 0xf4ead8, { y: yTop + 1.16, z: -D + 0.22 })
+  );
+  const glow = [];
+  for (const lx of [-5.8, 5.8]) {
+    parts.push(P.cyl(0.08, 0.1, 2.4, 8, 0x262e3a, { x: lx, y: yTop + 2.3, z: -0.22 }));
+    glow.push(P.sph(0.2, 0xfff0a6, { x: lx, y: yTop + 3.55, z: -0.22 }, 8, 6));
+  }
   g.add(new THREE.Mesh(merge(parts), MAT.toon));
+  g.add(new THREE.Mesh(merge(glow), MAT.emissiveVC));
   g.userData.len = D;
   return g;
 }
