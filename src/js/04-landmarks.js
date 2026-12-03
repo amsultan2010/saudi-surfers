@@ -957,6 +957,32 @@ function lmKAFD() {
   peak.rotateY(Math.PI / 8); peak.translate(0, H * 0.992, 0);
   g.add(new THREE.Mesh(flatGeo(shaft), pmat), new THREE.Mesh(flatGeo(crown), pmat), new THREE.Mesh(flatGeo(peak), pmat));
 
+  // PIF Tower 8 raised silver-white vertical & converging crown corner ribs + sky-lobby collars
+  for (let k = 0; k < 8; k++) {
+    const a = Math.PI / 8 + k * Math.PI / 4, ca = Math.cos(a), sa = Math.sin(a);
+    const pBase = new THREE.Vector3(ca * R * 1.04, 0, sa * R * 1.04);
+    const pSh = new THREE.Vector3(ca * R * 0.94, H * 0.83, sa * R * 0.94);
+    const pCr = new THREE.Vector3(ca * R * 0.48, H * 0.975, sa * R * 0.48);
+    const pPk = new THREE.Vector3(ca * R * 0.14, H * 1.01, sa * R * 0.14);
+    arch.push(
+      strutBetween(pBase, pSh, 1.0, 1.2, 6, 0xedf4fc),
+      strutBetween(pSh, pCr, 0.9, 1.0, 6, 0xf6faff),
+      strutBetween(pCr, pPk, 0.65, 0.85, 6, 0xffffff)
+    );
+  }
+  for (const [fy, fr] of [[H * 0.30, R * 1.00], [H * 0.60, R * 0.97], [H * 0.83, R * 0.95]]) {
+    arch.push(P.cyl(fr + 0.8, fr + 0.8, 3.2, 8, 0xeaf2fa, { y: fy, ry: Math.PI / 8 }));
+  }
+  arch.push(
+    P.cyl(R * 0.48, R * 0.48, 2.4, 8, 0xf2f7fc, { y: H * 0.976, ry: Math.PI / 8 }),
+    P.cyl(0.5, 1.5, 32, 8, 0xf8fbff, { y: H + 19 })
+  );
+  glowGold.push(
+    P.tor(R * 0.94, 0.85, 6, 8, TAU, 0xffd54f, { y: H * 0.83, rx: Math.PI / 2, rz: Math.PI / 8 }),
+    P.tor(R * 0.49, 0.85, 6, 8, TAU, 0xffe270, { y: H * 0.976, rx: Math.PI / 2, rz: Math.PI / 8 }),
+    P.sph(2.1, 0xfff3b0, { y: H + 35 }, 10, 8)
+  );
+
   g.add(new THREE.Mesh(merge(arch), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowCyan), lmAccentMat(0x4ef4ff)));
   g.add(new THREE.Mesh(merge(glowGold), lmAccentMat(0xffd858)));
