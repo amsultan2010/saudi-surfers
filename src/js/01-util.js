@@ -172,6 +172,16 @@ function fillLinearGrad(g, x0, y0, x1, y1, stops) {
   for (const [p, col] of stops) gr.addColorStop(p, col);
   return gr;
 }
+function drawStarPath(g, cx, cy, spikes, rOut, rIn, rot = -Math.PI / 2) {
+  g.beginPath();
+  for (let i = 0; i < spikes * 2; i++) {
+    const a = rot + i * Math.PI / spikes;
+    const r = i % 2 ? rIn : rOut;
+    const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+    if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+  }
+  g.closePath();
+}
 // Box with UVs scaled to real metres so a repeating facade texture keeps its window size.
 function boxScaledUV(w, h, d, unitX, unitY) {
   const g = new THREE.BoxGeometry(w, h, d);
