@@ -1047,6 +1047,23 @@ function lmKAFD() {
   addSkywalk(0, 0, 66, -18, 118);
   addSkywalk(66, -18, 42, 42, 78);
 
+  // 8. KAFD TERRACED WADI PODIUM & ORIGAMI CRYSTALLINE CONFERENCE CENTER
+  // Centered at x = +22, width = 230 -> local x in [-93, +137] -> world x >= 108 - 61 = +47m (100% clear of corridor!)
+  arch.push(
+    P.box(232, 5.5, 236, 0xd8c6a8, { x: 22, y: 2.75, z: 10 }),
+    P.box(214, 6.5, 214, 0xefe5d2, { x: 22, y: 8.5, z: 10 }),
+    P.box(218, 1.8, 218, 0xfbf8f0, { x: 22, y: 12.2, z: 10 }),
+    // Sunken Wadi oasis garden promenade strips across the terraced plaza
+    P.box(160, 1.4, 16, 0x3eb05a, { x: 16, y: 12.6, z: 66 }),
+    P.box(14, 1.4, 120, 0x32a3c4, { x: -18, y: 12.6, z: 18 }),
+    // Origami crystalline faceted KAFD Conference Pavilion facing the tracks
+    P.box(88, 13, 34, 0x7cbde8, { x: 8, y: 18.5, z: 88 }),
+    P.box(92, 2.2, 38, 0xf4f9ff, { x: 8, y: 25.5, z: 88 })
+  );
+  for (let i = 0; i < 8; i++) {
+    arch.push(P.cone(13.5, 26 + (i % 2) * 8, 3, i % 2 ? 0xa9dcff : 0xf2f8ff, { x: -28 + i * 10.5, y: 31 + (i % 2) * 3, z: 88, ry: i * 0.55 }));
+  }
+
   g.add(new THREE.Mesh(merge(arch), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowCyan), lmAccentMat(0x4ef4ff)));
   g.add(new THREE.Mesh(merge(glowGold), lmAccentMat(0xffd858)));
