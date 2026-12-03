@@ -499,6 +499,10 @@ function buildTextures() {
         g.lineTo(W / 2, y - 4); g.lineTo(64, y + 72); g.lineTo(64, y + 32);
         g.closePath(); g.fill();
       }
+      // Central royal crest medallion
+      g.fillStyle = '#073b20'; g.beginPath(); g.arc(W / 2, H * 0.44, 118, 0, TAU); g.fill();
+      g.strokeStyle = '#ffdf6b'; g.lineWidth = 14; g.stroke();
+      textBlock(g, 'صقر', W / 2, H * 0.445, `bold 104px ${AR_FONT}`, '#ffdf6b', 'center', '#052915', 8);
     }, false)
   };
 
