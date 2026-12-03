@@ -450,7 +450,20 @@ function lmKingdom() {
     P.box(span + 0.8, 0.7, 14.4, 0x8cf6ff, { y: by + 3.85 })
   );
 
+  // Grand Riyadh Kingdom Mall curved limestone & glass podium
+  const pod = [];
+  // Stepped travertine plaza plinth
+  pod.push(P.geo(new THREE.CylinderGeometry(81, 83, 4.5, 48, 1, false, -Math.PI * 0.56, Math.PI * 1.12), 0xe6dac4, { y: 2.25, z: 16 }));
+  // Main sweeping curved alabaster podium body
+  pod.push(P.geo(new THREE.CylinderGeometry(76, 77, 19, 48, 1, false, -Math.PI * 0.54, Math.PI * 1.08), 0xf4efe4, { y: 13.5, z: 16 }));
+  // Recessed cerulean clerestory & mall display glass bands
+  pod.push(P.geo(new THREE.CylinderGeometry(76.8, 76.8, 5.2, 48, 1, true, -Math.PI * 0.53, Math.PI * 1.06), 0x3a82c4, { y: 15.5, z: 16 }));
+  pod.push(P.geo(new THREE.CylinderGeometry(77.3, 77.3, 4.0, 48, 1, true, -Math.PI * 0.53, Math.PI * 1.06), 0x5caae8, { y: 7.5, z: 16 }));
+  // Sculpted overhanging cornice & parapet cap
+  pod.push(P.geo(new THREE.CylinderGeometry(78.5, 78.5, 2.2, 48, 1, false, -Math.PI * 0.55, Math.PI * 1.10), 0xfbf8f2, { y: 23.6, z: 16 }));
+  // Colonnade pilasters & landscaped oasis planters curving along the podium front
   g.add(new THREE.Mesh(merge(metalParts), lmArchMat()));
+  g.add(new THREE.Mesh(merge(pod), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0x46f0ff)));
 
   g.scale.setScalar(LSC);
