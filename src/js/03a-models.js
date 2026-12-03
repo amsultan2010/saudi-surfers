@@ -135,6 +135,21 @@ function carDetailGeo(L, y0, top, lc, ld) {
     );
   }
 
+  // Ribbed dark rubber concertina gangway connecting coupled cars
+  for (let k = 0; k < 6; k++) {
+    u.push(P.box(1.76 - (k % 2) * 0.10, 2.28, 0.07, k % 2 ? 0x222632 : 0x3d4352, { y: 1.72, z: -L - 0.04 - k * 0.07 }));
+  }
+
+  // Sleek low-profile roof HVAC / AC pods (kept flush at y <= 3.38 so roof-running never clips!)
+  for (const zc of [-L * 0.27, -L * 0.73]) {
+    u.push(
+      P.rbox(1.36, 0.14, 2.10, 0.05, 0x9aa4b4, { y: top + 0.24, z: zc }),
+      P.box(1.16, 0.04, 1.84, 0x525c6e, { y: top + 0.30, z: zc })
+    );
+    for (let g = 0; g < 5; g++) {
+      u.push(P.box(1.06, 0.025, 0.08, 0xcbd5e1, { y: top + 0.325, z: zc - 0.64 + g * 0.32 }));
+    }
+  }
   return merge(u);
 }
 function buildSharedGeos() {
