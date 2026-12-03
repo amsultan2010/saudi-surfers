@@ -37,6 +37,21 @@ function tint(g, color) {
   g.setAttribute('color', new THREE.BufferAttribute(a, 3));
   return g;
 }
+function roundedRectShape(w, h, r) {
+  const rr = Math.min(r, w * 0.48, h * 0.48);
+  const hw = w / 2, hh = h / 2;
+  const s = new THREE.Shape();
+  s.moveTo(-hw + rr, -hh);
+  s.lineTo(hw - rr, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + rr);
+  s.lineTo(hw, hh - rr);
+  s.quadraticCurveTo(hw, hh, hw - rr, hh);
+  s.lineTo(-hw + rr, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - rr);
+  s.lineTo(-hw, -hh + rr);
+  s.quadraticCurveTo(-hw, -hh, -hw + rr, -hh);
+  return s;
+}
 // part constructors: colour + transform
 const P = {
   box: (w, h, d, col, t) => xf(tint(new THREE.BoxGeometry(w, h, d), col), t),
