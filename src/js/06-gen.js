@@ -101,6 +101,15 @@ function coinRamp(lane, sRampStart, roofLen) {
 function coinDuckLine(lane, sBarrier) {
   coinLine(lane, sBarrier - 6, 5, 3, 0.65);
 }
+function coinLaneArc(fromLane, toLane, s0, len, y = DIM.ROOF + 1.0, hop = 0.7) {
+  const n = Math.max(5, Math.min(8, Math.round(len / 2.2)));
+  const x0 = LX(fromLane), x1 = LX(toLane);
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1);
+    const su = smooth(u);
+    addCoin(lerp(x0, x1, su), y + Math.sin(u * Math.PI) * hop, s0 + u * len);
+  }
+}
 
 function clearObjects() {
   for (const t of OBJ.trains) for (const c of t.cars) releaseCar(t.line, c);
