@@ -480,8 +480,13 @@ function buildSharedGeos() {
     P.box(0.10, 0.10, 0.28, 0x262a34, { x: 1.0, y: 1.90, z: -0.02 })
   );
   GEO.highFrame = merge(hf);
-  GEO.highSign = new THREE.BoxGeometry(2.3, 1.05, 0.14); GEO.highSign.translate(0, 1.9, 0);
-  GEO.highBar = new THREE.BoxGeometry(2.7, 0.36, 0.2); GEO.highBar.translate(0, 2.65, 0);
+  GEO.highLamps = merge([
+    P.sph(0.18, 0xffffff, { x: -1.22, y: 3.28 }, 14, 12),
+    P.sph(0.18, 0xffffff, { x: 1.22, y: 3.28 }, 14, 12)
+  ]);
+  GEO.highSign = new THREE.BoxGeometry(2.30, 1.06, 0.14); GEO.highSign.translate(0, 1.90, 0);
+  GEO.highBar = new THREE.BoxGeometry(2.74, 0.38, 0.22); GEO.highBar.translate(0, 2.66, 0);
+
   // coin: star faces toward the camera; rim mapped to the gold edge of the texture
   const coin = new THREE.CylinderGeometry(0.44, 0.44, 0.13, 36, 1);
   const cuv = coin.attributes.uv, nSide = 37 * 2;
