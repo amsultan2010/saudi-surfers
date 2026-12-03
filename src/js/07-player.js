@@ -480,27 +480,34 @@ function updateCamera(dt, mode, t) {
   const asp = camera.aspect, port = asp < 1;
   const baseFov = port ? 62 : 54;
   if (mode === 'title') {
-    // in front of the runner, looking back down the street (Subway Surfers style start screen)
-    const tx = port ? 0.9 : 1.6, ty = port ? 2.7 : 2.5, tz = -(P_.s + (port ? 6.4 : 5.6));
+    // hero view in front of the runner + hoverboard, framing the Riyadh corridor and skyscrapers cleanly above the wardrobe dock
+    const tx = port ? 0.55 : 1.4, ty = port ? 2.25 : 2.05, tz = -(P_.s + (port ? 7.4 : 7.0));
     camera.position.set(damp(camera.position.x, tx, 3, dt), damp(camera.position.y, ty, 3, dt), damp(camera.position.z, tz, 3, dt));
-    camera.lookAt(port ? 0.2 : -0.9, port ? 2.5 : 2.6, -(P_.s - 30));
-    camera.fov = damp(camera.fov, port ? 64 : 50, 3, dt);
+    camera.lookAt(port ? 0.08 : -0.4, port ? 0.55 : 0.65, -(P_.s - 30));
+    camera.fov = damp(camera.fov, port ? 62 : 53, 3, dt);
+    P_.camBank = damp(P_.camBank, 0, 6, dt);
   } else {
     P_.camX = damp(P_.camX, P_.x * 0.92, 9, dt);
-    const refY = P_.pw.jetpack > 0 ? P_.y - 1.4 : P_.groundY + Math.max(0, P_.y - P_.groundY) * 0.3;
-    P_.camY = damp(P_.camY, refY, 4.5, dt);
-    const back = port ? 7.9 : 7.8, up = port ? 5.3 : 5.1;
+    const onRoof = P_.groundY > 1.5 ? 1 : 0;
+    P_.camRoof = damp(P_.camRoof, onRoof, 4.5, dt);
+    const refY = P_.pw.jetpack > 0 ? P_.y - 1.3 : P_.groundY + Math.max(0, P_.y - P_.groundY) * 0.32;
+    P_.camY = damp(P_.camY, refY, 5.2, dt);
+    const back = (port ? 8.1 : 7.9) + P_.camRoof * 0.65 + (P_.pw.hover > 0 ? 0.35 : 0);
+    const up = (port ? 5.35 : 5.15) + P_.camRoof * 0.55;
     let cx = P_.camX, cy = P_.camY + up, cz = -(P_.s - back);
     if (P_.shake > 0) { P_.shake = Math.max(0, P_.shake - dt); const a = P_.shake * 0.5; cx += (Math.random() - 0.5) * a; cy += (Math.random() - 0.5) * a; }
     if (mode === 'intro') {
       // swing from the front of the runner round to behind him
       const k = smooth(clamp(G.introT / 0.9, 0, 1));
       const ang = Math.PI * (1 - k);
-      const r = lerp(port ? 6.4 : 5.6, back, k);
-      camera.position.set(cx + Math.sin(ang) * r * 0.35, lerp(2.6, cy, k), -(P_.s + Math.cos(ang) * -r) );
+      const r = lerp(port ? 7.4 : 7.0, back, k);
+      camera.position.set(cx + Math.sin(ang) * r * 0.35, lerp(2.25, cy, k), -(P_.s + Math.cos(ang) * -r));
     } else camera.position.set(cx, cy, cz);
-    camera.lookAt(P_.camX, P_.camY + 1.0, -(P_.s + 13));
-    camera.fov = damp(camera.fov, baseFov + (P_.pw.jetpack > 0 ? 5 : 0) + (P_.speed - 18) * 0.12, 3, dt);
+    camera.lookAt(P_.camX, P_.camY + 1.15 + P_.camRoof * 0.35, -(P_.s + 14.5));
+    P_.camBank = damp(P_.camBank, -P_.lean * 0.14, 10, dt);
+    if (Math.abs(P_.camBank) > 0.0005) camera.rotateZ(P_.camBank);
+    const fovBoost = (P_.pw.jetpack > 0 ? 6 : 0) + (P_.pw.hover > 0 ? 3.5 : 0) + Math.max(0, P_.speed - 18) * 0.14;
+    camera.fov = damp(camera.fov, baseFov + fovBoost, 3.2, dt);
   }
   camera.updateProjectionMatrix();
 }
