@@ -514,25 +514,48 @@ function sandalFoot(y, cuffCol, soleCol, strapCol, buckleCol, skin) {
 }
 
 function sneakerFoot(y, upperCol, accentCol) {
-  return [
-    // Striped athletic sock peeking above high-top collar
-    P.cyl(0.09, 0.092, 0.07, 18, 0xfbfaf6, { y: y + 0.055 }),
-    P.tor(0.092, 0.012, 6, 18, TAU, accentCol, { y: y + 0.065, rx: Math.PI / 2 }),
-    // Padded high-top ankle collar
-    P.tor(0.105, 0.032, 10, 22, TAU, 0xffffff, { y: y + 0.015, rx: Math.PI / 2 }),
-    P.cyl(0.102, 0.11, 0.095, 22, upperCol, { y: y - 0.02 }),
-    // Chunky sculpted sneaker upper & toe box
-    P.sph(0.118, upperCol, { y: y - 0.042, z: -0.065, sx: 1.0, sy: 0.66, sz: 1.88 }, 20, 14),
-    P.sph(0.102, 0xffffff, { y: y - 0.052, z: -0.185, sx: 1.0, sy: 0.56, sz: 1.05 }, 16, 12),
-    // Side stripe swoosh accents
-    P.box(0.018, 0.042, 0.16, accentCol, { x: -0.11, y: y - 0.048, z: -0.055, rx: -0.14 }),
-    P.box(0.018, 0.042, 0.16, accentCol, { x: 0.11, y: y - 0.048, z: -0.055, rx: -0.14 }),
-    // Crisp laces across tongue
-    ...[0, 1, 2].map((k) => P.box(0.095, 0.014, 0.018, 0xffffff, { y: y - 0.002 - k * 0.02, z: -0.115 - k * 0.025 })),
-    // Thick vulcanized white midsole + dark rubber tread
-    P.cyl(0.138, 0.142, 0.044, 28, 0xfafaf8, { y: y - 0.08, z: -0.072, sz: 1.85, sx: 0.92 }),
-    P.cyl(0.139, 0.139, 0.018, 28, 0x222530, { y: y - 0.105, z: -0.072, sz: 1.86, sx: 0.93 })
+  const upperDk = new THREE.Color(upperCol).multiplyScalar(0.75).getHex();
+  const soleShape = roundedRectShape(0.25, 0.45, 0.115);
+  const parts = [
+    // Ribbed athletic crew sock peeking cleanly above high-top collar
+    P.cyl(0.088, 0.092, 0.08, 22, 0xfcfbf6, { y: y + 0.06 }),
+    P.tor(0.091, 0.012, 8, 22, TAU, accentCol, { y: y + 0.074, rx: Math.PI / 2 }),
+    P.tor(0.091, 0.009, 8, 22, TAU, upperCol, { y: y + 0.052, rx: Math.PI / 2 }),
+    // Sculpted padded high-top collar + rear heel pull loop
+    P.tor(0.104, 0.034, 12, 26, TAU, 0xffffff, { y: y + 0.018, rx: Math.PI / 2 }),
+    P.tor(0.095, 0.014, 8, 24, TAU, upperDk, { y: y + 0.036, rx: Math.PI / 2 }),
+    P.tor(0.026, 0.009, 6, 14, Math.PI, accentCol, { y: y + 0.042, z: 0.112, ry: Math.PI / 2 }),
+    // Chunky sculpted Subway Surfers upper vamp, padded tongue & heel counter
+    sculptLathe([[0, -0.055], [0.112, -0.045], [0.106, 0.02], [0.098, 0.04], [0, 0.04]], upperCol, { y: y - 0.012 }, 26),
+    P.sph(0.120, upperCol, { y: y - 0.038, z: -0.068, sx: 1.00, sy: 0.68, sz: 1.88 }, 24, 18),
+    // Sculpted rounded rubber toe-cap (crisp white pop)
+    P.sph(0.106, 0xfcfcf8, { y: y - 0.048, z: -0.192, sx: 1.02, sy: 0.54, sz: 1.06 }, 20, 14),
+    // Heel stabilizer wrap + gold side badge
+    P.sph(0.112, upperDk, { y: y - 0.042, z: 0.062, sx: 1.01, sy: 0.68, sz: 0.88 }, 18, 14),
+    // Curved padded sneaker tongue
+    P.rbox(0.098, 0.11, 0.034, 0.03, 0xffffff, { y: y + 0.028, z: -0.095, rx: -0.45 }, 0.012, 2),
+    // Bold angled side chevron / speed stripe
+    ...[-1, 1].flatMap((sx) => [
+      P.rbox(0.020, 0.042, 0.175, 0.008, accentCol, { x: sx * 0.112, y: y - 0.046, z: -0.055, rx: -0.16 }, 0.006, 2),
+      P.rbox(0.022, 0.018, 0.145, 0.005, 0xffd21f, { x: sx * 0.114, y: y - 0.032, z: -0.06, rx: -0.16 }, 0.004, 2)
+    ]),
+    // Sculpted criss-cross tube laces + tiny metallic eyelets
+    ...[0, 1, 2, 3].flatMap((k) => {
+      const ly = y + 0.018 - k * 0.022, lz = -0.106 - k * 0.024;
+      return [
+        tubeCurve([[-0.050, ly, lz], [0, ly + 0.012, lz - 0.012], [0.050, ly, lz]], 0.0095, 0xffffff, null, 10, 6, false, true),
+        P.sph(0.009, 0xd4dbe6, { x: -0.056, y: ly, z: lz + 0.004 }, 6, 4),
+        P.sph(0.009, 0xd4dbe6, { x: 0.056, y: ly, z: lz + 0.004 }, 6, 4)
+      ];
+    }),
+    // Thick chunky vulcanized white midsole with racing foxing stripe
+    P.extrude(soleShape, 0.046, 0.014, 0xfafaf8, { y: y - 0.078, z: -0.074, rx: Math.PI / 2 }, 3, 12),
+    P.extrude(roundedRectShape(0.256, 0.456, 0.118), 0.010, 0.003, upperCol, { y: y - 0.068, z: -0.074, rx: Math.PI / 2 }, 2, 10),
+    // Gripped dark rubber outsole + bright crimson/gold sole flash visible when sprinting!
+    P.extrude(soleShape, 0.018, 0.006, 0x20232e, { y: y - 0.104, z: -0.074, rx: Math.PI / 2 }, 2, 10),
+    P.rbox(0.16, 0.008, 0.24, 0.04, accentCol, { y: y - 0.110, z: -0.08 }, 0.002, 2)
   ];
+  return parts;
 }
 
 /* ---------- headwear & tail builders ---------- */
