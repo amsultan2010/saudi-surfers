@@ -179,23 +179,24 @@ function updateParticles(dt) {
   if (PART.mesh.instanceColor) PART.mesh.instanceColor.needsUpdate = true;
 }
 
+/* ---------- world construction ---------- */
+function disableFog(obj) {
+  obj.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.fog = false; });
+}
+
 function buildWorld() {
   for (let i = 0; i < NSEG; i++) {
     const g = new THREE.Group();
-    const flat = [new THREE.Mesh(GEO.segTrack, MAT.track), new THREE.Mesh(GEO.segRoad, MAT.road), new THREE.Mesh(GEO.segMedian, MAT.median), new THREE.Mesh(GEO.segWalk, MAT.paver)];
-    for (const m of flat) m.receiveShadow = true;
-    const vc = new THREE.Mesh(GEO.segVC[i % 2], MAT.toon), lv = new THREE.Mesh(GEO.segLeaves[i % 2], MAT.leaves);
-    vc.castShadow = vc.receiveShadow = true; lv.castShadow = true;
-    g.add(...flat, vc, lv);
+    const tr = new THREE.Mesh(GEO.segTrack, MAT.track); tr.receiveShadow = true;
+    const wk = new THREE.Mesh(GEO.segWalk, MAT.paver); wk.receiveShadow = true;
+    const vIdx = i % GEO.segVC.length;
+    const vc = new THREE.Mesh(GEO.segVC[vIdx], MAT.toon); vc.castShadow = vc.receiveShadow = true;
+    const lv = new THREE.Mesh(GEO.segLeaves[vIdx], MAT.leaves); lv.castShadow = true;
+    const gl = new THREE.Mesh(GEO.segGlow[vIdx], MAT.emissiveVC);
+    g.add(tr, wk, vc, lv, gl);
     scene.add(g); WORLD.segs.push({ g, s: 0 });
-    const v = new THREE.Mesh(GEO.viaduct, MAT.toon); v.castShadow = true; scene.add(v); WORLD.via.push({ g: v, s: 0 });
   }
-  for (let k = 0; k < 2; k++) {
-    const g = new THREE.Group();
-    for (let c = 0; c < 4; c++) { const car = makeCar(k ? 1 : 6); car.position.z = -c * (DIM.CAR_L + DIM.CAR_GAP); g.add(car); }
-    g.position.set(-27 + (k ? 2 : -2), 11.85, 0); if (k) g.rotation.y = Math.PI;
-    castAll(g, false); scene.add(g); WORLD.viaTrains.push({ g, s: 0, v: k ? 30 : -36, len: 4 * DIM.CAR_L + 1.5 });
-  }
+
   const designs = streetDesigns();
   const add = (g, kind, w) => { g.visible = false; castAll(g); scene.add(g); WORLD.side.push({ g, s: -1e9, len: g.userData.len || 20, w, kind }); };
   for (let i = 0; i < 10; i++) add(makeVilla(i), 'villa', 11);
