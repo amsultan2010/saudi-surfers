@@ -7,6 +7,17 @@ function lmTex(key, w, h, draw, repeat = true) {
   if (!LM_TEX[key]) LM_TEX[key] = canvasTex(w, h, draw, repeat);
   return LM_TEX[key];
 }
+function lmArchMat() {
+  if (!LM_MAT.arch) {
+    LM_MAT.arch = new THREE.MeshLambertMaterial({
+      vertexColors: true,
+      fog: false,
+      emissive: 0x26344a,
+      emissiveIntensity: 0.22
+    });
+  }
+  return LM_MAT.arch;
+}
 function facadeTexMat(key, repX, repY, nightK = 0.9) {
   const t = TEX[key].clone(); t.needsUpdate = true; t.repeat.set(repX, repY);
   const n = TEX[key + 'N'].clone(); n.needsUpdate = true; n.repeat.set(repX * 0.5, repY * 0.5);
