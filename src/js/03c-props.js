@@ -644,8 +644,19 @@ function makeCorridorMosque(seed) {
     P.cyl(0.12, 0.16, 1.1, 8, gold, { x: 0.4, y: 13.8 }),
     P.tor(0.34, 0.08, 6, 14, Math.PI * 1.4, gold, { x: 0.4, y: 14.6, rz: 0.9 })
   );
+  // slender Najdi square-to-octagonal minaret positioned at rear corner so skyscrapers shine above
+  const mx = 3.2, mz = -d / 2 + 2.4;
+  solid.push(
+    P.box(2.4, 9.5, 2.4, wall, { x: mx, y: 4.75, z: mz }),
+    P.box(2.8, 0.45, 2.8, trim, { x: mx, y: 9.6, z: mz }),
+    P.cyl(0.95, 1.1, 7.2, 8, wall, { x: mx, y: 13.3, z: mz }),
+    P.cyl(1.45, 1.15, 0.75, 8, trim, { x: mx, y: 17.0, z: mz }),
+    P.cyl(0.85, 0.85, 2.2, 8, wall, { x: mx, y: 18.4, z: mz }),
+    P.cone(0.96, 2.2, 8, dome, { x: mx, y: 20.5, z: mz }),
+    P.tor(0.24, 0.06, 6, 12, Math.PI * 1.4, gold, { x: mx, y: 22.0, z: mz, rz: 0.9 })
+  );
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(merge(solid), MAT.toon));
+  g.add(new THREE.Mesh(merge(solid), MAT.toon), new THREE.Mesh(merge(glow), MAT.emissiveVC));
   g.userData = { len: d, w };
   return g;
 }
