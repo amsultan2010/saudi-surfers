@@ -32,29 +32,19 @@ function roundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 
+/* ---------- Riyadh Metro trains (sleek pearl shell + vibrant line livery + panoramic dark window band) ---------- */
 function drawTrainSide(g, W, H, L) {
-  g.fillStyle = L.c; g.fillRect(0, 0, W, H);
-  g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(0, 0, W, H * 0.12);
-  g.fillStyle = L.dk; g.fillRect(0, H * 0.8, W, H * 0.2);
-  g.fillStyle = '#ffffff'; g.fillRect(0, H * 0.66, W, H * 0.07);
-  // windows
-  for (let x = 30; x < W - 60; x += 120) {
-    if (Math.abs(x + 45 - W * 0.25) < 90 || Math.abs(x + 45 - W * 0.75) < 90) continue;
-    g.fillStyle = '#ffffff'; roundRect(g, x - 5, H * 0.17 - 5, 100, H * 0.4 + 10, 14); g.fill();
-    g.fillStyle = '#2f6db5'; roundRect(g, x, H * 0.17, 90, H * 0.4, 10); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(x + 10, H * 0.55); g.lineTo(x + 40, H * 0.19); g.lineTo(x + 58, H * 0.19); g.lineTo(x + 28, H * 0.55); g.fill();
-  }
-  // doors
-  for (const dx of [0.25, 0.75]) {
-    const x = dx * W;
-    g.fillStyle = '#dfe6ee'; roundRect(g, x - 72, H * 0.1, 144, H * 0.84, 12); g.fill();
-    g.strokeStyle = '#ffd21f'; g.lineWidth = 7; g.stroke();
-    g.fillStyle = '#2f6db5'; roundRect(g, x - 58, H * 0.18, 48, H * 0.38, 8); g.fill(); roundRect(g, x + 10, H * 0.18, 48, H * 0.38, 8); g.fill();
-    g.fillStyle = '#9aa7b6'; g.fillRect(x - 2, H * 0.1, 4, H * 0.84);
-  }
-  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W * 0.5, H * 0.38, 30, 0, TAU); g.fill();
-  textBlock(g, String(L.id), W * 0.5, H * 0.39, `40px ${EN_FONT}`, L.dk);
-  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, 8, H); g.fillRect(W - 8, 0, 8, H);
+  // Pearl-white upper aluminum shell
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [
+    [0, '#ffffff'], [0.14, '#f3f7fc'], [0.62, '#e2eaf3'], [0.64, L.c], [0.84, L.c], [0.85, L.dk], [1, '#262b38']
+  ]);
+  g.fillRect(0, 0, W, H);
+  // Top roof highlight & line accent stripe
+  g.fillStyle = L.c; g.fillRect(0, 0, W, H * 0.08);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, W, H * 0.03);
+  // Crisp white separator pinstripe above & below livery band
+  g.fillStyle = '#ffffff'; g.fillRect(0, H * 0.61, W, H * 0.025);
+  g.fillStyle = L.hi; g.fillRect(0, H * 0.635, W, H * 0.02);
 }
 function drawTrainFront(g, W, H, L) {
   g.fillStyle = L.c; g.fillRect(0, 0, W, H);
