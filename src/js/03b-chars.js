@@ -195,6 +195,40 @@ function setRunnerBoard(rig, boardMesh) {
   }
   rig.boardMesh = boardMesh || null;
 }
+function attachRunnerGear(rig) {
+  // Upgraded Riyadh twin-thruster jetpack
+  const jp = new THREE.Group();
+  jp.add(new THREE.Mesh(merge([
+    // Central chassis & Riyadh green/gold badge plate
+    P.box(0.24, 0.44, 0.14, 0x262936, { y: 0.04, z: -0.04 }),
+    P.box(0.16, 0.12, 0.05, 0x008c45, { y: 0.14, z: 0.04 }),
+    P.box(0.08, 0.04, 0.06, 0xffd21f, { y: 0.14, z: 0.05 }),
+    // Twin pressurized fuel canisters
+    P.cyl(0.135, 0.14, 0.62, 24, 0xff7b1c, { x: -0.155 }),
+    P.cyl(0.135, 0.14, 0.62, 24, 0xff7b1c, { x: 0.155 }),
+    P.sph(0.136, 0xff9a1f, { x: -0.155, y: 0.31 }, 24, 14),
+    P.sph(0.136, 0xff9a1f, { x: 0.155, y: 0.31 }, 24, 14),
+    // Crisp white & gold racing bands
+    P.tor(0.14, 0.022, 6, 24, TAU, 0xffffff, { x: -0.155, y: 0.15, rx: Math.PI / 2 }),
+    P.tor(0.14, 0.022, 6, 24, TAU, 0xffffff, { x: 0.155, y: 0.15, rx: Math.PI / 2 }),
+    P.tor(0.14, 0.018, 6, 24, TAU, 0xffd21f, { x: -0.155, y: -0.12, rx: Math.PI / 2 }),
+    P.tor(0.14, 0.018, 6, 24, TAU, 0xffd21f, { x: 0.155, y: -0.12, rx: Math.PI / 2 }),
+    // Metallic exhaust bells
+    P.cone(0.115, 0.19, 20, 0x454954, { x: -0.155, y: -0.39, rx: Math.PI }),
+    P.cone(0.115, 0.19, 20, 0x454954, { x: 0.155, y: -0.39, rx: Math.PI }),
+    P.tor(0.11, 0.02, 8, 20, TAU, 0x9aa3b2, { x: -0.155, y: -0.47, rx: Math.PI / 2 }),
+    P.tor(0.11, 0.02, 8, 20, TAU, 0x9aa3b2, { x: 0.155, y: -0.47, rx: Math.PI / 2 })
+  ]), MAT.toon));
+  const flames = [];
+  for (const fx of [-0.155, 0.155]) {
+    const f = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: TEX.glow, color: 0xff8a1e, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    f.position.set(fx, -0.66, 0); f.scale.set(0.52, 0.96, 1); jp.add(f); flames.push(f);
+  }
+  jp.position.set(0, 0.34, 0.28); jp.visible = false; rig.torso.add(jp);
+  rig.jetpack = jp; rig.flames = flames;
+}
 
 function makeRunner() {
   const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
