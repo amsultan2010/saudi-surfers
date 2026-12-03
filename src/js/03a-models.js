@@ -2,6 +2,12 @@
 const MAT = {};
 const DIM = { LANE: 2.6, CAR_L: 13, CAR_GAP: 0.5, TRAIN_W: 2.5, ROOF: 3.4, RAMP_L: 7.5, PLAT: 0.45, STREET: 0.45 };
 const FREIGHT_COUNT = FREIGHT_STYLES.length;
+const HOVERBOARDS = [
+  { id: 'sadu',   name: 'Sadu Weaver',  ar: 'سدو',  accent: '#d62828' },
+  { id: 'falcon', name: 'Royal Falcon', ar: 'صقر',  accent: '#008c45' },
+  { id: 'metro',  name: 'Riyadh Metro', ar: 'مترو', accent: '#0ea5e9' }
+];
+
 function buildBaseMaterials() {
   MAT.toon = toonVC();
   MAT.lamb = lambVC();
