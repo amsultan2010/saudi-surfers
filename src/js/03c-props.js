@@ -634,6 +634,16 @@ function makeCorridorMosque(seed) {
       P.box(0.32, 3.4, 0.26, trim, { x: fx - 0.12, y: 2.15, z: az - 0.98 })
     );
   }
+  // arched wooden entrance portal + warm hanging lantern
+  solid.push(P.box(0.65, 4.6, 3.0, trim, { x: fx - 0.24, y: 2.3 }), P.box(0.7, 3.4, 1.9, 0x6b3e20, { x: fx - 0.28, y: 1.7 }));
+  glow.push(P.sph(0.18, 0xffee99, { x: fx - 0.75, y: 3.9 }, 8, 6));
+  // scalloped dome + golden crescent finial
+  solid.push(
+    P.cyl(4.0, 4.2, 1.8, 24, wall, { x: 0.4, y: 8.1 }),
+    P.geo(new THREE.SphereGeometry(4.1, 24, 14, 0, TAU, 0, Math.PI / 2), dome, { x: 0.4, y: 8.9, sy: 1.1 }),
+    P.cyl(0.12, 0.16, 1.1, 8, gold, { x: 0.4, y: 13.8 }),
+    P.tor(0.34, 0.08, 6, 14, Math.PI * 1.4, gold, { x: 0.4, y: 14.6, rz: 0.9 })
+  );
   const g = new THREE.Group();
   g.add(new THREE.Mesh(merge(solid), MAT.toon));
   g.userData = { len: d, w };
