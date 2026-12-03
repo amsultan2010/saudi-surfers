@@ -172,6 +172,21 @@ function heritageLamp(x, z, y0, side, solid, glow) {
   );
   glow.push(P.cyl(0.15, 0.12, 0.36, 6, 0xfff0a6, { x: x + f * 0.78, y: y0 + 4.88, z }));
 }
+function thirdRail(x, side, solid) {
+  // low-profile Riyadh Metro covered third-rail conductor bar along outer track edge (no overhead wires)
+  solid.push(
+    P.box(0.08, 0.11, SEG, 0x3b4454, { x, y: 0.16, z: -SEG / 2 }),
+    P.box(0.15, 0.05, SEG, 0xf5bd24, { x, y: 0.24, z: -SEG / 2 }),
+    P.box(0.04, 0.09, SEG, 0x2a313d, { x: x + side * 0.065, y: 0.20, z: -SEG / 2 })
+  );
+  for (let k = 0; k < 15; k++) {
+    const bz = -(k + 0.5) * 4.0;
+    solid.push(
+      P.box(0.26, 0.05, 0.14, 0x4b5566, { x: x - side * 0.06, y: 0.075, z: bz }),
+      P.cyl(0.035, 0.045, 0.08, 6, 0xd8dfe8, { x, y: 0.10, z: bz })
+    );
+  }
+}
 function cafeSet(x, z, y0, seed, solid) {
   const cols = [0x0b9a68, 0xe04235, 0x1d78c8, 0xe88a1a];
   const col = cols[seed % cols.length];
@@ -294,6 +309,8 @@ function buildSegmentGeos() {
     }
 
     for (const s of [-1, 1]) {
+      // sleek low-profile covered third-rail conductor bar along outer track edges
+      thirdRail(s * 3.96, s, solid);
       // tight concrete platform edges / curbs with tactile safety coping & undercut shadow lip
       solid.push(
         P.box(0.32, 0.36, SEG, 0xe4dac7, { x: s * (PX + 0.16), y: 0.18, z: -SEG / 2 }),
