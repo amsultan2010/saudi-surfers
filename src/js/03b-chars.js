@@ -788,7 +788,18 @@ function makeFalcon() {
     P.sph(0.058, gold, { y: 0.125, z: -0.715, sy: 0.9 }, 14, 10),
     P.cone(0.055, 0.13, 12, gold, { y: 0.095, z: -0.78, rx: -Math.PI / 2 - 0.35 }),
     P.cone(0.034, 0.11, 10, beakTip, { y: 0.038, z: -0.835, rx: -Math.PI / 2 - 0.95 }),
-    P.box(0.04, 0.12, 0.04, yel, { x: -0.08, y: -0.24, z: 0.05, rx: 0.6 }), P.box(0.04, 0.12, 0.04, yel, { x: 0.08, y: -0.24, z: 0.05, rx: 0.6 })
+    // Feathered thighs, golden talons & traditional crimson/tan Arabian falconry leather jesses
+    P.sph(0.075, cream, { x: -0.09, y: -0.19, z: 0.0, sy: 1.2 }, 12, 10),
+    P.sph(0.075, cream, { x: 0.09, y: -0.19, z: 0.0, sy: 1.2 }, 12, 10),
+    P.cyl(0.026, 0.024, 0.13, 8, gold, { x: -0.09, y: -0.26, z: 0.06, rx: 0.65 }),
+    P.cyl(0.026, 0.024, 0.13, 8, gold, { x: 0.09, y: -0.26, z: 0.06, rx: 0.65 }),
+    P.sph(0.036, beakTip, { x: -0.09, y: -0.31, z: 0.11, sy: 0.8 }, 8, 6),
+    P.sph(0.036, beakTip, { x: 0.09, y: -0.31, z: 0.11, sy: 0.8 }, 8, 6),
+    // Trailing royal falconry leather jesses (anklets + fluttering straps)
+    P.tor(0.03, 0.011, 6, 12, TAU, jessRed, { x: -0.09, y: -0.27, z: 0.07, rx: Math.PI / 2 }),
+    P.tor(0.03, 0.011, 6, 12, TAU, jessRed, { x: 0.09, y: -0.27, z: 0.07, rx: Math.PI / 2 }),
+    P.box(0.018, 0.012, 0.28, jessRed, { x: -0.095, y: -0.29, z: 0.22, rx: -0.12, ry: -0.08 }),
+    P.box(0.018, 0.012, 0.28, tan, { x: 0.095, y: -0.29, z: 0.22, rx: -0.12, ry: 0.08 })
   ];
   for (let i = 0; i < 7; i++) {
     const a = (i - 3) * 0.16;
