@@ -566,7 +566,17 @@ function makeRunnerBisht(CM) {
       P.box(0.016, 0.69, 0.03, goldHi, { x: -0.195, y: -0.22, z: -0.26, rz: -0.10 }),
       P.box(0.016, 0.69, 0.03, goldHi, { x: 0.195, y: -0.22, z: -0.26, rz: 0.10 })
     ],
-    torsoParts: [P.box(0.1, 0.1, 0.1, cloak)],
+    torsoParts: [
+      // Inner warm ivory thobe torso
+      lathe([[0, 0], [0.28, 0], [0.30, 0.2], [0.32, 0.44], [0.29, 0.56], [0.16, 0.65], [0.115, 0.72], [0, 0.72]], ivory, { sz: 0.72 }),
+      P.box(0.044, 0.34, 0.016, ivorySh, { y: 0.48, z: -0.228 }),
+      ...[0.60, 0.52, 0.44, 0.36].map((by) => P.sph(0.015, gold, { y: by, z: -0.238 }, 8, 6)),
+      P.cyl(0.12, 0.122, 0.074, 28, ivory, { y: 0.73 }),
+      P.tor(0.122, 0.014, 6, 28, TAU, gold, { y: 0.768, rx: Math.PI / 2 }),
+      // Ceremonial deep charcoal-espresso Bisht upper cloak shell (open in front!)
+      P.geo(new THREE.CylinderGeometry(0.355, 0.335, 0.60, 32, 2, true, -Math.PI * 0.68, Math.PI * 1.36), cloak, { y: 0.31, sz: 0.82 }),
+      P.geo(new THREE.SphereGeometry(0.36, 28, 12, -Math.PI * 0.18, Math.PI * 1.36, 0, Math.PI * 0.48), cloakHi, { y: 0.53, sy: 0.42, sz: 0.80 }),
+    ],
     headParts: runnerFaceParts(skin)
   });
   return rig;
