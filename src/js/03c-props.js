@@ -1,6 +1,6 @@
-/* ---------- open highway: track in the median, palm-lined medians, 3-lane roads, roadside Riyadh ---------- */
+/* ---------- tight Riyadh Metro rail corridor: tracks, catenary, signals, street life, close-up Najdi/modern buildings ---------- */
 const SEG = 60, NSEG = 15;
-const PX = 4.3, MX = 7.3, RX = 18.3, SX = 21.6; // track edge, median edge, road edge, sidewalk edge
+const PX = 4.4, MX = 4.8, RX = 8.6, SX = 8.6; // track edge, curb edge, sidewalk edge, building front line
 function planeXZ(w, l, cx, cy, cz, uRep, vRep) {
   const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2);
   const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * uRep, uv.getY(i) * vRep);
