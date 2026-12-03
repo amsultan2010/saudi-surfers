@@ -56,6 +56,42 @@ function drawRiyadhMetroEmblem(g, cx, cy, sz, col = '#ffffff') {
   g.restore();
 }
 
+function drawMetroSwoosh(g, xBase, yBot, yTop, dir, W, H, L, wide = false) {
+  // Graceful curved multi-stripe swoosh ribbons (charcoal + vibrant line color) sweeping up from lower skirt into dark glass band (Photo 1!)
+  const stripes = wide
+    ? [
+        { off: 0,   w: 13, col: '#4a5260' },
+        { off: 21,  w: 12, col: '#606978' },
+        { off: 41,  w: 11, col: '#788294' },
+        { off: 62,  w: 14, col: L.dk },
+        { off: 84,  w: 17, col: L.c },
+        { off: 108, w: 11, col: L.hi }
+      ]
+    : [
+        { off: 0,  w: 10, col: '#545d6d' },
+        { off: 16, w: 9,  col: '#6e788a' },
+        { off: 32, w: 9,  col: '#8893a6' },
+        { off: 49, w: 12, col: L.c }
+      ];
+  g.save();
+  g.lineCap = 'butt';
+  for (const st of stripes) {
+    const sx = xBase + dir * st.off;
+    const sweep = wide ? 155 : 74;
+    g.strokeStyle = st.col;
+    g.lineWidth = st.w;
+    g.beginPath();
+    g.moveTo(sx, yBot);
+    g.bezierCurveTo(
+      sx - dir * (sweep * 0.14), yBot - (yBot - yTop) * 0.52,
+      sx - dir * (sweep * 0.56), yTop + (yBot - yTop) * 0.12,
+      sx - dir * sweep, yTop
+    );
+    g.stroke();
+  }
+  g.restore();
+}
+
 function drawTrainSide(g, W, H, L) {
   // Pearl-white upper aluminum shell
   g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [
