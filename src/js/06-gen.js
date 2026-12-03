@@ -98,6 +98,9 @@ function coinRamp(lane, sRampStart, roofLen) {
   const nRoof = Math.max(2, Math.floor((roofLen - 1.5) / 3.0));
   coinLine(lane, sRampStart + DIM.RAMP_L + 1.5, nRoof, 3.0, DIM.ROOF + 1.0);
 }
+function coinDuckLine(lane, sBarrier) {
+  coinLine(lane, sBarrier - 6, 5, 3, 0.65);
+}
 
 function clearObjects() {
   for (const t of OBJ.trains) for (const c of t.cars) releaseCar(t.line, c);
