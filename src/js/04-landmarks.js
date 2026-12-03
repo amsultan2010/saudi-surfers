@@ -586,8 +586,27 @@ function lmFaisaliah() {
     P.tor(capW * 0.56, 0.75, 8, 28, TAU, 0xffd54f, { y: yCap + 1.8, rx: Math.PI / 2 })
   );
 
-  parts.push(P.box(120, 14, 90, 0xd9cdb5, { y: 7 }), P.cone(34, 28, 4, 0x8fb2c9, { y: 28, x: 34, ry: Math.PI / 4 }));
-  g.add(new THREE.Mesh(merge(parts), MAT.lamb));
+  // Iconic Al Faisaliah Center podium + sculpted blue-glass faceted banquet pyramid
+  parts.push(
+    P.box(126, 4.5, 96, 0xd8c6a8, { y: 2.25 }),
+    P.box(118, 13, 88, 0xefe5d2, { y: 10.5 }),
+    P.box(120, 4.2, 90, 0x4586bf, { y: 10.5 }),
+    P.box(122, 2.2, 92, 0xfbf7ee, { y: 17.6 }),
+    // Sculpted blue-glass pyramid pavilion beside the tower
+    P.cone(33, 30, 4, 0x5caae0, { x: 35, y: 31, z: 12, ry: Math.PI / 4 }),
+    P.box(46, 3.2, 46, 0xf5efe2, { x: 35, y: 17, z: 12 }),
+    // Grand entrance glass canopy facing tracks
+    P.box(34, 10, 14, 0x4c93cc, { y: 9, z: 48 }),
+    P.box(38, 2.0, 18, 0xfbf7ee, { y: 15, z: 50 })
+  );
+  // Crisp silver corner edge ribs on the blue-glass pyramid
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2;
+    const p0 = new THREE.Vector3(35 + Math.cos(a) * 32.5, 17, 12 + Math.sin(a) * 32.5);
+    const p1 = new THREE.Vector3(35, 46.2, 12);
+    parts.push(strutBetween(p0, p1, 0.45, 0.85, 6, 0xf4f8fc));
+  }
+
   const globe = new THREE.Mesh(new THREE.SphereGeometry(12.5, 40, 28), new THREE.MeshPhongMaterial({ color: 0x8a6a3a, emissive: 0x3a2408, shininess: 90, specular: 0xffd9a0 }));
   globe.position.y = 0.765 * H; g.add(globe);
   g.add(new THREE.Mesh(merge([P.tor(12.7, 0.6, 8, 40, TAU, 0xe8e4dc, { y: 0.765 * H, rx: Math.PI / 2 })]), MAT.lamb));
