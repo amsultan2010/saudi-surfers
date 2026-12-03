@@ -83,6 +83,32 @@ function drawTrainSide(g, W, H, L) {
     g.restore();
   }
 
+  // Bi-parting metro doors with dark rubber center seals & yellow safety step
+  for (const dx of [0.25, 0.75]) {
+    const x = dx * W, dw = W * 0.132, dy = H * 0.11, dh = H * 0.82;
+    // Recessed aluminum door surround
+    g.fillStyle = '#d8e2ee'; roundRect(g, x - dw / 2, dy, dw, dh, 14); g.fill();
+    g.strokeStyle = '#242e40'; g.lineWidth = 6; g.stroke();
+    // Lower door line-color band
+    g.fillStyle = L.c; g.fillRect(x - dw / 2 + 4, H * 0.64, dw - 8, H * 0.21);
+    // Yellow accessibility safety stripe
+    g.fillStyle = '#ffd21f'; g.fillRect(x - dw / 2 + 6, H * 0.85, dw - 12, H * 0.055);
+    // Paired tall door windows
+    const pw = dw * 0.36, ph = H * 0.40, py = H * 0.18;
+    for (const s of [-1, 1]) {
+      const px = x + s * (dw * 0.22) - pw / 2;
+      g.fillStyle = '#111827'; roundRect(g, px - 5, py - 5, pw + 10, ph + 10, 11); g.fill();
+      g.fillStyle = fillLinearGrad(g, px, py, px, py + ph, [[0, '#78ceff'], [0.5, '#2d82d4'], [1, '#16457f']]);
+      roundRect(g, px, py, pw, ph, 8); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.42)';
+      g.beginPath(); g.moveTo(px + 6, py + ph - 6); g.lineTo(px + pw * 0.45, py + 6); g.lineTo(px + pw * 0.7, py + 6); g.lineTo(px + pw * 0.25, py + ph - 6); g.fill();
+    }
+    // Thick dark rubber center door seal
+    g.fillStyle = '#1e2430'; g.fillRect(x - 5, dy + 4, 10, dh - 8);
+    // Door status LED indicator pill at top
+    g.fillStyle = '#22e564'; roundRect(g, x - 14, dy + 10, 28, 10, 5); g.fill();
+  }
+
 }
 function drawTrainFront(g, W, H, L) {
   g.fillStyle = L.c; g.fillRect(0, 0, W, H);
