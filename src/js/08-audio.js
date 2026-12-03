@@ -71,7 +71,16 @@ const SFX = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.3);
     s.connect(f); f.connect(g); g.connect(AUD.sfx); s.start(t); AUD.jet = { s, g };
   },
-  jetStop() { if (!AUD.jet) return; const t = AUD.ctx.currentTime; AUD.jet.g.gain.setTargetAtTime(0.0001, t, 0.15); AUD.jet.s.stop(t + 0.8); AUD.jet = null; }
+  jetStop() { if (!AUD.jet) return; const t = AUD.ctx.currentTime; AUD.jet.g.gain.setTargetAtTime(0.0001, t, 0.15); AUD.jet.s.stop(t + 0.8); AUD.jet = null; },
+  boardOn() {
+    if (!ok()) return; const t = AUD.ctx.currentTime;
+    nz(t, 0.28, 0.24, 'bandpass', 420, 3400, 1.4);
+    osc('sine', 160, 480, t, 0.18, 0.18);
+    [72, 79, 84, 91].forEach((m, i) => {
+      osc('triangle', mtof(m), mtof(m + 0.5), t + i * 0.04, 0.16, 0.11);
+      osc('sine', mtof(m + 12), 0, t + i * 0.04, 0.12, 0.05);
+    });
+  }
 };
 
 /* music: 100 BPM, maqsum darbuka + kick/clap, hijaz-mode bass and lead */
