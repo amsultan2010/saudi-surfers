@@ -662,15 +662,27 @@ function makePickupMesh(type) {
       P.cone(0.11, 0.30, 10, 0xffffff, { x: 0.23, y: -0.74, rx: Math.PI })
     ]);
     inner.add(new THREE.Mesh(flames, new THREE.MeshBasicMaterial({ color: 0x7dd3fc })));
+  } else if (type === 'board') {
+    const mini = makeHoverboard('sadu');
+    mini.scale.setScalar(0.65);
+    mini.rotation.set(0.35, 0.4, 0.25);
+    inner.add(mini);
+  } else {
+    // Sculpted 3D gleaming 2X star medallion (rotates in 3D!)
+    const disc = new THREE.CylinderGeometry(0.54, 0.54, 0.16, 28, 1);
+    disc.rotateX(Math.PI / 2);
+    const matX2 = new THREE.MeshToonMaterial({ map: x2BadgeTex(), gradientMap: TOON_GRAD, emissive: 0x3b126e, emissiveIntensity: 0.45 });
+    inner.add(new THREE.Mesh(disc, matX2));
+    inner.add(new THREE.Mesh(merge([
+      P.tor(0.55, 0.075, 10, 28, TAU, 0xffd21f),
+      P.cone(0.12, 0.22, 4, 0xffdf42, { y: 0.68, ry: Math.PI / 4 })
+    ]), MAT.toon));
   }
-  if (type === 'x2') {
-    const tex = canvasTex(128, 128, (c) => {
-      c.fillStyle = '#a35ce0'; c.beginPath(); c.arc(64, 64, 58, 0, TAU); c.fill(); c.lineWidth = 9; c.strokeStyle = '#fff'; c.stroke();
-      textBlock(c, '2X', 64, 68, `62px ${EN_FONT}`, '#ffd21f', 'center', '#26203a', 10);
-    }, false);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true })); sp.scale.set(1.3, 1.3, 1); inner.add(sp);
-  } else inner.add(new THREE.Mesh(merge(parts), MAT.toon));
-  const halo = new THREE.Sprite(MAT.glow); halo.scale.set(2.6, 2.6, 1); halo.position.z = 0.3; g.add(halo);
+
+  const halo = new THREE.Sprite(type === 'jetpack' ? MAT.glowCyan : MAT.glow);
+  halo.scale.set(2.7, 2.7, 1);
+  halo.position.z = 0.25;
+  g.add(halo);
   g.userData.inner = inner;
   return g;
 }
