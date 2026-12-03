@@ -8,5 +8,7 @@ cd "$(dirname "$0")"
   echo '<script>'
   for f in src/js/*.js; do cat "$f"; echo; done
   echo '</script>'
+  echo '</body>'
+  echo '</html>'
 } > index.html
 echo "built index.html ($(wc -c < index.html) bytes)"
