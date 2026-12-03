@@ -259,6 +259,24 @@ function qahwaCart(x, z, y0, side, solid, glow) {
   }
   glow.push(P.sph(0.1, 0xffe896, { x: x + f * 0.45, y: y0 + 2.34, z }, 8, 6));
 }
+function dateCrates(x, z, y0, seed, solid) {
+  const crate = (cx, cy, cz, ry, fillCol) => {
+    solid.push(
+      P.box(0.76, 0.46, 0.62, 0xb87b42, { x: cx, y: cy + 0.23, z: cz, ry }),
+      P.box(0.8, 0.07, 0.66, 0x8f582a, { x: cx, y: cy + 0.44, z: cz, ry }),
+      P.box(0.8, 0.07, 0.66, 0x8f582a, { x: cx, y: cy + 0.06, z: cz, ry }),
+      P.sph(0.28, fillCol, { x: cx, y: cy + 0.44, z: cz, sy: 0.45, sz: 0.85, ry }, 8, 5)
+    );
+  };
+  crate(x, y0, z - 0.35, 0.08, 0x6b3214);
+  crate(x + 0.06, y0, z + 0.36, -0.14, 0x8a4518);
+  crate(x - 0.04, y0 + 0.46, z, 0.22, seed % 2 ? 0xe59c1e : 0xc4312b);
+  // woven spice sack
+  solid.push(
+    P.cyl(0.24, 0.3, 0.56, 10, 0xd8be94, { x: x - 0.15, y: y0 + 0.28, z: z + 0.96 }),
+    P.sph(0.22, seed % 2 ? 0xf0b21a : 0xd63628, { x: x - 0.15, y: y0 + 0.56, z: z + 0.96, sy: 0.55 }, 8, 5)
+  );
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
