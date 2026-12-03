@@ -685,6 +685,20 @@ function lmLibrary() {
     );
   }
 
+  // Iconic preserved heritage central ribbed limestone dome rising above the modern tensile cube
+  parts.push(
+    P.cyl(18.5, 19.5, 4.8, 16, 0xe8ddc6, { y: 29.5 }),
+    P.cyl(19.0, 19.0, 2.0, 16, 0x3288b8, { y: 29.8 }),
+    P.cyl(19.6, 19.6, 1.2, 16, 0xfaf5eb, { y: 32.2 }),
+    P.sph(16.5, 0xf3ead8, { y: 31.8 }, 24, 14),
+    P.cyl(2.6, 3.4, 3.2, 12, 0xe8ddc6, { y: 48.2 }),
+    P.cone(1.6, 5.5, 10, 0xffcc42, { y: 52.0 })
+  );
+  // 12 crisp raised heritage ribs curving over the central dome
+  for (let k = 0; k < 6; k++) {
+    parts.push(P.tor(16.7, 0.42, 6, 24, Math.PI, 0xfbf7ee, { y: 31.8, ry: k * Math.PI / 6 }));
+  }
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.position.y = DIM.STREET;
   g.userData = { ar: 'مكتبة الملك فهد الوطنية', en: 'King Fahd National Library', short: 'National Library', x: 60, color: '#43b02a', near: true };
