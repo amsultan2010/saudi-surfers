@@ -540,9 +540,14 @@ function buildTextures() {
     g.fillStyle = '#9aa3b2';
     for (const bx of [32, W - 32]) for (const by of [32, H - 32]) { g.beginPath(); g.arc(bx, by, 7, 0, TAU); g.fill(); }
   });
-  TEX.stripeYK = canvasTex(256, 64, (g, W, H) => {
+  TEX.stripeYK = canvasTex(512, 128, (g, W, H) => {
     g.fillStyle = '#ffd21f'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#26203a'; for (let x = -H; x < W + H; x += 64) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + 32, H); g.lineTo(x + 32 + H, 0); g.lineTo(x + H, 0); g.fill(); }
+    g.fillStyle = '#1f1d2e';
+    for (let x = -H; x < W + H; x += 128) {
+      g.beginPath(); g.moveTo(x, H); g.lineTo(x + 64, H); g.lineTo(x + 64 + H, 0); g.lineTo(x + H, 0); g.closePath(); g.fill();
+    }
+    g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, W, 10);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, H - 10, W, 10);
   });
   TEX.duckSign = canvasTex(256, 128, (g, W, H) => {
     g.fillStyle = '#ff3b30'; roundRect(g, 4, 4, W - 8, H - 8, 18); g.fill();
