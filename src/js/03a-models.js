@@ -27,8 +27,8 @@ function buildBaseMaterials() {
   MAT.shemagh = new THREE.MeshToonMaterial({ map: TEX.shemagh, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
   MAT.shadow = new THREE.MeshBasicMaterial({ map: TEX.shadow, transparent: true, depthWrite: false });
   MAT.glow = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffd36b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-  MAT.headlight = new THREE.MeshBasicMaterial({ color: 0xfff8cc });
-  MAT.taillight = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
+  MAT.headlight = new THREE.MeshBasicMaterial({ color: 0xf0faff });
+  MAT.taillight = new THREE.MeshBasicMaterial({ color: 0xff2b2b });
   MAT.beacon = new THREE.MeshBasicMaterial({ color: 0xffdc4d });
   MAT.glowAmber = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffaa2b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   MAT.glowGreen = new THREE.SpriteMaterial({ map: TEX.glow, color: 0x38e57d, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
