@@ -254,6 +254,18 @@ function carDetailGeo(L, y0, top, lc, ld) {
       u.push(metroOrientedBar(hBot, hTop, 0.115, 0.036, 0x0d121d));
     }
 
+    // 4. Sleek single diagonal windshield wiper parked cleanly left of center emblem (Photo 1!)
+    const wBase = metroNosePoint(-0.14, 0.355, f, L, y0, top, 0.025);
+    const wTip = metroNosePoint(-0.44, 0.665, f, L, y0, top, 0.025);
+    u.push(
+      metroOrientedBar(wBase, wTip, 0.025, 0.020, 0x10151f),
+      P.cyl(0.028, 0.028, 0.035, 10, 0x202736, { x: wBase.x, y: wBase.y, z: wBase.z, rx: Math.PI / 2 })
+    );
+  }
+
+  // Ribbed dark rubber concertina gangway connecting coupled cars across DIM.CAR_GAP (0.5m)
+  for (let k = 0; k < 5; k++) {
+    u.push(P.box(1.70 - (k % 2) * 0.10, 2.22, 0.075, k % 2 ? 0x1a1f2b : 0x333b4d, { y: 1.72, z: -L - 0.06 - k * 0.08 }));
   }
   return merge(u);
 }
