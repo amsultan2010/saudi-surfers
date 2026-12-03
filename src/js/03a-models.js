@@ -226,6 +226,19 @@ function carDetailGeo(L, y0, top, lc, ld) {
     const pChin = metroNosePoint(0, 0.032, f, L, y0, top, 0.045);
     u.push(P.rbox(1.36, 0.095, 0.15, 0.04, 0xf8fbff, { x: 0, y: pChin.y, z: pChin.z }));
 
+    // 2. Recessed dark matte central coupler bay & detailed Scharfenberg automatic coupler assembly
+    const pBay = metroNosePoint(0, 0.145, f, L, y0, top, -0.02);
+    u.push(
+      P.rbox(0.92, 0.34, 0.09, 0.035, 0x0f131c, { x: 0, y: pBay.y, z: pBay.z }),
+      // Coupler drawbar shaft & mounting collar
+      P.cyl(0.07, 0.085, 0.22, 12, 0x222836, { x: 0, y: pBay.y - 0.02, z: pBay.z + f * 0.09, rx: Math.PI / 2 }),
+      // Sculpted automatic coupler head + metallic lock ring + twin side air-line connectors
+      P.rbox(0.28, 0.18, 0.11, 0.03, 0x353e50, { x: 0, y: pBay.y - 0.02, z: pBay.z + f * 0.18 }),
+      P.cyl(0.055, 0.055, 0.04, 14, 0x9aa6ba, { x: 0, y: pBay.y - 0.02, z: pBay.z + f * 0.24, rx: Math.PI / 2 }),
+      P.cyl(0.035, 0.035, 0.10, 10, 0x475166, { x: -0.24, y: pBay.y - 0.03, z: pBay.z + f * 0.09, rx: Math.PI / 2 }),
+      P.cyl(0.035, 0.035, 0.10, 10, 0x475166, { x: 0.24, y: pBay.y - 0.03, z: pBay.z + f * 0.09, rx: Math.PI / 2 })
+    );
+
   }
   return merge(u);
 }
