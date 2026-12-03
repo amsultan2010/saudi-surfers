@@ -315,7 +315,22 @@ function addHeadscarf(rig, clothMat, goldAgal) {
     }
   }
   rig.head.add(new THREE.Mesh(merge(agalParts), MAT.toon));
-  return [];
+  // Animated twin shemagh/ghutra tails + center flow fold
+  const tailGeoL = new THREE.PlaneGeometry(0.24, 0.34, 3, 5); tailGeoL.translate(0, -0.17, 0);
+  const tailGeoC = new THREE.PlaneGeometry(0.32, 0.26, 4, 4); tailGeoC.translate(0, -0.13, 0);
+  const tails = [];
+  for (const cfg of [
+    { geo: tailGeoL, x: -0.14, y: -0.25, z: 0.30, baseX: 0.38, amp: 0.22, phase: 0.0, side: -1 },
+    { geo: tailGeoL, x: 0.14, y: -0.25, z: 0.30, baseX: 0.38, amp: 0.22, phase: 1.9, side: 1 },
+    { geo: tailGeoC, x: 0, y: -0.29, z: 0.32, baseX: 0.45, amp: 0.18, phase: 0.9, side: 0 }
+  ]) {
+    const m = new THREE.Mesh(cfg.geo, clothMat);
+    m.position.set(cfg.x, cfg.y, cfg.z);
+    m.userData = { kind: 'shemagh', baseX: cfg.baseX, amp: cfg.amp, phase: cfg.phase, side: cfg.side };
+    rig.head.add(m);
+    tails.push(m);
+  }
+  return tails;
 }
 
 function makeRunner() {
