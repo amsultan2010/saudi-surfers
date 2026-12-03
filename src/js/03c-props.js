@@ -254,6 +254,10 @@ function qahwaCart(x, z, y0, side, solid, glow) {
     // 4 canopy posts + striped Najdi roof
     ...[-0.92, 0.92].flatMap((dz) => [-0.52, 0.52].map((dx) => P.cyl(0.03, 0.03, 1.35, 6, gold, { x: x + dx, y: y0 + 1.85, z: z + dz })))
   );
+  for (let i = 0; i < 6; i++) {
+    solid.push(P.box(1.48, 0.12, 0.38, i % 2 ? 0xfff6e5 : 0xd42c2c, { x, y: y0 + 2.55, z: z - 0.95 + i * 0.38, rz: f * 0.12 }));
+  }
+  glow.push(P.sph(0.1, 0xffe896, { x: x + f * 0.45, y: y0 + 2.34, z }, 8, 6));
 }
 
 function buildSegmentGeos() {
