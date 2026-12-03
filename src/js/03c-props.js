@@ -737,48 +737,8 @@ function makeBillboard(i) {
   g.userData.len = 10; g.userData.billboard = true;
   return g;
 }
-
-/* cars on the highway */
-function profileGeo(pts, width, col, bevel = 0.07) {
-  const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
-  const g = new THREE.ExtrudeGeometry(sh, { depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 6 });
-  g.rotateY(-Math.PI / 2); g.translate(width / 2 - bevel, 0, 0);
-  return tint(g, col);
-}
-function makeAutoGeo(kind, col) {
-  const p = [], glass = 0x1f3048, trim = 0x1c1c22, chrome = 0xd8dde3, suv = kind === 'suv';
-  const W = suv ? 1.98 : 1.86, L2 = suv ? 2.45 : 2.35, belt = suv ? 1.22 : 1.02, roof = suv ? 2.02 : 1.55;
-  p.push(profileGeo([[-L2, 0.38], [-L2, belt - 0.25], [-L2 + 0.25, belt], [L2 - 0.15, belt + 0.03], [L2, belt - 0.15], [L2, 0.38]], W, col));
-  const wf = suv ? -1.0 : -0.75, wr = suv ? 2.25 : 1.35;
-  p.push(profileGeo([[wf, belt], [wf + 0.55, roof - 0.04], [wr - 0.15, roof - 0.04], [wr, belt]], W - 0.14, glass, 0.04));
-  p.push(profileGeo([[wf + 0.5, roof - 0.06], [wr - 0.12, roof - 0.06], [wr - 0.12, roof + 0.02], [wf + 0.5, roof + 0.02]], W - 0.1, col, 0.04));
-  for (const x of [-1, 1]) {
-    const xx = x * (W / 2 - 0.08);
-    p.push(P.box(0.06, Math.hypot(0.55, roof - belt), 0.09, col, { x: xx, y: (belt + roof) / 2, z: wf + 0.28, rx: -Math.atan2(0.55, roof - belt) }));
-    p.push(P.box(0.06, roof - belt, 0.14, col, { x: xx, y: (belt + roof) / 2, z: (wf + wr) / 2 }), P.box(0.06, roof - belt, 0.16, col, { x: xx, y: (belt + roof) / 2, z: wr - 0.1 }));
-    p.push(P.box(0.05, 0.03, 0.5, trim, { x: x * (W / 2 + 0.01), y: belt - 0.28, z: wf + 0.9 }));
-    p.push(P.box(0.18, 0.12, 0.08, col, { x: x * (W / 2 + 0.1), y: belt + 0.08, z: wf + 0.1 }), P.box(0.14, 0.03, 0.03, trim, { x: x * (W / 2 + 0.04), y: belt + 0.03, z: wf + 0.1 }));
-    for (const z of [-L2 + 0.85, L2 - 0.85]) {
-      p.push(P.tor(0.47, 0.06, 8, 24, Math.PI, trim, { x: x * (W / 2 - 0.02), y: 0.4, z, ry: Math.PI / 2 }));
-      p.push(P.cyl(0.4, 0.4, 0.28, 28, 0x15151a, { x: x * (W / 2 - 0.14), y: 0.4, z, rz: Math.PI / 2 }));
-      p.push(P.cyl(0.24, 0.24, 0.05, 24, chrome, { x: x * (W / 2 - 0.0), y: 0.4, z, rz: Math.PI / 2 }), P.cyl(0.07, 0.07, 0.07, 12, 0x6a6f78, { x: x * (W / 2 + 0.02), y: 0.4, z, rz: Math.PI / 2 }));
-      for (let k = 0; k < 5; k++) { const ang = k * TAU / 5; p.push(P.box(0.03, 0.2, 0.05, 0x9aa1ad, { x: x * (W / 2 + 0.015), y: 0.4 + Math.cos(ang) * 0.12, z: z + Math.sin(ang) * 0.12, rx: -ang })); }
-    }
-  }
-  // front: grille, lights, bumper, plate
-  p.push(P.box(W - 0.5, 0.32, 0.06, trim, { y: belt - 0.38, z: -L2 - 0.02 }));
-  for (let k = 0; k < 4; k++) p.push(P.box(W - 0.55, 0.025, 0.07, chrome, { y: belt - 0.5 + k * 0.08, z: -L2 - 0.04 }));
-  for (const x of [-1, 1]) { p.push(P.box(0.38, 0.16, 0.08, 0xfff6d0, { x: x * (W / 2 - 0.3), y: belt - 0.2, z: -L2 - 0.02 }), P.box(0.4, 0.18, 0.06, chrome, { x: x * (W / 2 - 0.3), y: belt - 0.2, z: -L2 + 0.0 })); }
-  p.push(P.box(W + 0.04, 0.2, 0.18, trim, { y: 0.48, z: -L2 }), P.box(0.5, 0.13, 0.03, 0xffffff, { y: 0.6, z: -L2 - 0.1 }));
-  for (const x of [-1, 1]) p.push(P.box(0.32, 0.18, 0.06, 0xd0142c, { x: x * (W / 2 - 0.25), y: belt - 0.2, z: L2 + 0.02 }));
-  p.push(P.box(W + 0.04, 0.2, 0.18, trim, { y: 0.48, z: L2 }), P.box(0.5, 0.13, 0.03, 0xffffff, { y: 0.66, z: L2 + 0.1 }));
-  if (suv) for (const x of [-0.7, 0.7]) p.push(P.box(0.05, 0.05, 2.6, 0x9aa1ad, { x, y: roof + 0.12, z: (wf + wr) / 2 + 0.2 }), P.box(0.05, 0.1, 0.05, 0x9aa1ad, { x, y: roof + 0.06, z: wf + 0.8 }), P.box(0.05, 0.1, 0.05, 0x9aa1ad, { x, y: roof + 0.06, z: wr - 0.4 }));
-  if (kind === 'taxi') p.push(P.box(0.8, 0.24, 0.34, 0xffd21f, { y: roof + 0.14, z: 0.3 }), P.box(1.9, 0.08, 4.4, 0x0b8a4a, { y: belt - 0.32 }));
-  return merge(p);
-}
-const AUTO_COLORS = [0xf7f7f4, 0xf7f7f4, 0xf7f7f4, 0xe8e2d6, 0xb8bec6, 0x2a2a30, 0xd8c29a, 0x8a2433, 0x2c4a8a];
 let AUTO_GEOS = [];
-function buildAutoGeos() { AUTO_GEOS = []; for (const c of AUTO_COLORS) { AUTO_GEOS.push(makeAutoGeo('suv', c), makeAutoGeo('sedan', c)); } AUTO_GEOS.push(makeAutoGeo('taxi', 0xf7f7f4)); }
+function buildAutoGeos() { AUTO_GEOS = []; }
 
 /* green sign gantry over both carriageways */
 function makeGantry(signIdx) {
