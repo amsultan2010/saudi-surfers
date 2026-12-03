@@ -692,11 +692,27 @@ function makeGuard() {
       P.sph(0.028, em, { x: -0.175, y: 0.585, z: -0.304, sz: 0.45 }, 10, 8),
       P.box(0.135, 0.038, 0.022, blk, { x: 0.18, y: 0.565, z: -0.292 }),
       P.box(0.10, 0.014, 0.026, goldHi, { x: 0.18, y: 0.565, z: -0.296 }),
-      P.box(0.12, 0.04, 0.22, 0x1f7a3c, { x: -0.31, y: 0.63 }), P.box(0.12, 0.04, 0.22, 0x1f7a3c, { x: 0.31, y: 0.63 }),
-      ...[-0.31, 0.31].flatMap((x) => [P.sph(0.022, gold, { x, y: 0.66, z: -0.05, sy: 0.5 }, 8, 6), P.sph(0.022, gold, { x, y: 0.66, z: 0.04, sy: 0.5 }, 8, 6)]),
-      P.cone(0.07, 0.12, 4, khaki, { x: -0.07, y: 0.68, z: -0.15, rx: -2.4, ry: 0.4 }), P.cone(0.07, 0.12, 4, khaki, { x: 0.07, y: 0.68, z: -0.15, rx: -2.4, ry: -0.4 }),
-      P.tor(0.13, 0.035, 10, 28, TAU, khaki, { y: 0.72, rx: Math.PI / 2 }),
-      P.box(0.07, 0.13, 0.05, blk, { x: -0.25, y: 0.6, z: -0.2 }), P.cyl(0.008, 0.008, 0.1, 6, blk, { x: -0.23, y: 0.71, z: -0.2 })
+      // Gold-bordered emerald shoulder epaulettes with metallic rank stars
+      P.box(0.13, 0.044, 0.23, em, { x: -0.315, y: 0.64 }),
+      P.box(0.13, 0.044, 0.23, em, { x: 0.315, y: 0.64 }),
+      P.box(0.138, 0.014, 0.238, gold, { x: -0.315, y: 0.658 }),
+      P.box(0.138, 0.014, 0.238, gold, { x: 0.315, y: 0.658 }),
+      ...[-0.315, 0.315].flatMap((sx) => [
+        P.sph(0.023, goldHi, { x: sx, y: 0.675, z: -0.05, sy: 0.5 }, 8, 6),
+        P.sph(0.023, goldHi, { x: sx, y: 0.675, z: 0.045, sy: 0.5 }, 8, 6)
+      ]),
+      // Crisp folded collar
+      P.cone(0.075, 0.13, 4, shirt, { x: -0.075, y: 0.69, z: -0.155, rx: -2.4, ry: 0.42 }),
+      P.cone(0.075, 0.13, 4, shirt, { x: 0.075, y: 0.69, z: -0.155, rx: -2.4, ry: -0.42 }),
+      P.tor(0.136, 0.036, 10, 28, TAU, shirt, { y: 0.725, rx: Math.PI / 2 }),
+      // Shoulder radio mic + coiled wire + back tactical stripe
+      P.box(0.075, 0.135, 0.055, blk, { x: -0.265, y: 0.605, z: -0.21 }),
+      P.box(0.042, 0.06, 0.06, 0x3b404e, { x: -0.265, y: 0.61, z: -0.214 }),
+      P.cyl(0.008, 0.008, 0.11, 6, blk, { x: -0.245, y: 0.72, z: -0.21 }),
+      P.tor(0.06, 0.012, 6, 14, Math.PI, blk, { x: -0.295, y: 0.45, z: -0.15, ry: Math.PI / 2 }),
+      // High-visibility gold/emerald back badge bar so chasing guard pops from behind too
+      P.box(0.36, 0.06, 0.022, em, { y: 0.50, z: 0.28 }),
+      P.box(0.30, 0.022, 0.026, gold, { y: 0.50, z: 0.285 })
     ],
     headParts: [
       P.cyl(0.1, 0.11, 0.14, 20, skin, { y: 0.02 }),
