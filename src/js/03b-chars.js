@@ -757,13 +757,17 @@ function makeGuard() {
   return rig;
 }
 
-/* saker falcon: layered feathers, jointed wings, fanned tail */
+/* Royal Arabian Falcon: sculpted raptor head, curved golden beak, leather jesses, layered wings, fanned tail */
 function makeFalcon() {
   const g = new THREE.Group();
-  const brown = 0x8a5a33, dark = 0x5a3820, cream = 0xf1e4c8, yel = 0xffc21f;
+  const brown = 0x82512b, dark = 0x4b2c16, russet = 0x9c6436, cream = 0xf5e8cc;
+  const gold = 0xf5b81a, beakTip = 0x2a2c34, jessRed = 0xb81d2a, tan = 0x8f562b;
   const body = [
-    lathe([[0.0, -0.75], [0.12, -0.6], [0.26, -0.25], [0.3, 0.05], [0.24, 0.3], [0.14, 0.45], [0.0, 0.5]], brown, { rx: -Math.PI / 2, sx: 1, sy: 0.85 }, 28),
-    P.sph(0.24, cream, { y: -0.06, z: -0.1, sx: 0.95, sy: 0.75, sz: 1.2 }, 24, 16),
+    // Aerodynamic tapered raptor fuselage
+    lathe([[0.0, -0.78], [0.13, -0.62], [0.27, -0.26], [0.31, 0.04], [0.25, 0.30], [0.14, 0.46], [0.0, 0.52]], brown, { rx: -Math.PI / 2, sx: 1.0, sy: 0.86 }, 30),
+    // Dorsal dark mantle & cream chest plumage
+    P.sph(0.25, dark, { y: 0.09, z: 0.02, sx: 0.96, sy: 0.62, sz: 1.35 }, 22, 14),
+    P.sph(0.245, cream, { y: -0.07, z: -0.10, sx: 0.95, sy: 0.76, sz: 1.22 }, 24, 16),
     P.sph(0.2, brown, { y: 0.12, z: -0.52 }, 28, 20), P.sph(0.17, cream, { y: 0.05, z: -0.6 }, 20, 14),
     P.sph(0.05, 0x111111, { x: -0.11, y: 0.17, z: -0.63 }, 12, 10), P.sph(0.05, 0x111111, { x: 0.11, y: 0.17, z: -0.63 }, 12, 10),
     P.tor(0.05, 0.012, 6, 14, TAU, yel, { x: -0.115, y: 0.17, z: -0.63, ry: Math.PI / 2 }), P.tor(0.05, 0.012, 6, 14, TAU, yel, { x: 0.115, y: 0.17, z: -0.63, ry: Math.PI / 2 }),
