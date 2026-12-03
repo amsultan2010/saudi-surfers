@@ -487,15 +487,22 @@ function buildSharedGeos() {
   GEO.highSign = new THREE.BoxGeometry(2.30, 1.06, 0.14); GEO.highSign.translate(0, 1.90, 0);
   GEO.highBar = new THREE.BoxGeometry(2.74, 0.38, 0.22); GEO.highBar.translate(0, 2.66, 0);
 
-  // coin: star faces toward the camera; rim mapped to the gold edge of the texture
-  const coin = new THREE.CylinderGeometry(0.44, 0.44, 0.13, 36, 1);
-  const cuv = coin.attributes.uv, nSide = 37 * 2;
-  for (let i = 0; i < nSide; i++) cuv.setXY(i, 0.01, 0.5);
-  coin.rotateX(Math.PI / 2);
-  const rim = new THREE.TorusGeometry(0.445, 0.055, 10, 40);
-  const ruv = rim.attributes.uv; for (let i = 0; i < ruv.count; i++) ruv.setXY(i, 0.01, 0.5);
-  GEO.coin = merge([coin, rim]);
+  // Gleaming chunky 3D gold coin (single merged BufferGeometry for InstancedMesh!)
+  // Thick beveled rim + recessed faces + proud embossed 3D star silhouette on both faces
+  const coinFace = new THREE.CylinderGeometry(0.45, 0.45, 0.14, 32, 1);
+  const cuv = coinFace.attributes.uv, nSide = 33 * 2;
+  for (let i = 0; i < nSide; i++) cuv.setXY(i, 0.02, 0.5);
+  coinFace.rotateX(Math.PI / 2);
+  const rim = new THREE.TorusGeometry(0.455, 0.068, 10, 32);
+  const ruv = rim.attributes.uv; for (let i = 0; i < ruv.count; i++) ruv.setXY(i, 0.02, 0.5);
+  const innerRimF = new THREE.TorusGeometry(0.35, 0.022, 6, 24); innerRimF.translate(0, 0, 0.068);
+  const irfUV = innerRimF.attributes.uv; for (let i = 0; i < irfUV.count; i++) irfUV.setXY(i, 0.5, 0.12);
+  const innerRimB = new THREE.TorusGeometry(0.35, 0.022, 6, 24); innerRimB.translate(0, 0, -0.068);
+  const irbUV = innerRimB.attributes.uv; for (let i = 0; i < irbUV.count; i++) irbUV.setXY(i, 0.5, 0.12);
+  GEO.coin = merge([coinFace, rim, innerRimF, innerRimB]);
+
   GEO.shadow = new THREE.PlaneGeometry(1, 1); GEO.shadow.rotateX(-Math.PI / 2);
+
 }
 function makeCar(lineId) {
   const g = new THREE.Group();
