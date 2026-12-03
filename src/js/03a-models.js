@@ -58,7 +58,8 @@ function roofDome(w, len, h, col, y, z) {
 
 /* ---------- Shared wheel bogie & underframe builder (used by both Metro and Freight cars) ---------- */
 function pushBogies(u, L, springCol = 0xff9a1f, heavy = false) {
-  u.push(P.box(2.08, 0.42, L - 0.9, 0x2a2d38, { y: 0.28, z: -L / 2 }));
+  // Tuck underframe cleanly inside nose skirt so aerodynamic front chin floats cleanly above rails (Photos 1 & 3!)
+  u.push(P.box(1.94, 0.38, heavy ? L - 0.9 : L - 1.85, 0x1b202b, { y: 0.30, z: -L / 2 }));
   for (const zb of [-2.15, -L + 2.15]) {
     u.push(P.box(2.18, 0.30, 2.55, 0x383d4a, { y: 0.42, z: zb }));
     if (heavy) {
