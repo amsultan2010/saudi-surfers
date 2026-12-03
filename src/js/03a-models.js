@@ -248,6 +248,12 @@ function freightDetailGeo(L, y0, top, F) {
         rx: ((i % 5) - 2) * 0.08, ry: (i * 0.6) % 1.2, rz: ((i % 3) - 1) * 0.10
       }));
     }
+  } else if (F.cargo === 'crates') {
+    // Timber bed frame & tie-down crossbars (actual textured wooden crates are added as a second mesh with MAT.crate!)
+    u.push(P.box(2.08, 0.26, L - 0.5, 0x7d4c1f, { y: top - 0.62, z: -L / 2 }));
+    for (const cz of [-2.4, -6.5, -10.6]) {
+      u.push(P.box(2.22, 0.06, 0.14, 0x262a34, { y: top + 0.06, z: cz }));
+    }
   }
   return merge(u);
 }
