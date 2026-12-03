@@ -20,7 +20,32 @@ function buildHUD() {
     el.innerHTML = `<span class="pw-badge o" style="background:${m.color};-webkit-text-stroke:3px rgba(0,0,0,.45)">${m.badge}</span><span class="pw-bar"><span class="pw-fill" style="background:${m.color}"></span></span>`;
     box.appendChild(el); PW_EL[k] = { el, fill: el.querySelector('.pw-fill') };
   }
+  buildWardrobe();
   updateMuteIcon();
+}
+function buildWardrobe() {
+  const oBox = $('#outfitChips'), bBox = $('#boardChips');
+  if (!oBox || !bBox) return;
+  oBox.innerHTML = ''; bBox.innerHTML = '';
+  for (const o of getOutfits()) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'w-chip'; btn.dataset.id = o.id;
+    btn.innerHTML = `<span class="w-dot" style="background:${o.accent}"></span><span class="w-name">${o.name}</span>`;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); audioInit(); setRunnerOutfit(o.id); SFX.ui(); syncWardrobeUI();
+    });
+    oBox.appendChild(btn);
+  }
+  for (const b of getHoverboards()) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'w-chip'; btn.dataset.id = b.id;
+    btn.innerHTML = `<span class="w-board" style="background:${b.accent}"></span><span class="w-name">${b.name}</span>`;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); audioInit(); setHoverboardType(b.id, true); SFX.ui(); syncWardrobeUI();
+    });
+    bBox.appendChild(btn);
+  }
+  syncWardrobeUI();
 }
 function updateMuteIcon() { $('#muteWave').toggleAttribute('hidden', AUD.muted); $('#muteX').toggleAttribute('hidden', !AUD.muted); $('#btnMute').setAttribute('aria-label', AUD.muted ? 'Unmute sound' : 'Mute sound'); }
 function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
