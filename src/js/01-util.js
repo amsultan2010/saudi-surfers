@@ -68,6 +68,21 @@ function beveledBoxGeo(w, h, d, r = 0.08, bevel = 0.04, seg = 3) {
   g.computeVertexNormals();
   return g;
 }
+function extrudeGeo(shape, depth, bevel = 0.03, seg = 2, curveSeg = 6) {
+  const b = Math.min(bevel, depth * 0.4);
+  const coreD = Math.max(0.004, depth - b * 2);
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth: coreD,
+    bevelEnabled: b > 0.001,
+    bevelThickness: b,
+    bevelSize: b,
+    bevelSegments: seg,
+    curveSegments: curveSeg
+  });
+  g.translate(0, 0, -coreD / 2);
+  g.computeVertexNormals();
+  return g;
+}
 // part constructors: colour + transform
 const P = {
   box: (w, h, d, col, t) => xf(tint(new THREE.BoxGeometry(w, h, d), col), t),
