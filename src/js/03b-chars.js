@@ -595,50 +595,77 @@ function sculptAgalCoil(R, tubeR, col, y, rx, twists = 18) {
 }
 
 function addHeadscarf(rig, clothMat, goldAgal) {
+  // Sculpted cobra-fold crown dome raised cleanly above eyebrows (front edge y >= 0.41)
+  const crown = new THREE.SphereGeometry(0.312, 48, 24, 0, TAU, 0, Math.PI * 0.40);
+  const cPos = crown.attributes.position;
+  for (let i = 0; i < cPos.count; i++) {
+    let x = cPos.getX(i), y = cPos.getY(i), z = cPos.getZ(i);
+    // Subtle crisp cobra front peak above forehead
+    if (z < 0 && y < 0.22) {
+      const front = clamp(-z / 0.31, 0, 1);
+      const center = Math.exp(-Math.pow(x / 0.14, 2));
+      y += 0.016 * front * center;
+      z -= 0.014 * front * center;
+    }
+    cPos.setXYZ(i, x, y, z);
+  }
+  cPos.needsUpdate = true; crown.computeVertexNormals();
+
+  // Flowing pleated side & back drape hugging jaw and flaring gracefully over shoulders
+  const drape = sculptDrapeCylinder(0.308, 0.382, 0.56, 48, 8, -Math.PI * 0.58, Math.PI * 1.16, 7, 0.048, 0.04);
   const sh = merge([
-    // Crown raised & tilted gently back so front brim sits cleanly above eyebrows (y >= 0.40)
-    P.geo(new THREE.SphereGeometry(0.308, 40, 20, 0, TAU, 0, Math.PI * 0.40), 0xffffff, { y: 0.315, rx: 0.14, sy: 1.02 }),
-    // Folded cobra brim framing the forehead well above eyebrows
-    P.geo(new THREE.TorusGeometry(0.296, 0.028, 8, 40, Math.PI * 1.24), 0xffffff, { y: 0.40, rx: Math.PI / 2 + 0.14, rz: -Math.PI * 0.12 + Math.PI }),
-    // Side & back drape framing jaw and shoulders (open across face)
-    P.geo(new THREE.CylinderGeometry(0.308, 0.345, 0.48, 40, 3, true, -Math.PI * 0.56, Math.PI * 1.12), 0xffffff, { y: 0.14 }),
-    P.geo(new THREE.CylinderGeometry(0.33, 0.385, 0.22, 40, 1, true, -Math.PI * 0.68, Math.PI * 1.36), 0xffffff, { y: -0.20 })
+    P.geo(crown, 0xffffff, { y: 0.320, rx: 0.14, sy: 1.02 }),
+    // Crisp folded forehead cobra brim framing eyebrows cleanly
+    P.geo(new THREE.TorusGeometry(0.298, 0.027, 12, 48, Math.PI * 1.24), 0xffffff, { y: 0.408, rx: Math.PI / 2 + 0.14, rz: -Math.PI * 0.12 + Math.PI }),
+    P.geo(drape, 0xffffff, { y: 0.11 }),
+    // Soft draped side lapels sweeping back along cheeks
+    P.geo(new THREE.CylinderGeometry(0.322, 0.398, 0.20, 44, 3, true, -Math.PI * 0.66, Math.PI * 1.32), 0xffffff, { y: -0.22 })
   ]);
   rig.head.add(new THREE.Mesh(sh, clothMat));
-  // Peeking crisp white taqiyah skullcap trim cleanly above eyebrows
+
+  // Crisp woven white taqiyah skullcap trim peeking cleanly above eyebrows (zero eye overlap)
   rig.head.add(new THREE.Mesh(merge([
-    P.tor(0.282, 0.014, 6, 32, Math.PI * 0.65, 0xffffff, { y: 0.375, z: -0.01, rx: Math.PI / 2 + 0.14, rz: Math.PI * 1.175 })
+    P.tor(0.285, 0.014, 8, 36, Math.PI * 0.66, 0xffffff, { y: 0.386, z: -0.01, rx: Math.PI / 2 + 0.14, rz: Math.PI * 1.17 })
   ]), MAT.toon));
-  // Thick braided double black Agal + compact trailing cords & tassels tucked cleanly above daypack
+
+  // High-poly twisted double-coil black Agal + sculpted rear knot + curved braided cords & multi-strand tassels
+  const agalBlk = 0x141419, tasselCol = goldAgal ? 0xe8ba2e : 0x17171d, knotCol = goldAgal ? 0xf2c840 : 0x1b1b22;
   const agalParts = [
-    P.tor(0.236, 0.035, 14, 48, TAU, 0x131318, { y: 0.475, rx: Math.PI / 2 + 0.10 }),
-    P.tor(0.236, 0.035, 14, 48, TAU, 0x131318, { y: 0.532, rx: Math.PI / 2 + 0.10 }),
-    P.cyl(0.012, 0.012, 0.30, 8, 0x131318, { x: -0.04, y: 0.32, z: 0.258, rx: 0.10 }),
-    P.cyl(0.012, 0.012, 0.30, 8, 0x131318, { x: 0.04, y: 0.32, z: 0.258, rx: 0.10 }),
-    P.sph(0.028, goldAgal ? 0xe5b324 : 0x131318, { x: -0.04, y: 0.16, z: 0.275 }, 10, 8),
-    P.sph(0.028, goldAgal ? 0xe5b324 : 0x131318, { x: 0.04, y: 0.16, z: 0.275 }, 10, 8)
+    sculptAgalCoil(0.238, 0.036, agalBlk, 0.482, Math.PI / 2 + 0.10, 22),
+    sculptAgalCoil(0.238, 0.036, agalBlk, 0.540, Math.PI / 2 + 0.10, 22),
+    // Rear decorative braided binding knot
+    P.rbox(0.088, 0.085, 0.044, 0.018, knotCol, { y: 0.495, z: 0.246, rx: 0.12 }, 0.010, 2),
+    // Twin curved braided cords draping cleanly above daypack
+    tubeCurve([[-0.034, 0.48, 0.252], [-0.056, 0.36, 0.275], [-0.048, 0.23, 0.282], [-0.042, 0.15, 0.276]], 0.0125, agalBlk, null, 18, 8, false, true),
+    tubeCurve([[0.034, 0.48, 0.252], [0.056, 0.36, 0.275], [0.048, 0.23, 0.282], [0.042, 0.15, 0.276]], 0.0125, agalBlk, null, 18, 8, false, true),
+    // Sculpted flared silk/gold tassels with binding rings
+    ...[-0.042, 0.042].flatMap((tx) => [
+      P.tor(0.018, 0.008, 8, 16, TAU, goldAgal ? 0xffe074 : 0x2c2c34, { x: tx, y: 0.155, z: 0.276, rx: Math.PI / 2 }),
+      sculptLathe([[0, -0.055], [0.028, -0.048], [0.024, -0.01], [0.014, 0.02], [0, 0.02]], tasselCol, { x: tx, y: 0.135, z: 0.276 }, 16)
+    ])
   ];
   if (goldAgal) {
-    // Royal gold metallic thread bands wrapped around the black Agal
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * TAU;
-      const cx = Math.cos(a) * 0.236, cz = Math.sin(a) * 0.236;
+    // Royal gold metallic thread bands wrapped crisply around the double black Agal
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * TAU;
+      const cx = Math.cos(a) * 0.238, cz = Math.sin(a) * 0.238;
       const dy = -cz * Math.sin(0.10);
       agalParts.push(
-        P.tor(0.039, 0.011, 6, 14, TAU, 0xf2c53d, { x: cx, y: 0.475 + dy, z: cz, ry: -a }),
-        P.tor(0.039, 0.011, 6, 14, TAU, 0xf2c53d, { x: cx, y: 0.532 + dy, z: cz, ry: -a })
+        P.tor(0.040, 0.011, 8, 16, TAU, 0xf2c53d, { x: cx, y: 0.482 + dy, z: cz, ry: -a }),
+        P.tor(0.040, 0.011, 8, 16, TAU, 0xf2c53d, { x: cx, y: 0.540 + dy, z: cz, ry: -a })
       );
     }
   }
   rig.head.add(new THREE.Mesh(merge(agalParts), MAT.toon));
-  // Animated twin shemagh/ghutra tails + center flow fold
-  const tailGeoL = new THREE.PlaneGeometry(0.24, 0.34, 3, 5); tailGeoL.translate(0, -0.17, 0);
-  const tailGeoC = new THREE.PlaneGeometry(0.32, 0.26, 4, 4); tailGeoC.translate(0, -0.13, 0);
+
+  // Curved multi-segment animated shemagh/ghutra tails (natural fabric drape & billow)
+  const tailGeoL = sculptClothPanel(0.24, 0.36, 4, 7, 0.026, 0.032, 0.88, 1.12);
+  const tailGeoC = sculptClothPanel(0.34, 0.29, 5, 6, 0.032, 0.036, 0.90, 1.10);
   const tails = [];
   for (const cfg of [
-    { geo: tailGeoL, x: -0.14, y: -0.25, z: 0.30, baseX: 0.38, amp: 0.22, phase: 0.0, side: -1 },
-    { geo: tailGeoL, x: 0.14, y: -0.25, z: 0.30, baseX: 0.38, amp: 0.22, phase: 1.9, side: 1 },
-    { geo: tailGeoC, x: 0, y: -0.29, z: 0.32, baseX: 0.45, amp: 0.18, phase: 0.9, side: 0 }
+    { geo: tailGeoL, x: -0.15, y: -0.25, z: 0.31, baseX: 0.38, amp: 0.22, phase: 0.0, side: -1 },
+    { geo: tailGeoL, x: 0.15, y: -0.25, z: 0.31, baseX: 0.38, amp: 0.22, phase: 1.9, side: 1 },
+    { geo: tailGeoC, x: 0, y: -0.29, z: 0.33, baseX: 0.44, amp: 0.18, phase: 0.9, side: 0 }
   ]) {
     const m = new THREE.Mesh(cfg.geo, clothMat);
     m.position.set(cfg.x, cfg.y, cfg.z);
