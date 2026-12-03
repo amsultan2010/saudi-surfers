@@ -555,7 +555,17 @@ function makeRunnerBisht(CM) {
     armLowerExtra: (side, y) => [
       P.sph(0.015, gold, { x: side * 0.075, y: y + 0.032 }, 8, 6)
     ],
-    hipParts: [P.box(0.1, 0.1, 0.1, ivory)],
+    hipParts: [
+      // Warm ivory inner thobe skirt
+      lathe([[0, 0.12], [0.275, 0.12], [0.295, 0.02], [0.33, -0.2], [0.365, -0.44], [0.39, -0.56], [0.0, -0.56]], ivory, { sz: 0.78 }),
+      // Open-front ceremonial bisht lower drape wrapping sides & back
+      P.geo(new THREE.CylinderGeometry(0.325, 0.44, 0.70, 32, 2, true, -Math.PI * 0.68, Math.PI * 1.36), cloak, { y: -0.22, sz: 0.84 }),
+      // Gleaming gold zari vertical front-lapel borders down the open skirt
+      P.box(0.048, 0.69, 0.026, gold, { x: -0.20, y: -0.22, z: -0.255, rz: -0.10 }),
+      P.box(0.048, 0.69, 0.026, gold, { x: 0.20, y: -0.22, z: -0.255, rz: 0.10 }),
+      P.box(0.016, 0.69, 0.03, goldHi, { x: -0.195, y: -0.22, z: -0.26, rz: -0.10 }),
+      P.box(0.016, 0.69, 0.03, goldHi, { x: 0.195, y: -0.22, z: -0.26, rz: 0.10 })
+    ],
     torsoParts: [P.box(0.1, 0.1, 0.1, cloak)],
     headParts: runnerFaceParts(skin)
   });
