@@ -83,6 +83,15 @@ function extrudeGeo(shape, depth, bevel = 0.03, seg = 2, curveSeg = 6) {
   g.computeVertexNormals();
   return g;
 }
+function capsuleGeo(r, len, seg = 12) {
+  const cylH = Math.max(0.01, len - r * 2);
+  const c = new THREE.CylinderGeometry(r, r, cylH, seg);
+  const t = new THREE.SphereGeometry(r, seg, Math.max(6, seg >> 1), 0, TAU, 0, Math.PI / 2);
+  t.translate(0, cylH / 2, 0);
+  const b = new THREE.SphereGeometry(r, seg, Math.max(6, seg >> 1), 0, TAU, Math.PI / 2, Math.PI / 2);
+  b.translate(0, -cylH / 2, 0);
+  return merge([c, t, b]);
+}
 // part constructors: colour + transform
 const P = {
   box: (w, h, d, col, t) => xf(tint(new THREE.BoxGeometry(w, h, d), col), t),
