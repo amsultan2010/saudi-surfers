@@ -985,81 +985,86 @@ function makeRunnerStreet(CM) {
 }
 
 function makeRunnerBisht(CM) {
-  const skin = 0xd29a6a, ivory = 0xf7efe0, ivorySh = 0xdfd3be, cloak = 0x1f1a17, cloakHi = 0x2e2621;
-  const gold = 0xe5b324, goldHi = 0xffe074;
+  const skin = 0xd29a6a, ivory = 0xf8f0e2, ivorySh = 0xe0d4be, cloak = 0x1e1916, cloakHi = 0x2f2722;
+  const gold = 0xebb928, goldHi = 0xffe480, goldDk = 0xb5810e;
   const rig = buildRig({
     hipY: 1.0, pants: ivory, pantsLow: ivory, skin, sleeve: cloak, lowerArm: ivory, cuff: gold,
-    legX: 0.125, legR: 0.105, thLen: 0.43, shLen: 0.42,
+    legX: 0.125, legR: 0.104, thLen: 0.43, shLen: 0.42,
     shX: 0.35, shY: 0.52, armR: 0.094, upLen: 0.29, loLen: 0.26, neckY: 0.62,
     foot: (y) => sandalFoot(y, ivory, 0x2b1910, 0x452818, gold, skin),
     armUpperExtra: (side) => [
-      // Wide flowing Diriyah bisht draped upper-sleeve cape with gleaming gold zari cuff border
-      lathe([[0.095, 0.0], [0.135, -0.06], [0.155, -0.24], [0.135, -0.28], [0.09, -0.28]], cloak, { y: 0.02 }),
-      P.tor(0.145, 0.018, 8, 22, TAU, gold, { y: -0.25, rx: Math.PI / 2 }),
-      P.tor(0.146, 0.008, 6, 22, TAU, goldHi, { y: -0.23, rx: Math.PI / 2 })
+      // Wide flowing sculpted Diriyah bisht draped upper-sleeve wing with multi-band gleaming gold zari trim
+      sculptLathe(
+        [[0.095, 0.02], [0.132, -0.05], [0.152, -0.15], [0.168, -0.25], [0.150, -0.29], [0.092, -0.29]],
+        cloak, { y: 0.02 }, 32, { pleats: 6, pleatAmp: 0.04, pleatStart: 0, pleatEnd: 0.85 }
+      ),
+      P.tor(0.158, 0.018, 10, 28, TAU, gold, { y: -0.258, rx: Math.PI / 2 }),
+      P.tor(0.160, 0.008, 8, 28, TAU, goldHi, { y: -0.240, rx: Math.PI / 2 }),
+      P.tor(0.155, 0.007, 8, 28, TAU, goldDk, { y: -0.274, rx: Math.PI / 2 })
     ],
     armLowerExtra: (side, y) => [
-      P.sph(0.015, gold, { x: side * 0.075, y: y + 0.032 }, 8, 6)
+      P.cyl(0.072, 0.076, 0.064, 24, ivory, { y: y + 0.038 }),
+      P.tor(0.075, 0.010, 8, 24, TAU, gold, { y: y + 0.070, rx: Math.PI / 2 }),
+      P.sph(0.016, goldHi, { x: side * 0.078, y: y + 0.036 }, 10, 8)
     ],
     hipParts: [
-      // Warm ivory inner thobe skirt
-      lathe([[0, 0.12], [0.275, 0.12], [0.295, 0.02], [0.33, -0.2], [0.365, -0.44], [0.39, -0.56], [0.0, -0.56]], ivory, { sz: 0.78 }),
-      // Open-front ceremonial bisht lower drape wrapping sides & back
-      P.geo(new THREE.CylinderGeometry(0.325, 0.44, 0.70, 32, 2, true, -Math.PI * 0.68, Math.PI * 1.36), cloak, { y: -0.22, sz: 0.84 }),
-      // Gleaming gold zari vertical front-lapel borders down the open skirt
-      P.box(0.048, 0.69, 0.026, gold, { x: -0.20, y: -0.22, z: -0.255, rz: -0.10 }),
-      P.box(0.048, 0.69, 0.026, gold, { x: 0.20, y: -0.22, z: -0.255, rz: 0.10 }),
-      P.box(0.016, 0.69, 0.03, goldHi, { x: -0.195, y: -0.22, z: -0.26, rz: -0.10 }),
-      P.box(0.016, 0.69, 0.03, goldHi, { x: 0.195, y: -0.22, z: -0.26, rz: 0.10 })
+      // Pleated warm ivory inner thobe skirt
+      sculptLathe(
+        [[0, 0.13], [0.275, 0.13], [0.296, 0.02], [0.330, -0.20], [0.365, -0.44], [0.392, -0.57], [0, -0.57]],
+        ivory, { sz: 0.78 }, 44, { pleats: 10, pleatAmp: 0.028, pleatStart: 0, pleatEnd: 0.85 }
+      ),
+      // Flowing sculpted open-front Diriyah bisht lower drape with organic fabric waves
+      P.geo(sculptDrapeCylinder(0.326, 0.455, 0.72, 48, 8, -Math.PI * 0.68, Math.PI * 1.36, 8, 0.042, 0.05), cloak, { y: -0.22, sz: 0.85 }),
+      // Multi-band gleaming gold zari vertical front-lapel borders down the open skirt
+      ...[-1, 1].flatMap((sx) => [
+        P.rbox(0.056, 0.71, 0.028, 0.008, gold, { x: sx * 0.205, y: -0.22, z: -0.258, rz: sx * 0.10 }, 0.006, 2),
+        P.box(0.020, 0.71, 0.034, goldHi, { x: sx * 0.200, y: -0.22, z: -0.264, rz: sx * 0.10 }),
+        P.box(0.010, 0.71, 0.032, goldDk, { x: sx * 0.224, y: -0.22, z: -0.260, rz: sx * 0.10 })
+      ])
     ],
     torsoParts: [
-      // Inner warm ivory thobe torso
-      lathe([[0, 0], [0.28, 0], [0.30, 0.2], [0.32, 0.44], [0.29, 0.56], [0.16, 0.65], [0.115, 0.72], [0, 0.72]], ivory, { sz: 0.72 }),
-      P.box(0.044, 0.34, 0.016, ivorySh, { y: 0.48, z: -0.228 }),
-      ...[0.60, 0.52, 0.44, 0.36].map((by) => P.sph(0.015, gold, { y: by, z: -0.238 }, 8, 6)),
-      P.cyl(0.12, 0.122, 0.074, 28, ivory, { y: 0.73 }),
-      P.tor(0.122, 0.014, 6, 28, TAU, gold, { y: 0.768, rx: Math.PI / 2 }),
-      // Ceremonial deep charcoal-espresso Bisht upper cloak shell (open in front!)
-      P.geo(new THREE.CylinderGeometry(0.355, 0.335, 0.60, 32, 2, true, -Math.PI * 0.68, Math.PI * 1.36), cloak, { y: 0.31, sz: 0.82 }),
-      P.geo(new THREE.SphereGeometry(0.36, 28, 12, -Math.PI * 0.18, Math.PI * 1.36, 0, Math.PI * 0.48), cloakHi, { y: 0.53, sy: 0.42, sz: 0.80 }),
-      // Rich wide gleaming gold zari front lapels & collar embroidery
-      P.box(0.056, 0.62, 0.034, gold, { x: -0.155, y: 0.33, z: -0.245, rz: 0.04 }),
-      P.box(0.056, 0.62, 0.034, gold, { x: 0.155, y: 0.33, z: -0.245, rz: -0.04 }),
-      P.box(0.018, 0.62, 0.038, goldHi, { x: -0.152, y: 0.33, z: -0.25, rz: 0.04 }),
-      P.box(0.018, 0.62, 0.038, goldHi, { x: 0.152, y: 0.33, z: -0.25, rz: -0.04 }),
-      // Gold zari collar horseshoe + royal front braided clasp cord
-      P.tor(0.175, 0.026, 8, 28, Math.PI * 1.5, gold, { y: 0.655, rx: Math.PI / 2, rz: Math.PI * 0.75 }),
-      P.box(0.16, 0.018, 0.024, goldHi, { y: 0.57, z: -0.252 }),
-      P.sph(0.022, gold, { x: -0.09, y: 0.57, z: -0.256 }, 8, 6),
-      P.sph(0.022, gold, { x: 0.09, y: 0.57, z: -0.256 }, 8, 6),
-      // Ornate Diriyah gold zari chevron yoke across back shoulders (dramatic gameplay back view!)
-      P.box(0.50, 0.055, 0.03, gold, { y: 0.56, z: 0.258 }),
-      P.box(0.46, 0.02, 0.034, goldHi, { y: 0.56, z: 0.262 }),
-      P.box(0.32, 0.045, 0.028, gold, { x: -0.11, y: 0.45, z: 0.265, rz: -0.62 }),
-      P.box(0.32, 0.045, 0.028, gold, { x: 0.11, y: 0.45, z: 0.265, rz: 0.62 }),
-      P.box(0.09, 0.09, 0.032, goldHi, { y: 0.36, z: 0.27, rz: Math.PI / 4 })
+      // Inner warm ivory tailored thobe torso
+      sculptLathe(
+        [[0, 0], [0.280, 0], [0.300, 0.20], [0.322, 0.44], [0.290, 0.56], [0.162, 0.65], [0.116, 0.72], [0, 0.72]],
+        ivory, { sz: 0.72 }, 40
+      ),
+      P.rbox(0.046, 0.35, 0.018, 0.008, ivorySh, { y: 0.48, z: -0.230 }, 0.005, 2),
+      ...[0.605, 0.525, 0.445, 0.365].map((by) => P.sph(0.015, gold, { y: by, z: -0.242 }, 10, 8)),
+      sculptLathe([[0.110, 0], [0.122, 0], [0.124, 0.074], [0.112, 0.076]], ivory, { y: 0.695 }, 32),
+      P.tor(0.124, 0.014, 8, 32, TAU, gold, { y: 0.768, rx: Math.PI / 2 }),
+      // Sculpted draped deep charcoal-espresso Diriyah Bisht upper cloak shell (open in front!)
+      P.geo(sculptDrapeCylinder(0.360, 0.340, 0.62, 48, 6, -Math.PI * 0.68, Math.PI * 1.36, 8, 0.025, 0.02), cloak, { y: 0.31, sz: 0.83 }),
+      // Curved draped ceremonial shoulder cape dome
+      P.geo(new THREE.SphereGeometry(0.368, 40, 18, -Math.PI * 0.18, Math.PI * 1.36, 0, Math.PI * 0.48), cloakHi, { y: 0.535, sy: 0.43, sz: 0.82 }),
+      // Rich wide multi-band gleaming gold zari front lapels
+      ...[-1, 1].flatMap((sx) => [
+        P.rbox(0.064, 0.63, 0.036, 0.010, gold, { x: sx * 0.158, y: 0.33, z: -0.248, rz: -sx * 0.04 }, 0.007, 2),
+        P.box(0.022, 0.63, 0.042, goldHi, { x: sx * 0.154, y: 0.33, z: -0.254, rz: -sx * 0.04 }),
+        P.box(0.010, 0.63, 0.040, goldDk, { x: sx * 0.180, y: 0.33, z: -0.250, rz: -sx * 0.04 })
+      ]),
+      // Sculpted gold zari horseshoe collar + braided royal chest clasp cord & hanging tassels
+      P.tor(0.178, 0.028, 10, 36, Math.PI * 1.5, gold, { y: 0.658, rx: Math.PI / 2, rz: Math.PI * 0.75 }),
+      P.tor(0.184, 0.010, 8, 36, Math.PI * 1.5, goldHi, { y: 0.672, rx: Math.PI / 2, rz: Math.PI * 0.75 }),
+      tubeCurve([[-0.11, 0.578, -0.256], [0, 0.556, -0.264], [0.11, 0.578, -0.256]], 0.011, goldHi, null, 14, 8, false, true),
+      ...[-0.105, 0.105].flatMap((tx) => [
+        P.sph(0.022, gold, { x: tx, y: 0.576, z: -0.258 }, 10, 8),
+        sculptLathe([[0, -0.05], [0.020, -0.045], [0.012, 0], [0, 0]], goldHi, { x: tx, y: 0.556, z: -0.260 }, 12)
+      ]),
+      // Ornate Diriyah gold zari chevron yoke & diamond crest across back shoulders (dramatic gameplay back view!)
+      P.rbox(0.52, 0.062, 0.032, 0.012, gold, { y: 0.562, z: 0.262 }, 0.008, 2),
+      P.box(0.48, 0.022, 0.038, goldHi, { y: 0.562, z: 0.268 }),
+      P.rbox(0.34, 0.050, 0.030, 0.010, gold, { x: -0.115, y: 0.448, z: 0.270, rz: -0.62 }, 0.006, 2),
+      P.rbox(0.34, 0.050, 0.030, 0.010, gold, { x: 0.115, y: 0.448, z: 0.270, rz: 0.62 }, 0.006, 2),
+      P.rbox(0.115, 0.115, 0.034, 0.018, gold, { y: 0.355, z: 0.274, rz: Math.PI / 4 }, 0.008, 2),
+      P.rbox(0.068, 0.068, 0.038, 0.010, goldHi, { y: 0.355, z: 0.278, rz: Math.PI / 4 }, 0.005, 2)
     ],
     headParts: runnerFaceParts(skin)
   });
-  // Crisp snowy-white Ghutra + royal gold-accented Agal
+
+  // Crisp snowy-white Ghutra + royal gold-banded Agal
   const ghutraTails = addHeadscarf(rig, CM.ghutra, true);
-  // Flowing gold-trimmed Bisht ceremonial cloak tails attached to back torso
-  const cGeoC = new THREE.PlaneGeometry(0.56, 0.88, 4, 7); cGeoC.translate(0, -0.44, 0);
-  const cGeoS = new THREE.PlaneGeometry(0.28, 0.82, 3, 6); cGeoS.translate(0, -0.41, 0);
-  const cloakTails = [];
-  for (const cfg of [
-    { geo: cGeoC, x: 0, y: 0.36, z: 0.295, ry: 0, baseX: 0.26, amp: 0.20, phase: 0.4, side: 0 },
-    { geo: cGeoS, x: -0.26, y: 0.34, z: 0.23, ry: -0.45, baseX: 0.24, amp: 0.24, phase: 1.5, side: -1 },
-    { geo: cGeoS, x: 0.26, y: 0.34, z: 0.23, ry: 0.45, baseX: 0.24, amp: 0.24, phase: 2.9, side: 1 }
-  ]) {
-    const m = new THREE.Mesh(cfg.geo, CM.bishtTail);
-    m.position.set(cfg.x, cfg.y, cfg.z);
-    m.rotation.y = cfg.ry;
-    m.userData = { kind: 'bisht', baseX: cfg.baseX, amp: cfg.amp, phase: cfg.phase, side: cfg.side, baseY: cfg.ry };
-    rig.torso.add(m);
-    cloakTails.push(m);
-  }
-  rig.tails = [...ghutraTails, ...cloakTails];
+
+  rig.tails = [...ghutraTails];
   return rig;
 }
 
