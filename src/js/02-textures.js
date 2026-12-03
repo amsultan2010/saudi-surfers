@@ -93,93 +93,113 @@ function drawMetroSwoosh(g, xBase, yBot, yTop, dir, W, H, L, wide = false) {
 }
 
 function drawTrainSide(g, W, H, L) {
-  // Pearl-white upper aluminum shell
+  // 1. Clean crisp pearl-white body shell + dark recessed underbody chassis skirt
   g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [
-    [0, '#ffffff'], [0.14, '#f3f7fc'], [0.62, '#e2eaf3'], [0.64, L.c], [0.84, L.c], [0.85, L.dk], [1, '#262b38']
+    [0, '#ffffff'], [0.62, '#f7faff'], [0.85, '#ebf2fa'], [0.90, '#dce5f0'], [0.91, '#1a202c'], [1, '#11151f']
   ]);
   g.fillRect(0, 0, W, H);
-  // Top roof highlight & line accent stripe
-  g.fillStyle = L.c; g.fillRect(0, 0, W, H * 0.08);
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, W, H * 0.03);
-  // Crisp white separator pinstripe above & below livery band
-  g.fillStyle = '#ffffff'; g.fillRect(0, H * 0.61, W, H * 0.025);
-  g.fillStyle = L.hi; g.fillRect(0, H * 0.635, W, H * 0.02);
-  // Subtle diagonal modern speed chevrons near ends on livery band
-  g.fillStyle = 'rgba(255,255,255,.22)';
-  for (const sx of [0.06, 0.09, 0.88, 0.91]) {
-    g.beginPath();
-    g.moveTo(W * sx, H * 0.85); g.lineTo(W * (sx + 0.025), H * 0.64);
-    g.lineTo(W * (sx + 0.042), H * 0.64); g.lineTo(W * (sx + 0.017), H * 0.85);
-    g.closePath(); g.fill();
-  }
-  // Continuous sleek dark charcoal window mask band
-  g.fillStyle = '#1b2436';
-  roundRect(g, W * 0.015, H * 0.14, W * 0.97, H * 0.44, 18);
-  g.fill();
-  g.strokeStyle = '#c8d4e3'; g.lineWidth = 4; g.stroke();
 
-  // Panoramic reflective passenger windows
-  const winCount = 8;
-  const padX = W * 0.032, usable = W - padX * 2, cell = usable / winCount;
-  for (let i = 0; i < winCount; i++) {
-    const cx = padX + (i + 0.5) * cell;
-    // Leave clean room for bi-parting doors at 25% and 75%
-    if (Math.abs(cx - W * 0.25) < W * 0.08 || Math.abs(cx - W * 0.75) < W * 0.08) continue;
-    const ww = cell * 0.82, wh = H * 0.34, wx = cx - ww / 2, wy = H * 0.19;
-    // Dark rubber seal frame
-    g.fillStyle = '#0e1420'; roundRect(g, wx - 6, wy - 6, ww + 12, wh + 12, 16); g.fill();
-    // Sky-gradient glass pane
+  // 2. Sleek jet-black upper roof brow running full car length
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H * 0.13, [[0, '#0c111b'], [0.65, '#192233'], [1, '#0e1420']]);
+  g.fillRect(0, 0, W, H * 0.125);
+  // Subtle crisp sky catchlight along upper black roof edge
+  g.fillStyle = 'rgba(180,220,255,.16)';
+  g.fillRect(0, H * 0.02, W, H * 0.025);
+
+  // 3. Upper pearl-white roofline ribbon (0.125..0.205) with angled line-color accent ticks above each door
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, H * 0.125, W, H * 0.085);
+  for (const dx of [0.255, 0.745]) {
+    const cx = dx * W;
+    for (let k = -2; k <= 2; k++) {
+      g.fillStyle = k === 0 ? L.hi : L.c;
+      g.beginPath();
+      const bx = cx + k * 24;
+      g.moveTo(bx - 6, H * 0.205);
+      g.lineTo(bx + 10, H * 0.13);
+      g.lineTo(bx + 22, H * 0.13);
+      g.lineTo(bx + 6, H * 0.205);
+      g.closePath();
+      g.fill();
+    }
+  }
+
+  // 4. Continuous glossy black panoramic side window band (slanted aerodynamic nose cut at both ends!)
+  g.fillStyle = fillLinearGrad(g, 0, H * 0.20, 0, H * 0.64, [[0, '#0d1320'], [0.5, '#141e30'], [1, '#0a0f1a']]);
+  g.beginPath();
+  g.moveTo(W * 0.045, H * 0.20);
+  g.lineTo(W * 0.955, H * 0.20);
+  g.lineTo(W * 0.985, H * 0.64);
+  g.lineTo(W * 0.015, H * 0.64);
+  g.closePath();
+  g.fill();
+  // Thin bright chrome/silver upper & lower window-band trim pinstripe
+  g.fillStyle = 'rgba(215,230,248,.45)';
+  g.fillRect(W * 0.045, H * 0.20, W * 0.91, 3);
+  g.fillRect(W * 0.015, H * 0.638, W * 0.97, 3);
+
+  // 5. Sleek aerodynamic black nose cheek wrap + subtle vibrant line-color edge at very ends (0..0.03 and 0.97..1.0)
+  for (const s of [-1, 1]) {
+    const edgeX = s < 0 ? 0 : W;
+    g.fillStyle = '#0e1420';
+    g.beginPath();
+    g.moveTo(edgeX, H * 0.12);
+    g.lineTo(edgeX - s * W * 0.032, H * 0.12);
+    g.lineTo(edgeX - s * W * 0.008, H * 0.56);
+    g.lineTo(edgeX, H * 0.56);
+    g.closePath();
+    g.fill();
+    // Vibrant wraparound line-color edge showing where the front U-collar meets the side
+    g.fillStyle = L.c;
+    g.beginPath();
+    g.moveTo(edgeX, H * 0.18);
+    g.lineTo(edgeX - s * W * 0.016, H * 0.20);
+    g.lineTo(edgeX - s * W * 0.004, H * 0.68);
+    g.lineTo(edgeX, H * 0.72);
+    g.closePath();
+    g.fill();
+  }
+
+  // 6. Recessed panoramic passenger windows with bright Subway Surfers sky reflections
+  const winRanges = [
+    [0.058, 0.175], // Front cab/panoramic window
+    [0.342, 0.440], // Mid-left window
+    [0.455, 0.545], // Center window
+    [0.560, 0.658], // Mid-right window
+    [0.825, 0.942]  // Rear cab/panoramic window
+  ];
+  for (let i = 0; i < winRanges.length; i++) {
+    const [u0, u1] = winRanges[i];
+    const wx = u0 * W, ww = (u1 - u0) * W, wy = H * 0.255, wh = H * 0.335;
+    // Deep recessed rubber surround
+    g.fillStyle = '#060a12';
+    roundRect(g, wx - 6, wy - 6, ww + 12, wh + 12, 16);
+    g.fill();
+    // Reflective tinted sky glass
     g.fillStyle = fillLinearGrad(g, wx, wy, wx, wy + wh, [
-      [0, '#72ccff'], [0.42, '#3490e6'], [0.78, '#1b5399'], [1, '#123666']
+      [0, '#5ec6ff'], [0.32, '#247ad6'], [0.68, '#133b75'], [1, '#0c2245']
     ]);
-    roundRect(g, wx, wy, ww, wh, 12); g.fill();
-    // Crisp Subway Surfers diagonal white specular gloss
-    g.save(); roundRect(g, wx, wy, ww, wh, 12); g.clip();
+    roundRect(g, wx, wy, ww, wh, 12);
+    g.fill();
+    // Diagonal sunlit specular glass gloss + subtle interior seat silhouette
+    g.save();
+    roundRect(g, wx, wy, ww, wh, 12);
+    g.clip();
+    g.fillStyle = 'rgba(10,18,34,.35)';
+    g.fillRect(wx, wy + wh * 0.68, ww, wh * 0.32);
     g.fillStyle = 'rgba(255,255,255,.46)';
-    g.beginPath(); g.moveTo(wx + ww * 0.08, wy + wh); g.lineTo(wx + ww * 0.36, wy); g.lineTo(wx + ww * 0.54, wy); g.lineTo(wx + ww * 0.26, wy + wh); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.22)';
-    g.beginPath(); g.moveTo(wx + ww * 0.62, wy + wh); g.lineTo(wx + ww * 0.82, wy); g.lineTo(wx + ww * 0.90, wy); g.lineTo(wx + ww * 0.70, wy + wh); g.fill();
+    g.beginPath();
+    g.moveTo(wx + ww * 0.08, wy + wh); g.lineTo(wx + ww * 0.36, wy);
+    g.lineTo(wx + ww * 0.52, wy); g.lineTo(wx + ww * 0.24, wy + wh);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,.20)';
+    g.beginPath();
+    g.moveTo(wx + ww * 0.62, wy + wh); g.lineTo(wx + ww * 0.80, wy);
+    g.lineTo(wx + ww * 0.88, wy); g.lineTo(wx + ww * 0.70, wy + wh);
+    g.fill();
     g.restore();
   }
 
-  // Bi-parting metro doors with dark rubber center seals & yellow safety step
-  for (const dx of [0.25, 0.75]) {
-    const x = dx * W, dw = W * 0.132, dy = H * 0.11, dh = H * 0.82;
-    // Recessed aluminum door surround
-    g.fillStyle = '#d8e2ee'; roundRect(g, x - dw / 2, dy, dw, dh, 14); g.fill();
-    g.strokeStyle = '#242e40'; g.lineWidth = 6; g.stroke();
-    // Lower door line-color band
-    g.fillStyle = L.c; g.fillRect(x - dw / 2 + 4, H * 0.64, dw - 8, H * 0.21);
-    // Yellow accessibility safety stripe
-    g.fillStyle = '#ffd21f'; g.fillRect(x - dw / 2 + 6, H * 0.85, dw - 12, H * 0.055);
-    // Paired tall door windows
-    const pw = dw * 0.36, ph = H * 0.40, py = H * 0.18;
-    for (const s of [-1, 1]) {
-      const px = x + s * (dw * 0.22) - pw / 2;
-      g.fillStyle = '#111827'; roundRect(g, px - 5, py - 5, pw + 10, ph + 10, 11); g.fill();
-      g.fillStyle = fillLinearGrad(g, px, py, px, py + ph, [[0, '#78ceff'], [0.5, '#2d82d4'], [1, '#16457f']]);
-      roundRect(g, px, py, pw, ph, 8); g.fill();
-      g.fillStyle = 'rgba(255,255,255,.42)';
-      g.beginPath(); g.moveTo(px + 6, py + ph - 6); g.lineTo(px + pw * 0.45, py + 6); g.lineTo(px + pw * 0.7, py + 6); g.lineTo(px + pw * 0.25, py + ph - 6); g.fill();
-    }
-    // Thick dark rubber center door seal
-    g.fillStyle = '#1e2430'; g.fillRect(x - 5, dy + 4, 10, dh - 8);
-    // Door status LED indicator pill at top
-    g.fillStyle = '#22e564'; roundRect(g, x - 14, dy + 10, 28, 10, 5); g.fill();
-  }
-
-  // Center Riyadh Metro line badge & crisp bilingual branding
-  const cx = W * 0.5;
-  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, H * 0.36, H * 0.125, 0, TAU); g.fill();
-  g.strokeStyle = L.c; g.lineWidth = 10; g.stroke();
-  textBlock(g, String(L.id), cx, H * 0.37, `bold ${H * 0.165 | 0}px ${EN_FONT}`, L.dk);
-  // Bilingual "مترو الرياض · RIYADH METRO" badge along livery belt
-  textBlock(g, 'مترو الرياض  ·  RIYADH METRO', cx, H * 0.745, `bold ${H * 0.088 | 0}px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,0,0,.35)', 5);
-
-  // Panel seams & end edge shading
-  g.fillStyle = 'rgba(15,23,42,.18)';
-  for (const sx of [0.12, 0.38, 0.62, 0.88]) g.fillRect(W * sx, H * 0.1, 3, H * 0.82);
-  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, 12, H); g.fillRect(W - 12, 0, 12, H);
 }
 
 function drawTrainFront(g, W, H, L) {
