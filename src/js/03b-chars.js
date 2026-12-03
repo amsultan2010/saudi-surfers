@@ -333,6 +333,33 @@ function addHeadscarf(rig, clothMat, goldAgal) {
   return tails;
 }
 
+/* ---------- 3 selectable Riyadh runner outfits ---------- */
+function makeRunnerThobe(CM) {
+  const skin = 0xd29a6a, white = 0xfcfcf8, shade = 0xdce2ea, sand = 0xd99b56, crim = 0xc82032, gold = 0xe5b324;
+  const rig = buildRig({
+    hipY: 1.0, pants: white, pantsLow: white, skin, sleeve: white, lowerArm: white, cuff: 0xeef1f6,
+    legX: 0.125, legR: 0.105, thLen: 0.43, shLen: 0.42,
+    shX: 0.34, shY: 0.52, armR: 0.088, upLen: 0.29, loLen: 0.26, neckY: 0.62,
+    foot: (y) => sandalFoot(y, white, 0x5c2f14, 0x945024, gold, skin),
+    armLowerExtra: (side, y) => {
+      const ex = [P.sph(0.014, 0xc9d0dc, { x: side * 0.075, y: y + 0.032 }, 8, 6)];
+      // Sleek silver wristwatch on left wrist
+      if (side === -1) {
+        ex.push(
+          P.tor(0.076, 0.012, 6, 20, TAU, 0x22252e, { y: y + 0.055, rx: Math.PI / 2 }),
+          P.cyl(0.036, 0.036, 0.016, 16, 0xdce2ec, { x: -0.076, y: y + 0.055, rz: Math.PI / 2 }),
+          P.cyl(0.026, 0.026, 0.018, 16, 0x162030, { x: -0.078, y: y + 0.055, rz: Math.PI / 2 })
+        );
+      }
+      return ex;
+    },
+    hipParts: [P.box(0.1, 0.1, 0.1, white)],
+    torsoParts: [P.box(0.1, 0.1, 0.1, white)],
+    headParts: runnerFaceParts(skin)
+  });
+  return rig;
+}
+
 function makeRunner() {
   const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
   const rig = buildRig({
