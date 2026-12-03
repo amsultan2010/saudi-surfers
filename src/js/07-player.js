@@ -103,7 +103,12 @@ function setHoverboardType(boardId, preview = true) {
 }
 
 function initActors() {
-  RIG = makeRunner(); scene.add(RIG.root); castAll(RIG.root, false);
+  const validOutfit = (getOutfits().find((o) => o.id === WARDROBE.outfit) || getOutfits()[0]).id;
+  const validBoard = (getHoverboards().find((b) => b.id === WARDROBE.board) || getHoverboards()[0]).id;
+  WARDROBE.outfit = validOutfit;
+  WARDROBE.board = validBoard;
+  RIG = makeRunner(validOutfit); scene.add(RIG.root); castAll(RIG.root, false);
+  mountBoardOnRig(RIG, validBoard);
   GUARD = makeGuard(); scene.add(GUARD.root); castAll(GUARD.root, false);
   FALCON = makeFalcon(); FALCON.scale.setScalar(0.9); scene.add(FALCON); castAll(FALCON, false);
 }
