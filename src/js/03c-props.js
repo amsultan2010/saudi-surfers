@@ -740,7 +740,30 @@ function makeBillboard(i) {
 let AUTO_GEOS = [];
 function buildAutoGeos() { AUTO_GEOS = []; }
 
-/* green sign gantry over both carriageways */
+/* ---------- overhead themed Najdi/Diriyah Souq Archways (bottom clearance = 7.85m >= 7.2m) ---------- */
+const SOUQ_ARCH_NAMES = [
+  ['سوق الرياض', 'RIYADH SOUQ', '#9c3621'],
+  ['الدرعية التاريخية', 'DIRIYAH GATE', '#8a4c24'],
+  ['محطة العليا', 'OLAYA STATION', '#0c7c59'],
+  ['سوق الزل', 'SOUQ AL ZAL', '#b5541a'],
+  ['طريق الملك فهد', 'KING FAHD RD', '#1464a0'],
+  ['بوليفارد الرياض', 'RIYADH BLVD', '#7a338a']
+];
+function souqArchTex(ar, en, bg) {
+  return canvasTex(1024, 256, (g, W, H) => {
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // warm timber frame & Sadu diamond border strips
+    g.fillStyle = '#5c2e14'; g.fillRect(0, 0, W, 18); g.fillRect(0, H - 18, W, 18);
+    g.fillStyle = '#f2c14e';
+    for (let x = 16; x < W - 16; x += 40) {
+      g.beginPath(); g.moveTo(x, 9); g.lineTo(x + 12, 3); g.lineTo(x + 24, 9); g.lineTo(x + 12, 15); g.fill();
+      g.beginPath(); g.moveTo(x, H - 9); g.lineTo(x + 12, H - 15); g.lineTo(x + 24, H - 9); g.lineTo(x + 12, H - 3); g.fill();
+    }
+    g.strokeStyle = '#ffdf85'; g.lineWidth = 6; roundRect(g, 22, 26, W - 44, H - 52, 16); g.stroke();
+    textBlock(g, ar, W * 0.5, H * 0.39, `88px ${AR_FONT}`, '#fff9e6', 'center', '#3b1808', 6);
+    textBlock(g, en, W * 0.5, H * 0.75, `48px ${EN_FONT}`, '#ffd54f', 'center', '#3b1808', 5);
+  }, false);
+}
 function makeGantry(signIdx) {
   const g = new THREE.Group();
   const col = 0x9aa1ad;
