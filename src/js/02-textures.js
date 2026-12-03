@@ -194,6 +194,29 @@ function drawTrainRoof(g, W, H, L) {
   }
 }
 
+/* ---------- Open-top freight / cargo railcar textures (IDs 7, 8, 9) ---------- */
+function drawFreightSide(g, W, H, F) {
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, F.hi], [0.16, F.c], [0.82, F.c], [1, F.dk]]);
+  g.fillRect(0, 0, W, H);
+  // Heavy riveted top lip & bottom sill beam
+  g.fillStyle = F.rim; g.fillRect(0, 0, W, H * 0.10); g.fillRect(0, H * 0.88, W, H * 0.12);
+  g.fillStyle = 'rgba(255,255,255,.26)'; g.fillRect(0, H * 0.09, W, H * 0.025);
+  // Corrugated vertical ribs & recessed shadow flutes
+  const ribs = 16, step = W / ribs;
+  for (let i = 0; i < ribs; i++) {
+    const x = i * step;
+    g.fillStyle = 'rgba(0,0,0,.24)'; g.fillRect(x, H * 0.10, step * 0.18, H * 0.78);
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x + step * 0.18, H * 0.10, step * 0.14, H * 0.78);
+    // Rivets along top & bottom flanges
+    g.fillStyle = 'rgba(255,255,255,.35)';
+    g.beginPath(); g.arc(x + step * 0.5, H * 0.05, 3.5, 0, TAU); g.fill();
+    g.beginPath(); g.arc(x + step * 0.5, H * 0.94, 3.5, 0, TAU); g.fill();
+  }
+  // Horizontal reinforcement belt rail
+  g.fillStyle = F.dk; g.fillRect(0, H * 0.48, W, H * 0.08);
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, H * 0.47, W, H * 0.02);
+}
+
 function buildTextures() {
   // Track bed: 8.6 m across (u) x 10 m along (v): warm gravel, chunky wooden sleepers
   TEX.track = canvasTex(512, 512, (g, W, H) => {
