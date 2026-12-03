@@ -146,6 +146,38 @@ function spawnParticles(x, y, z, color, count = 10, kind = 'burst') {
     }
   }
 }
+function updateParticles(dt) {
+  if (!PART.mesh) return;
+  let n = 0;
+  const dragPow = dt > 0 ? dt * 60 : 0;
+  for (const p of PART.list) {
+    if (!p.alive) continue;
+    p.t += dt;
+    if (p.t >= p.life) { p.alive = false; continue; }
+    if (dt > 0) {
+      const dr = Math.pow(p.drag, dragPow);
+      p.vx *= dr; p.vz *= dr;
+      p.vy += p.g * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      if (p.y < 0.06) { p.y = 0.06; p.vy *= -0.25; }
+      p.rx += p.vr * dt; p.ry += p.vr * 0.7 * dt;
+    }
+    const u = p.t / p.life;
+    const sc = lerp(p.s0, p.s1, u * u);
+    _pp.set(p.x, p.y, p.z);
+    _pe.set(p.rx, p.ry, 0);
+    _pq.setFromEuler(_pe);
+    _ps.set(sc, sc, sc);
+    _pm.compose(_pp, _pq, _ps);
+    PART.mesh.setMatrixAt(n, _pm);
+    _pc3.setHex(p.col);
+    PART.mesh.setColorAt(n, _pc3);
+    n++;
+  }
+  PART.mesh.count = n;
+  PART.mesh.instanceMatrix.needsUpdate = true;
+  if (PART.mesh.instanceColor) PART.mesh.instanceColor.needsUpdate = true;
+}
 
 function buildWorld() {
   for (let i = 0; i < NSEG; i++) {
