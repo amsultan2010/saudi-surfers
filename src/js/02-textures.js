@@ -617,57 +617,25 @@ const WALLS = [
 const SIGN_COLS = ['#0b8a4a', '#1667c9', '#d92f2b', '#7b3fbf', '#e67e00', '#007d73'];
 
 function facadeTexture(wM, hM, pal, shop, style) {
-  const W = 512, H = 512, AH = 448;
+  const W = 1024, H = 1024, AH = 896;
+  const shutterCol = pal.shutter || '#1f8a7c';
   return canvasTex(W, H, (g) => {
-    g.fillStyle = pal.wall; g.fillRect(0, 0, W, H);
+    // Rich warm stucco / limestone plaster wall with subtle vertical sun gradient
+    g.fillStyle = fillLinearGrad(g, 0, 0, 0, AH, [[0, pal.wall], [0.75, pal.wall], [1, pal.trim]]);
+    g.fillRect(0, 0, W, AH);
+    // Subtle stone masonry courses
+    g.fillStyle = 'rgba(80,40,15,.06)';
+    for (let y = 24; y < AH; y += 44) g.fillRect(0, y, W, 3);
     const pm = W / wM, py = AH / hM;
-    // ground floor shop (4.5 m)
+
+    // Ground floor shopfront (4.5 m tall)
     const gf = 4.5 * py;
-    g.fillStyle = pal.trim; g.fillRect(0, AH - gf - 10, W, 12);
-    const doorW = Math.min(W * 0.62, 9 * pm), dx = (W - doorW) / 2;
-    g.fillStyle = '#3b2a3f'; g.fillRect(dx, AH - gf + 0.9 * py, doorW, gf - 0.9 * py);
-    g.fillStyle = '#ffd98a'; g.fillRect(dx + 8, AH - gf + 1.2 * py, doorW - 16, (gf - 1.2 * py) * 0.55);
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(dx + 8, AH - gf + 1.2 * py, doorW - 16, 6);
-    for (let k = 1; k < 4; k++) { g.fillStyle = '#8d5a3b'; g.fillRect(dx + k * doorW / 4 - 2, AH - gf + 1.2 * py, 4, gf - 1.2 * py); }
-    // shop sign
-    const sc = SIGN_COLS[(shop.length + wM | 0) % SIGN_COLS.length];
-    g.fillStyle = sc; roundRect(g, dx - 4, AH - gf - 6 + 0.05 * py, doorW + 8, 0.95 * py, 10); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.stroke();
-    textBlock(g, shop[0], W / 2 - doorW * 0.18, AH - gf + 0.42 * py, `${Math.min(64, 0.8 * py) | 0}px ${AR_FONT}`, '#ffffff');
-    textBlock(g, shop[1], W / 2 + doorW * 0.26, AH - gf + 0.48 * py, `${Math.min(34, 0.42 * py) | 0}px ${EN_FONT}`, '#ffe066');
-    // upper floors
-    const floors = Math.max(1, Math.floor((hM - 4.5 - 1.2) / 3.4));
-    const bays = Math.max(2, Math.round(wM / 3.4));
-    for (let f = 0; f < floors; f++) {
-      const y0 = AH - gf - (f + 1) * 3.4 * py;
-      g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(0, y0 + 3.2 * py, W, 4);
-      for (let b = 0; b < bays; b++) {
-        const cx = (b + 0.5) * W / bays, ww = Math.min(1.5 * pm, W / bays * 0.6), wh = 2.0 * py, wy = y0 + 0.7 * py;
-        if (style === 'mash' && (b + f) % 2 === 0) {
-          g.fillStyle = '#7a4524'; roundRect(g, cx - ww * 0.65, wy - 6, ww * 1.3, wh + 14, 6); g.fill();
-          g.strokeStyle = '#c98a4f'; g.lineWidth = 3;
-          for (let k = -wh; k < ww * 1.3; k += 10) { g.beginPath(); g.moveTo(cx - ww * 0.65 + k, wy); g.lineTo(cx - ww * 0.65 + k + wh, wy + wh); g.stroke(); g.beginPath(); g.moveTo(cx - ww * 0.65 + k + wh, wy); g.lineTo(cx - ww * 0.65 + k, wy + wh); g.stroke(); }
-          g.fillStyle = '#5b3018'; g.fillRect(cx - ww * 0.7, wy + wh + 2, ww * 1.4, 10);
-        } else if (style === 'arch') {
-          g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(cx - ww / 2 - 6, wy + wh + 4); g.lineTo(cx - ww / 2 - 6, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2 + 6, Math.PI, 0); g.lineTo(cx + ww / 2 + 6, wy + wh + 4); g.fill();
-          g.fillStyle = '#3f86d6'; g.beginPath(); g.moveTo(cx - ww / 2, wy + wh); g.lineTo(cx - ww / 2, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2, Math.PI, 0); g.lineTo(cx + ww / 2, wy + wh); g.fill();
-          g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(cx - ww / 2 + 5, wy + ww / 2, 6, wh - ww / 2 - 4);
-        } else {
-          g.fillStyle = pal.dark; g.fillRect(cx - ww / 2 - 6, wy - 6, ww + 12, wh + 12);
-          g.fillStyle = '#2f73c4'; g.fillRect(cx - ww / 2, wy, ww, wh);
-          g.fillStyle = '#25a18e'; g.fillRect(cx - ww / 2 - 14, wy, 12, wh); g.fillRect(cx + ww / 2 + 2, wy, 12, wh);
-          g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(cx - ww / 2 + 4, wy + 4, ww * 0.3, 6);
-        }
-      }
-    }
-    // Najdi frieze under the parapet
-    const ty = AH - gf - floors * 3.4 * py - 2;
-    g.fillStyle = pal.trim; g.fillRect(0, 0, W, Math.max(ty, 8));
-    g.fillStyle = pal.dark;
-    for (let x = 0; x < W; x += 28) { g.beginPath(); g.moveTo(x, ty); g.lineTo(x + 14, ty - 18); g.lineTo(x + 28, ty); g.fill(); }
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, ty, W, 4);
-    noise(g, W, AH, 900, ['rgba(0,0,0,.05)', 'rgba(255,255,255,.08)'], 0.5, 1, 3);
-    g.fillStyle = pal.wall; g.fillRect(0, AH, W, H - AH);
+    // Limestone plinth / cornice dividing ground floor & upper stories
+    g.fillStyle = pal.dark; g.fillRect(0, AH - gf - 18, W, 22);
+    g.fillStyle = 'rgba(255,255,255,.32)'; g.fillRect(0, AH - gf - 18, W, 5);
+    // Lower stone wainscot along street base
+    g.fillStyle = pal.trim; g.fillRect(0, AH - 0.65 * py, W, 0.65 * py);
+
   }, false);
 }
 
