@@ -63,6 +63,28 @@ function mountBoardOnRig(rig, boardId) {
   BOARD_MESH = mesh;
   if (rig.boardAnchor) rig.boardAnchor.visible = false;
 }
+function setRunnerOutfit(outfitId) {
+  const list = getOutfits();
+  const item = list.find((o) => o.id === outfitId) || list[0];
+  WARDROBE.outfit = item.id;
+  LS.set('outfit', item.id);
+  const pos = RIG ? RIG.root.position.clone() : null;
+  const rot = RIG ? RIG.root.rotation.clone() : null;
+  if (RIG && RIG.root) scene.remove(RIG.root);
+  RIG = makeRunner(item.id);
+  scene.add(RIG.root);
+  castAll(RIG.root, false);
+  mountBoardOnRig(RIG, WARDROBE.board);
+  if (pos) RIG.root.position.copy(pos);
+  if (rot) RIG.root.rotation.copy(rot);
+  PL.outfitPop = 0.25;
+  PL.boardPreviewT = 0;
+  const col = new THREE.Color(item.accent || '#ffd21f').getHex();
+  if (PL.s != null) {
+    emitFX(PL.x || 0, (PL.y || 0) + 1.1, -(PL.s || 0), col, 14, 'burst');
+    spark(PL.x || 0, (PL.y || 0) + 1.1, -(PL.s || 0), col);
+  }
+}
 
 function initActors() {
   RIG = makeRunner(); scene.add(RIG.root); castAll(RIG.root, false);
