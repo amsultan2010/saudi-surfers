@@ -223,6 +223,28 @@ function getPIFTex() {
   });
 }
 
+function getKafdFacetTex(key, base, hi, rib) {
+  return lmTex(key, 512, 512, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0, hi); gr.addColorStop(0.5, base); gr.addColorStop(1, hi);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const s = 64;
+    for (let y = 0; y < H; y += s) {
+      for (let x = 0; x < W; x += s) {
+        g.fillStyle = ((x / s + y / s) % 2 === 0) ? 'rgba(255,255,255,0.16)' : 'rgba(10,28,55,0.16)';
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + s, y); g.lineTo(x + s / 2, y + s); g.closePath(); g.fill();
+      }
+    }
+    for (let y = 0; y < H; y += 16) { g.fillStyle = 'rgba(15,35,60,0.22)'; g.fillRect(0, y, W, 2); }
+    g.strokeStyle = rib; g.lineWidth = 4;
+    for (let i = -W; i < W * 2; i += s) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H * 0.5, H); g.stroke();
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i - H * 0.5, H); g.stroke();
+    }
+    for (let y = 0; y <= H; y += s) { g.fillStyle = rib; g.fillRect(0, y - 2, W, 4); }
+  });
+}
+
 function lmKingdom() {
   const g = new THREE.Group();
   const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
