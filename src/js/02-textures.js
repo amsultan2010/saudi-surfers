@@ -408,6 +408,25 @@ function buildTextures() {
     textBlock(g, 'RIYADH DATES', W * 0.5, H * 0.58, `bold 28px ${EN_FONT}`, '#ffffff');
   }, false);
 
+  // 6. Loading ramp deck with grip slats & glowing directional chevron arrows
+  TEX.rampDeck = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#9a683a'; g.fillRect(0, 0, W, H);
+    // Transverse planks
+    for (let y = 0; y < H; y += 32) {
+      g.fillStyle = (y / 32) % 2 ? '#a97543' : '#8d5d32';
+      g.fillRect(0, y + 3, W, 26);
+      g.fillStyle = '#5c381b'; g.fillRect(0, y, W, 4);
+    }
+    noise(g, W, H, 1500, ['rgba(255,220,170,.16)', 'rgba(50,25,10,.22)'], 0.5, 2, 5);
+    // Side yellow/black hazard edges
+    g.fillStyle = '#ffd21f'; g.fillRect(0, 0, 34, H); g.fillRect(W - 34, 0, 34, H);
+    g.fillStyle = '#1f232e';
+    for (let y = -34; y < H + 34; y += 64) {
+      g.beginPath(); g.moveTo(0, y); g.lineTo(34, y + 26); g.lineTo(34, y + 52); g.lineTo(0, y + 26); g.fill();
+      g.beginPath(); g.moveTo(W - 34, y); g.lineTo(W, y + 26); g.lineTo(W, y + 52); g.lineTo(W - 34, y + 26); g.fill();
+    }
+  }, false);
+
   // Coin face: gold with an embossed star
   TEX.coin = canvasTex(128, 128, (g, W, H) => {
     const gr = g.createRadialGradient(50, 44, 6, 64, 64, 64); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.55, '#ffcc1f'); gr.addColorStop(1, '#f39a00');
