@@ -403,6 +403,23 @@ function lmKingdom() {
     glowParts.push(P.box(top - inn + 1.8, 1.1, DEP * lens(topX) * 2.15, 0x5ef2ff, { x: topX, y: H + 2.1 }));
   }
 
+  // Twin recessed 3D mechanical floor sky-lobby bands wrapping the curved profile
+  for (const fy of [0.35 * H, 0.65 * H]) {
+    const wBand = outer(fy / H) + 0.45;
+    for (let i = 0; i < 20; i++) {
+      const t0 = -1 + (i / 20) * 2, t1 = -1 + ((i + 1) / 20) * 2;
+      const x0 = t0 * wBand, x1 = t1 * wBand, xm = (x0 + x1) * 0.5;
+      const dx = x1 - x0;
+      for (const sg of [-1, 1]) {
+        const z0 = sg * (DEP * lens(x0) + 0.35), z1 = sg * (DEP * lens(x1) + 0.35);
+        const zm = (z0 + z1) * 0.5, ang = -Math.atan2(z1 - z0, dx), segL = Math.hypot(dx, z1 - z0) + 0.2;
+        metalParts.push(P.box(segL, 3.6, 0.7, 0x264160, { x: xm, y: fy, z: zm, ry: ang }));
+        metalParts.push(P.box(segL, 0.75, 0.95, 0xdff0ff, { x: xm, y: fy + 2.0, z: zm, ry: ang }));
+        metalParts.push(P.box(segL, 0.75, 0.95, 0xdff0ff, { x: xm, y: fy - 2.0, z: zm, ry: ang }));
+      }
+    }
+  }
+
   g.add(new THREE.Mesh(merge(metalParts), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0x46f0ff)));
 
