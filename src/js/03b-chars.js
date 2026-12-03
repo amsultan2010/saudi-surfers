@@ -1476,10 +1476,88 @@ function makeFalcon() {
   tailGroup.add(new THREE.Mesh(merge(tailParts), MAT.toon));
   g.add(tailGroup);
 
-  const wL = new THREE.Group(), wR = new THREE.Group(), wL2 = new THREE.Group(), wR2 = new THREE.Group();
-  g.add(wL, wR); wL.add(wL2); wR.add(wR2);
-  g.userData = { wL, wR, wL2, wR2, tail: tailGroup, jesses: jessesGroup };
-  g.scale.setScalar(1.22);
+  // Articulated multi-layered wings (preserves userData wL, wR, wL2, wR2 for 07-player.js flapping!)
+  const wing = (side) => {
+    const inner = new THREE.Group(); inner.position.set(side * 0.19, 0.105, -0.10); g.add(inner);
+    const ip = [
+      // Sculpted cambered airfoil inner wing arm + streamlined dark leading-edge patagium
+      P.sph(0.28, brown, { x: side * 0.31, y: 0.012, z: -0.01, sx: 1.22, sy: 0.18, sz: 0.88 }, 24, 14),
+      P.sph(0.26, cream, { x: side * 0.31, y: -0.026, z: 0.01, sx: 1.18, sy: 0.12, sz: 0.80 }, 20, 12),
+      tubeCurve([
+        [0, 0.01, -0.20], [side * 0.22, 0.025, -0.22], [side * 0.44, 0.022, -0.21], [side * 0.64, 0.01, -0.19]
+      ], 0.036, dark, null, 18, 10, false, true)
+    ];
+    // Upper lesser & greater covert feather rows overlapping smoothly along wing back
+    for (let k = 0; k < 6; k++) {
+      const cov = featherGeo(0.118, 0.34, 0.024, k % 2 ? dark : brown, russet, { camber: 0.020 });
+      xf(cov, { x: side * (0.08 + k * 0.105), y: 0.024 + (k % 2) * 0.004, z: -0.06, rx: 0.06, ry: side * 0.06 });
+      ip.push(cov);
+    }
+    // 7 overlapping sculpted tapered secondary flight feathers forming scalloped trailing edge
+    for (let k = 0; k < 7; k++) {
+      const sf = featherGeo(0.112, 0.56 - k * 0.015, 0.022, k % 2 ? russet : brown, cream, {
+        camber: 0.022, curl: -0.018, bandCol: dark, underCol: cream
+      });
+      xf(sf, { x: side * (0.04 + k * 0.095), y: -0.012 + k * 0.004, z: 0.06, rx: 0.04, ry: side * (0.04 + k * 0.025) });
+      ip.push(sf);
+    }
+    inner.add(new THREE.Mesh(merge(ip), MAT.toon));
+
+    // Articulated outer hand wing (carpal wrist + alula + 8 fanned sculpted primary flight feathers!)
+    const outer = new THREE.Group(); outer.position.set(side * 0.62, 0.01, -0.02); inner.add(outer);
+    const op = [
+      P.sph(0.24, russet, { x: side * 0.24, y: 0.008, z: -0.02, sx: 1.12, sy: 0.14, sz: 0.76 }, 20, 12),
+      tubeCurve([
+        [0, 0.01, -0.17], [side * 0.22, 0.014, -0.16], [side * 0.46, 0.008, -0.12]
+      ], 0.026, dark, null, 14, 8, false, true),
+      // Authentic raised Alula (thumb feather) at carpal wrist
+      xf(featherGeo(0.062, 0.22, 0.018, dark, russet, { camber: 0.012, curl: 0.02 }), {
+        x: side * 0.06, y: 0.026, z: -0.18, ry: side * 1.15, rx: -0.12
+      })
+    ];
+    // Outer primary coverts
+    for (let k = 0; k < 4; k++) {
+      const pc = featherGeo(0.095, 0.32 - k * 0.02, 0.020, dark, brown, { camber: 0.016 });
+      xf(pc, { x: side * (0.08 + k * 0.09), y: 0.018, z: -0.09, ry: side * (0.28 + k * 0.14) });
+      op.push(pc);
+    }
+    // 8 long, gracefully splayed, overlapping sculpted falcon primary wingtip feathers with aero tip curl!
+    for (let k = 0; k < 8; k++) {
+      const flen = 0.72 - Math.abs(k - 3.2) * 0.045;
+      const pf = featherGeo(0.094 - k * 0.003, flen, 0.020, k % 2 ? dark : 0x5c371c, 0x2a180c, {
+        camber: 0.020, curl: 0.032 + k * 0.006, bandCol: 0x26160b, underCol: 0xe6d3b2
+      });
+      xf(pf, { ry: side * (0.22 + k * 0.155), rx: 0.02 - k * 0.008 });
+      xf(pf, { x: side * (0.14 + k * 0.056), y: -0.008 + k * 0.004, z: -0.02 - k * 0.016 });
+      op.push(pf);
+    }
+    outer.add(new THREE.Mesh(merge(op), MAT.toon));
+    return { inner, outer };
+  };
+
+  const L = wing(-1), R = wing(1);
+  g.userData.wL = L.inner; g.userData.wR = R.inner; g.userData.wL2 = L.outer; g.userData.wR2 = R.outer;
+  g.userData.tail = tailGroup; g.userData.jesses = jessesGroup;
+
+  // Fluid secondary aero-elastic wing pronation, sweep & tail stabilization layered cleanly onto 07-player.js flap!
+  bodyMesh.onBeforeRender = () => {
+    const fl = L.inner.rotation.z;
+    const fl2 = L.outer.rotation.z;
+    // Pitch wing leading edge downward on downstroke for authentic falcon power stroke & feather on upstroke
+    const twist = fl * 0.24;
+    L.inner.rotation.x = -0.05 + twist;
+    R.inner.rotation.x = -0.05 + twist;
+    L.outer.rotation.x = fl2 * 0.30;
+    R.outer.rotation.x = fl2 * 0.30;
+    // Dynamic subtle wing sweep-back on downstroke
+    const sweep = 0.06 - fl * 0.16;
+    L.outer.rotation.y = sweep;
+    R.outer.rotation.y = -sweep;
+    // Counter-pitch fanned tail for aerodynamic lift balance + gentle jess flutter
+    tailGroup.rotation.x = 0.04 - fl * 0.18;
+    jessesGroup.rotation.x = 0.06 + fl * 0.22;
+    jessesGroup.rotation.y = fl2 * 0.14;
+  };
   return g;
 }
 
