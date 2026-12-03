@@ -47,21 +47,26 @@ function initRenderer(container) {
       }`
   });
   sky = new THREE.Mesh(new THREE.SphereGeometry(2800, 48, 24), skyMat); sky.renderOrder = -1; scene.add(sky);
+
   const cloudTex = canvasTex(256, 128, (g) => {
-    for (let i = 0; i < 9; i++) { const x = 40 + i * 22 + Math.random() * 10, y = 70 + Math.sin(i) * 12, r = 26 + Math.random() * 20;
-      const gr = g.createRadialGradient(x, y, 2, x, y, r); gr.addColorStop(0, 'rgba(255,250,242,1)'); gr.addColorStop(0.7, 'rgba(255,246,232,.85)'); gr.addColorStop(1, 'rgba(255,240,225,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+    for (let i = 0; i < 9; i++) {
+      const x = 40 + i * 22 + Math.random() * 10, y = 70 + Math.sin(i) * 12, r = 26 + Math.random() * 20;
+      const gr = g.createRadialGradient(x, y, 2, x, y, r);
+      gr.addColorStop(0, 'rgba(255,253,248,1)'); gr.addColorStop(0.7, 'rgba(255,250,242,.88)'); gr.addColorStop(1, 'rgba(255,246,236,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
   }, false);
   WORLD.clouds = [];
-  for (let i = 0; i < 8; i++) {
-    const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, fog: false, depthWrite: false, opacity: 0.75 }));
-    c.scale.set(rand(240, 420), rand(80, 130), 1); scene.add(c);
-    WORLD.clouds.push({ c, x: rand(-1100, 1100), y: rand(300, 620), d: rand(1500, 2200) });
+  for (let i = 0; i < 9; i++) {
+    const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, fog: false, depthWrite: false, opacity: 0.78 }));
+    c.scale.set(rand(220, 400), rand(75, 120), 1); scene.add(c);
+    WORLD.clouds.push({ c, x: rand(-1200, 1200), y: rand(340, 660), d: rand(1600, 2300) });
   }
-  MAT.sand.fog = false; TEX.sand.repeat.set(260, 260);
+  MAT.sand.fog = true; TEX.sand.repeat.set(260, 260);
   WORLD.ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), MAT.sand);
   WORLD.ground.position.y = -0.03; WORLD.ground.receiveShadow = true; scene.add(WORLD.ground);
 }
-function applyDay() { /* warm late afternoon */ }
+function applyDay() { /* vibrant Riyadh daylight */ }
 
 function buildWorld() {
   for (let i = 0; i < NSEG; i++) {
