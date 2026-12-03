@@ -527,13 +527,18 @@ function buildTextures() {
     }, false)
   };
 
-  // Barriers
-  TEX.lowBoard = canvasTex(256, 96, (g, W, H) => {
+  // 9. Barriers & hazard signage (2x crispness)
+  TEX.lowBoard = canvasTex(512, 192, (g, W, H) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#ff2d2d';
-    for (let x = -64; x < W + 64; x += 64) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + 32, H * 0.2); g.lineTo(x + 64, H); g.lineTo(x + 46, H); g.lineTo(x + 32, H * 0.55); g.lineTo(x + 18, H); g.fill(); }
-    g.fillRect(0, 0, W, H * 0.16);
-    g.strokeStyle = '#7a1010'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
+    g.fillStyle = '#f02929';
+    for (let x = -128; x < W + 128; x += 128) {
+      g.beginPath(); g.moveTo(x, H); g.lineTo(x + 64, 0); g.lineTo(x + 128, 0); g.lineTo(x + 64, H); g.closePath(); g.fill();
+    }
+    // Metallic bevel border & bolts
+    g.strokeStyle = '#252a36'; g.lineWidth = 16; g.strokeRect(8, 8, W - 16, H - 16);
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 4; g.strokeRect(18, 18, W - 36, H - 36);
+    g.fillStyle = '#9aa3b2';
+    for (const bx of [32, W - 32]) for (const by of [32, H - 32]) { g.beginPath(); g.arc(bx, by, 7, 0, TAU); g.fill(); }
   });
   TEX.stripeYK = canvasTex(256, 64, (g, W, H) => {
     g.fillStyle = '#ffd21f'; g.fillRect(0, 0, W, H);
