@@ -774,6 +774,21 @@ function lmMajdoul() {
     fins.push(tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.65, 6, false), 0xe6f1fa));
   }
 
+  // Sculpted twisted penthouse crown & twin sleek spires
+  const topA = -twistAt(H), topK = taper(H);
+  fins.push(
+    P.box(W * topK * 0.94, 4.2, D * topK * 0.94, 0xeef5fc, { y: H + 2.1, ry: topA }),
+    P.cyl(10.5, 12.2, 6.5, 24, 0x3b86c4, { y: H + 6.8 }),
+    P.cyl(11.4, 11.4, 1.4, 24, 0xf6f9fc, { y: H + 10.4 }),
+    P.cyl(5.8, 7.2, 5.0, 20, 0xdce8f4, { y: H + 13.0 }),
+    P.cyl(0.4, 1.1, 20, 8, 0xf6f9fc, { x: -3.2, y: H + 23.5 }),
+    P.cyl(0.35, 0.9, 15, 8, 0xf6f9fc, { x: 3.2, y: H + 21.0 })
+  );
+  glowParts.push(
+    P.tor(11.7, 0.65, 8, 32, TAU, 0x3ef7ec, { y: H + 10.4, rx: Math.PI / 2 }),
+    P.sph(1.3, 0x80fff7, { x: -3.2, y: H + 33.8 }, 10, 8)
+  );
+
   g.add(new THREE.Mesh(merge(fins), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0x38f7ec)));
 
