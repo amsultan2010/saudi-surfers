@@ -231,13 +231,18 @@ function buildWorld() {
   // overhead Najdi/Diriyah Souq Archways & Riyadh Metro Arched Overpass Bridges
   for (let i = 0; i < 5; i++) { const g = makeGantry(i); g.visible = false; castAll(g); scene.add(g); WORLD.gantries.push({ g, s: -1e9, len: g.userData.len || 2.4 }); }
   for (let i = 0; i < 3; i++) { const g = makeBridge(i); g.visible = false; castAll(g); scene.add(g); WORLD.bridges.push({ g, s: -1e9, len: g.userData.len }); }
+
+  // hero Riyadh skyscrapers (fog disabled so every tower stays razor-sharp against the azure sky)
   for (const fn of LANDMARK_BUILDERS) {
-    const g = fn(); g.visible = false; scene.add(g);
-    g.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.fog = false; });
+    const g = fn(); g.visible = false; disableFog(g); scene.add(g);
     WORLD.marks.push({ g, s: -1e9, info: g.userData, announced: false });
   }
-  WORLD.titleMark = lmKingdom(); WORLD.titleMark.position.set(-80, DIM.STREET, 560); WORLD.titleMark.rotation.y = Math.PI + 0.35; scene.add(WORLD.titleMark);
-  WORLD.titleMark.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.fog = false; });
+  // dramatic Riyadh skyline behind the runner on the Title Screen
+  WORLD.titleMark = lmKingdom(); WORLD.titleMark.position.set(-56, DIM.STREET, 380); WORLD.titleMark.rotation.y = Math.PI + 0.25; disableFog(WORLD.titleMark); scene.add(WORLD.titleMark);
+  const tFais = lmFaisaliah(); tFais.position.set(58, DIM.STREET, 465); tFais.rotation.y = Math.PI - 0.2; disableFog(tFais); scene.add(tFais);
+  const tMajd = lmMajdoul(); tMajd.position.set(-108, DIM.STREET, 570); tMajd.rotation.y = Math.PI + 0.35; disableFog(tMajd); scene.add(tMajd);
+  WORLD.titleSkyline = [tFais, tMajd];
+
   WORLD.kafdStation = lmKAFDStation(); WORLD.kafdStation.visible = false; scene.add(WORLD.kafdStation);
 }
 function shuffleInPlace(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
