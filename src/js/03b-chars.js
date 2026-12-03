@@ -768,6 +768,37 @@ function makeRunnerThobe(CM) {
     headParts: runnerFaceParts(skin)
   });
 
+  // Sculpted Riyadh Desert Daypack (vibrant high-poly back silhouette; auto-hides during jetpack)
+  const pack = new THREE.Group();
+  pack.add(new THREE.Mesh(merge([
+    // Rounded sculpted canvas pack body with lower leather boot
+    P.rbox(0.37, 0.43, 0.20, 0.075, sand, { y: 0.34, z: 0.29 }, 0.032, 3),
+    P.rbox(0.376, 0.11, 0.206, 0.055, leather, { y: 0.17, z: 0.29 }, 0.022, 3),
+    // Domed crimson flap lid with contrast piping
+    P.sph(0.185, crim, { y: 0.525, z: 0.285, sx: 1.04, sy: 0.54, sz: 0.62 }, 26, 16),
+    P.tor(0.175, 0.012, 8, 28, Math.PI * 1.1, 0xf8e7c2, { y: 0.48, z: 0.30, rx: Math.PI / 2 - 0.18, sx: 1.04, sy: 0.62 }),
+    // Beveled Sadu woven front utility pocket + zipper track + brass pull
+    P.rbox(0.30, 0.18, 0.065, 0.03, 0xfbf7ee, { y: 0.28, z: 0.395 }, 0.016, 2),
+    P.box(0.304, 0.046, 0.068, crim, { y: 0.312, z: 0.398 }),
+    P.box(0.304, 0.022, 0.070, 0x1b1a1f, { y: 0.266, z: 0.399 }),
+    P.box(0.27, 0.014, 0.022, gold, { y: 0.362, z: 0.422 }),
+    P.rbox(0.024, 0.038, 0.016, 0.005, gold, { x: 0.09, y: 0.344, z: 0.432 }, 0.003, 2),
+    // Dual stitched leather closure straps & gleaming brass buckles
+    ...[-0.10, 0.10].flatMap((bx) => [
+      P.rbox(0.044, 0.14, 0.034, 0.010, leatherDk, { x: bx, y: 0.44, z: 0.398 }, 0.006, 2),
+      P.rbox(0.054, 0.036, 0.040, 0.008, gold, { x: bx, y: 0.405, z: 0.405 }, 0.005, 2),
+      P.box(0.022, 0.018, 0.044, leatherDk, { x: bx, y: 0.405, z: 0.406 })
+    ]),
+    // Curved top leather carry handle
+    tubeCurve([[-0.065, 0.56, 0.275], [-0.04, 0.625, 0.275], [0.04, 0.625, 0.275], [0.065, 0.56, 0.275]], 0.014, leatherDk, null, 16, 8),
+    // Sculpted side pocket + turquoise insulated desert flask with metallic lid
+    P.rbox(0.08, 0.14, 0.11, 0.025, 0xc38544, { x: 0.20, y: 0.25, z: 0.29 }, 0.010, 2),
+    sculptLathe([[0, 0], [0.046, 0.01], [0.048, 0.14], [0.032, 0.175], [0.026, 0.195], [0, 0.195]], 0x19a8a0, { x: 0.215, y: 0.22, z: 0.29 }, 20),
+    P.cyl(0.028, 0.030, 0.032, 16, 0x22252e, { x: 0.215, y: 0.422, z: 0.29 }),
+    P.tor(0.020, 0.006, 6, 14, Math.PI, gold, { x: 0.215, y: 0.442, z: 0.29 })
+  ]), MAT.toon));
+  rig.torso.add(pack);
+  rig.pack = pack;
   rig.tails = addHeadscarf(rig, CM.shemagh, false);
   return rig;
 }
