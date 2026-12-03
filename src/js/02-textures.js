@@ -124,21 +124,15 @@ function drawTrainSide(g, W, H, L) {
 }
 
 function drawTrainFront(g, W, H, L) {
-  g.fillStyle = L.c; g.fillRect(0, 0, W, H);
-  g.fillStyle = L.dk; g.fillRect(0, H * 0.8, W, H * 0.2);
-  g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(0, 0, W, H * 0.1);
-  // two big windscreens
-  for (const x of [0.07, 0.53]) {
-    g.fillStyle = '#ffffff'; roundRect(g, W * x - 5, H * 0.13 - 5, W * 0.4 + 10, H * 0.34 + 10, 14); g.fill();
-    g.fillStyle = '#3d7fd0'; roundRect(g, W * x, H * 0.13, W * 0.4, H * 0.34, 10); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.moveTo(W * (x + 0.04), H * 0.44); g.lineTo(W * (x + 0.16), H * 0.15); g.lineTo(W * (x + 0.23), H * 0.15); g.lineTo(W * (x + 0.11), H * 0.44); g.fill();
-  }
-  g.fillStyle = '#1b1b24'; roundRect(g, W * 0.18, H * 0.52, W * 0.64, H * 0.1, 6); g.fill();
-  textBlock(g, L.dest, W * 0.5, H * 0.575, `20px ${EN_FONT}`, '#ffb02e');
-  g.fillStyle = '#fff6c2'; g.beginPath(); g.arc(W * 0.5, H * 0.72, 16, 0, TAU); g.fill();
-  g.strokeStyle = '#555'; g.lineWidth = 5; g.stroke();
-  for (const lx of [0.14, 0.86]) { g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(W * lx, H * 0.72, 11, 0, TAU); g.fill(); }
-  g.fillStyle = '#2a2a33'; g.fillRect(W * 0.3, H * 0.86, W * 0.4, H * 0.08);
+  // Sleek aerodynamic white upper + vibrant line-color lower nose
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [
+    [0, '#ffffff'], [0.16, '#eef3f9'], [0.60, '#dce5f0'], [0.62, L.c], [0.84, L.c], [0.85, L.dk], [1, '#252b38']
+  ]);
+  g.fillRect(0, 0, W, H);
+  // Top line-color roof brow
+  g.fillStyle = L.c; g.fillRect(0, 0, W, H * 0.085);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, W, H * 0.03);
+
 }
 function drawTrainRoof(g, W, H) {
   g.fillStyle = '#8e95a3'; g.fillRect(0, 0, W, H);
