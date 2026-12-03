@@ -1307,6 +1307,39 @@ function makeGuard() {
   return rig;
 }
 
+/* ---------- high-poly sculpted raptor feather geometry ---------- */
+function featherGeo(w, len, thick, baseCol, tipCol, opts = {}) {
+  const g = new THREE.BoxGeometry(w, thick, len, 2, 1, 6);
+  const pos = g.attributes.position;
+  const camber = opts.camber == null ? 0.018 : opts.camber;
+  const curl = opts.curl || 0;
+  const bandCol = opts.bandCol != null ? new THREE.Color(opts.bandCol) : null;
+  const underCol = opts.underCol != null ? new THREE.Color(opts.underCol) : null;
+  const tipC = new THREE.Color(tipCol != null ? tipCol : baseCol);
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i) + len * 0.5;
+    const v = clamp(z / len, 0, 1); // 0 quill base .. 1 tip
+    const u = x / Math.max(0.001, w * 0.5); // -1 .. +1
+    // Graceful organic feather width contour (narrow quill -> full vane -> tapered sculpted tip)
+    const wScale = v < 0.22 ? lerp(0.45, 1.0, smooth(v / 0.22)) : lerp(1.0, 0.10, Math.pow((v - 0.22) / 0.78, 1.65));
+    x *= wScale;
+    // Airfoil cross-section thickness tapering cleanly to quill edges and feather tip
+    const tScale = (1 - 0.65 * u * u) * lerp(1.0, 0.22, v);
+    y = y * tScale + Math.sin(v * Math.PI) * camber + Math.pow(v, 2.3) * curl;
+    pos.setXYZ(i, x, y, z);
+  }
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+  const out = tint(g, baseCol);
+  shadeVerts(out, (x, y, z, c) => {
+    const v = clamp(z / len, 0, 1);
+    if (underCol && y < 0) c.lerp(underCol, 0.55);
+    if (bandCol && v > 0.64 && v < 0.86) c.lerp(bandCol, 0.85);
+    if (v > 0.86) c.lerp(tipC, smooth((v - 0.86) / 0.14));
+  });
+  return out;
+}
+
 /* Royal Arabian Falcon: sculpted raptor head, curved golden beak, leather jesses, layered wings, fanned tail */
 function makeFalcon() {
   const g = new THREE.Group();
