@@ -455,6 +455,13 @@ function buildSharedGeos() {
     P.cyl(0.115, 0.115, 0.19, 18, 0xffffff, { x: 0.96, y: 1.12, rx: Math.PI / 2 })
   ]);
   GEO.lowBoard = new THREE.BoxGeometry(2.45, 0.62, 0.16); GEO.lowBoard.translate(0, 0.72, 0);
+  // Small wooden Riyadh cargo crates flanking the low barrier feet (within 2.45m width & 0.55m height)
+  GEO.lowCrates = merge([
+    xf(new THREE.BoxGeometry(0.46, 0.44, 0.46), { x: -0.96, y: 0.22, z: 0.02, ry: 0.14 }),
+    xf(new THREE.BoxGeometry(0.42, 0.40, 0.42), { x: 0.98, y: 0.20, z: -0.02, ry: -0.18 })
+  ]);
+  GEO.crateBox = new THREE.BoxGeometry(1, 1, 1);
+
   const hf = [];
   for (const x of [-1.22, 1.22]) {
     for (let k = 0; k < 6; k++) hf.push(P.cyl(0.11, 0.11, 0.5, 16, k % 2 ? 0xffffff : 0xff3b30, { x, y: 0.25 + 0.5 * k + 0.05 }));
