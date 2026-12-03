@@ -277,6 +277,21 @@ function sneakerFoot(y, upperCol, accentCol) {
   ];
 }
 
+/* ---------- headwear & tail builders ---------- */
+function addHeadscarf(rig, clothMat, goldAgal) {
+  const sh = merge([
+    // Crown raised & tilted gently back so front brim sits cleanly above eyebrows (y >= 0.40)
+    P.geo(new THREE.SphereGeometry(0.308, 40, 20, 0, TAU, 0, Math.PI * 0.40), 0xffffff, { y: 0.315, rx: 0.14, sy: 1.02 }),
+    // Folded cobra brim framing the forehead well above eyebrows
+    P.geo(new THREE.TorusGeometry(0.296, 0.028, 8, 40, Math.PI * 1.24), 0xffffff, { y: 0.40, rx: Math.PI / 2 + 0.14, rz: -Math.PI * 0.12 + Math.PI }),
+    // Side & back drape framing jaw and shoulders (open across face)
+    P.geo(new THREE.CylinderGeometry(0.308, 0.345, 0.48, 40, 3, true, -Math.PI * 0.56, Math.PI * 1.12), 0xffffff, { y: 0.14 }),
+    P.geo(new THREE.CylinderGeometry(0.33, 0.385, 0.22, 40, 1, true, -Math.PI * 0.68, Math.PI * 1.36), 0xffffff, { y: -0.20 })
+  ]);
+  rig.head.add(new THREE.Mesh(sh, clothMat));
+  return [];
+}
+
 function makeRunner() {
   const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
   const rig = buildRig({
