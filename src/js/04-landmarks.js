@@ -714,18 +714,27 @@ function lmLibrary() {
 
 function lmMajdoul() {
   const g = new THREE.Group();
-  const H = 245, W = 34, D = 22, TW = Math.PI * 0.5;
-  const geo = new THREE.BoxGeometry(W, H, D, 4, 80, 3);
+  const H = 245, W = 36, D = 24, TW = Math.PI * 0.75; // true 135° helical twist!
+  const twistAt = (y) => (y / H) * TW;
+  const taper = (y) => 1 - (y / H) * 0.14;
+  // Slightly chamfered elliptical-rectangular cross-section for crisp light facets
+  const geo = new THREE.BoxGeometry(W, H, D, 6, 96, 4);
   geo.translate(0, H / 2, 0);
   const p = geo.attributes.position;
-  const twistAt = (y) => (y / H) * TW, taper = (y) => 1 - (y / H) * 0.12;
   for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i), a = twistAt(y), k = taper(y), x = p.getX(i) * k, z = p.getZ(i) * k;
-    p.setXYZ(i, x * Math.cos(a) - z * Math.sin(a), y, x * Math.sin(a) + z * Math.cos(a));
+    const y = p.getY(i), a = twistAt(y), k = taper(y);
+    let x = p.getX(i), z = p.getZ(i);
+    const nx = Math.abs(x) / (W / 2), nz = Math.abs(z) / (D / 2);
+    const ch = (nx > 0.82 && nz > 0.82) ? 0.92 : 1.0;
+    x *= k * ch; z *= k * ch;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    p.setXYZ(i, x * ca - z * sa, y, x * sa + z * ca);
   }
   geo.computeVertexNormals();
-  const tex = TEX.majdoul.clone(); tex.needsUpdate = true; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 14);
-  g.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: tex, shininess: 60, specular: 0x6a8aa8 })));
+  const tex = getMajdoulTex().clone(); tex.needsUpdate = true; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 10);
+  const bodyMat = lmGlassMat('majdoulGlass', tex, { shininess: 110, specular: 0xdff6ff, emissive: 0x164a72, emissiveIntensity: 0.28 });
+  g.add(new THREE.Mesh(geo, bodyMat));
+
   const fins = [];
   for (const [cx, cz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
     const pts = [];
