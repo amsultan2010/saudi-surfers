@@ -801,8 +801,29 @@ function makeGantry(signIdx) {
       }
     }
   }
+  // main overhead wooden & mudbrick fascia lintel spanning x = -5.5..+5.5
+  parts.push(
+    P.box(11.6, 0.32, 1.55, wood, { y: clearY + 0.16 }),
+    P.box(11.4, 1.65, 1.15, mudDk, { y: clearY + 1.12 }),
+    P.box(11.8, 0.34, 1.55, woodLt, { y: clearY + 2.08 }),
+    // hanging timber beam ends sticking through fascia
+    ...[-4.2, -2.8, -1.4, 0, 1.4, 2.8, 4.2].map((bx) => P.box(0.2, 0.24, 1.9, wood, { x: bx, y: clearY + 0.16 }))
+  );
+  // triangular Najdi crenellations crowning the archway top
+  for (let i = -5; i <= 5; i++) {
+    parts.push(P.cone(0.38, 0.78, 4, mud, { x: i * 0.96, y: clearY + 2.6, ry: Math.PI / 4 }));
+  }
+
   g.add(new THREE.Mesh(merge(parts), MAT.toon));
   g.add(new THREE.Mesh(merge(glow), MAT.emissiveVC));
+  // bold bilingual archway sign on BOTH +z and -z faces
+  const sMat = new THREE.MeshToonMaterial({ map: souqArchTex(ar, en, bg), gradientMap: TOON_GRAD });
+  const signF = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.85), sMat);
+  signF.position.set(0, clearY + 1.12, 0.62);
+  const signB = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.85), sMat);
+  signB.rotation.y = Math.PI;
+  signB.position.set(0, clearY + 1.12, -0.62);
+  g.add(signF, signB);
   g.userData.len = 2.4;
   return g;
 }
