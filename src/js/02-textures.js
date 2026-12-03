@@ -672,6 +672,16 @@ function facadeTexture(wM, hM, pal, shop, style) {
     }
     g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(dx - 12, awY + awH * 0.72, doorW + 24, 8);
 
+    // Vibrant high-contrast bilingual shop signboard
+    const sc = SIGN_COLS[(shop[0].length + (wM | 0)) % SIGN_COLS.length];
+    const sy = AH - gf + 0.04 * py, sh = 0.94 * py;
+    g.fillStyle = 'rgba(0,0,0,.28)'; roundRect(g, dx - 6, sy + 8, doorW + 16, sh, 16); g.fill();
+    g.fillStyle = sc; roundRect(g, dx - 10, sy, doorW + 20, sh, 16); g.fill();
+    g.strokeStyle = '#fff8e0'; g.lineWidth = 8; g.stroke();
+    g.strokeStyle = '#ffd24c'; g.lineWidth = 3; roundRect(g, dx, sy + 9, doorW, sh - 18, 10); g.stroke();
+    textBlock(g, shop[0], W / 2 - doorW * 0.21, sy + sh * 0.48, `bold ${Math.min(92, sh * 0.66) | 0}px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,0,0,.4)', 6);
+    textBlock(g, shop[1], W / 2 + doorW * 0.24, sy + sh * 0.52, `bold ${Math.min(54, sh * 0.42) | 0}px ${EN_FONT}`, '#ffe366', 'center', 'rgba(0,0,0,.4)', 5);
+
   }, false);
 }
 
