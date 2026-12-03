@@ -1,6 +1,7 @@
-/* ---------- gameplay models: metro cars, ramps, barriers, coins, pickups ---------- */
+/* ---------- gameplay models: Riyadh Metro cars, freight railcars, ramps, barriers, coins, pickups, hoverboards ---------- */
 const MAT = {};
 const DIM = { LANE: 2.6, CAR_L: 13, CAR_GAP: 0.5, TRAIN_W: 2.5, ROOF: 3.4, RAMP_L: 7.5, PLAT: 0.45, STREET: 0.45 };
+const FREIGHT_COUNT = FREIGHT_STYLES.length;
 function buildBaseMaterials() {
   MAT.toon = toonVC();
   MAT.lamb = lambVC();
