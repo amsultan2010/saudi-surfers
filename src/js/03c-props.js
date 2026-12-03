@@ -1,4 +1,4 @@
-/* ---------- tight Riyadh Metro rail corridor: tracks, catenary, signals, street life, close-up Najdi/modern buildings ---------- */
+/* ---------- tight Riyadh Metro rail corridor: tracks, third-rail, signals, street life, close-up Najdi/modern buildings ---------- */
 const SEG = 60, NSEG = 15;
 const PX = 4.4, MX = 4.8, RX = 8.6, SX = 8.6; // track edge, curb edge, sidewalk edge, building front line
 function planeXZ(w, l, cx, cy, cz, uRep, vRep) {
@@ -172,42 +172,6 @@ function heritageLamp(x, z, y0, side, solid, glow) {
   );
   glow.push(P.cyl(0.15, 0.12, 0.36, 6, 0xfff0a6, { x: x + f * 0.78, y: y0 + 4.88, z }));
 }
-function catenaryPortal(z, solid, glow) {
-  const steel = 0x3b4454, steelLt = 0x5c677a, gold = 0xd6a042, yBeam = 8.15, yTop = 8.82;
-  for (const s of [-1, 1]) {
-    const px = s * 5.05;
-    solid.push(
-      P.box(0.54, 0.72, 0.54, 0xc9beac, { x: px, y: 0.72, z }),
-      P.box(0.22, 8.2, 0.24, steel, { x: px, y: 5.1, z }),
-      P.box(0.3, 0.14, 0.3, gold, { x: px, y: 1.5, z }),
-      P.box(0.3, 0.14, 0.3, gold, { x: px, y: yBeam - 0.18, z }),
-      P.cone(0.18, 0.32, 4, gold, { x: px, y: 9.35, z, ry: Math.PI / 4 }),
-      // diagonal corner knee brace (clear of trains)
-      P.box(0.1, 1.35, 0.1, steelLt, { x: px - s * 0.42, y: yBeam - 0.48, z, rz: s * 0.78 })
-    );
-  }
-  // overhead twin lattice truss beams spanning x = -5.15..+5.15
-  solid.push(
-    P.box(10.4, 0.16, 0.18, steel, { x: 0, y: yBeam, z }),
-    P.box(10.4, 0.18, 0.2, steelLt, { x: 0, y: yTop, z })
-  );
-  for (let i = -3; i <= 3; i++) {
-    const x = i * 1.45;
-    solid.push(
-      P.box(0.08, yTop - yBeam, 0.08, steelLt, { x, y: (yBeam + yTop) / 2, z }),
-      P.box(0.07, 0.92, 0.07, steel, { x: x + 0.72, y: (yBeam + yTop) / 2, z, rz: i % 2 ? 0.95 : -0.95 })
-    );
-  }
-  // ceramic insulators + contact-wire hangers over each playable lane
-  for (const lx of [-2.6, 0, 2.6]) {
-    solid.push(
-      P.cyl(0.06, 0.06, 0.44, 8, 0xd8e0e8, { x: lx, y: yBeam - 0.24, z }),
-      P.box(0.24, 0.06, 0.1, steel, { x: lx, y: 7.74, z })
-    );
-  }
-  // small warm beacon on outer truss corners
-  for (const s of [-1, 1]) glow.push(P.sph(0.06, 0xffe49c, { x: s * 4.85, y: yBeam - 0.16, z: z + 0.14 }, 6, 4));
-}
 function cafeSet(x, z, y0, seed, solid) {
   const cols = [0x0b9a68, 0xe04235, 0x1d78c8, 0xe88a1a];
   const col = cols[seed % cols.length];
@@ -327,17 +291,7 @@ function buildSegmentGeos() {
         const sz = -(k + 0.5) * 2.0;
         solid.push(P.box(2.18, 0.08, 0.24, k % 2 ? 0x6f4328 : 0x7c4c2f, { x: lx, y: 0.045, z: sz }));
       }
-      // continuous overhead catenary contact wire + messenger wire
-      solid.push(
-        P.box(0.045, 0.045, SEG, 0x222834, { x: lx, y: 7.72, z: -SEG / 2 }),
-        P.box(0.035, 0.035, SEG, 0x36404f, { x: lx, y: 8.35, z: -SEG / 2 })
-      );
-      for (const dz of [-30, -59.5]) solid.push(P.box(0.028, 0.63, 0.028, 0x3b4454, { x: lx, y: 8.03, z: dz }));
     }
-
-    // overhead steel & Najdi catenary portals spanning all 3 tracks (clear of train roof + runner jump!)
-    catenaryPortal(-15, solid, glow);
-    catenaryPortal(-45, solid, glow);
 
     for (const s of [-1, 1]) {
       // tight concrete platform edges / curbs with tactile safety coping & undercut shadow lip
