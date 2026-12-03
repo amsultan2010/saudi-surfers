@@ -228,6 +228,16 @@ function attachRunnerGear(rig) {
   }
   jp.position.set(0, 0.34, 0.28); jp.visible = false; rig.torso.add(jp);
   rig.jetpack = jp; rig.flames = flames;
+  // Super Sneakers spring coils
+  rig.springs = [];
+  for (const L of [rig.lL, rig.lR]) {
+    const s = new THREE.Mesh(merge([
+      ...[0, 1, 2].map((k) => P.tor(0.11, 0.028, 10, 20, TAU, k === 1 ? 0xffd21f : 0x22c55e, { y: -0.56 - k * 0.055, rx: Math.PI / 2 })),
+      P.cyl(0.125, 0.125, 0.035, 18, 0x16a34a, { y: -0.71, z: -0.04, sz: 1.5 })
+    ]), MAT.toon);
+    s.visible = false; L.kn.add(s); rig.springs.push(s);
+  }
+  const shd = new THREE.Mesh(GEO.shadow, MAT.shadow); shd.scale.set(1.25, 1, 1.45); shd.renderOrder = 1; rig.shadow = shd;
 }
 
 function makeRunner() {
