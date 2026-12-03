@@ -90,6 +90,10 @@ function initParticles() {
   PART.mesh.count = 0;
   scene.add(PART.mesh);
 }
+function clearParticles() {
+  for (const p of PART.list) p.alive = false;
+  if (PART.mesh) { PART.mesh.count = 0; PART.mesh.instanceMatrix.needsUpdate = true; }
+}
 
 function buildWorld() {
   for (let i = 0; i < NSEG; i++) {
