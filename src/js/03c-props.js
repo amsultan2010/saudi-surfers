@@ -84,27 +84,17 @@ function bougainvillea(x, z, y0, r) {
   for (let i = 0; i < 12; i++) { const a = i * 2.39, rr = r * (0.68 + (i % 4) * 0.1); p.push(P.sph(r * 0.18, i % 3 ? 0xe8268c : 0xff6ec0, { x: x + Math.cos(a) * rr, y: y0 + r * (0.48 + (i % 5) * 0.12), z: z + Math.sin(a) * rr }, 5, 4)); }
   return p;
 }
-function busStop(x, z, y0, side) {
-  const d = -side;
-  return [
-    P.box(0.12, 2.6, 0.12, 0x4a4f5a, { x: x - d * 0.9, y: y0 + 1.3, z: z - 2.6 }), P.box(0.12, 2.6, 0.12, 0x4a4f5a, { x: x - d * 0.9, y: y0 + 1.3, z: z + 2.6 }),
-    P.box(2.4, 0.16, 6.2, 0xf2f2f0, { x, y: y0 + 2.7, z, rz: d * 0.08 }), P.box(2.5, 0.06, 6.3, 0x1d9bf0, { x, y: y0 + 2.6, z, rz: d * 0.08 }),
-    P.box(0.05, 2.0, 5.0, 0x9fd0ea, { x: x - d * 0.95, y: y0 + 1.25, z }),
-    P.box(0.5, 0.1, 3.6, 0xa8642f, { x: x - d * 0.55, y: y0 + 0.5, z }), P.box(0.1, 0.5, 3.6, 0x4a4f5a, { x: x - d * 0.55, y: y0 + 0.25, z }),
-    P.box(0.14, 2.0, 1.4, 0x0b8a4a, { x, y: y0 + 1.3, z: z + 2.9 }), P.box(0.16, 1.6, 1.1, 0xffd21f, { x, y: y0 + 1.35, z: z + 2.9 })
-  ];
+function shrub(x, z, y0, r, col) { return [P.sph(r, col, { x, y: y0 + r * 0.6, z, sy: 0.75 }, 10, 8), P.sph(r * 0.7, col === 0x3f9a3a ? 0x58b84a : 0x3f9a3a, { x: x + r * 0.5, y: y0 + r * 0.5, z: z + r * 0.3, sy: 0.75 }, 8, 6)]; }
+
+/* ---------- trackside & sidewalk street-life props ---------- */
+function bougainvilleaPlanter(x, z, y0, solid) {
+  solid.push(
+    P.box(1.18, 0.56, 1.56, 0xe8d3b2, { x, y: y0 + 0.28, z }),
+    P.box(1.28, 0.12, 1.66, 0xd4ae7b, { x, y: y0 + 0.56, z }),
+    P.box(1.02, 0.08, 1.4, 0x6b472b, { x, y: y0 + 0.57, z })
+  );
+  solid.push(...bougainvillea(x, z, y0 + 0.54, 0.56));
 }
-function lampParts(x, z, y0) {
-  const parts = [P.cyl(0.32, 0.4, 0.5, 16, 0x7d858f, { x, y: y0 + 0.25, z }), P.cyl(0.11, 0.15, 9.5, 14, 0xa7aeb8, { x, y: y0 + 4.8, z })];
-  for (const d of [-1, 1]) {
-    parts.push(P.box(2.2, 0.1, 0.1, 0xa7aeb8, { x: x + d * 1.1, y: y0 + 9.4, z, rz: d * 0.12 }));
-    parts.push(P.sph(0.32, 0xdfe4ea, { x: x + d * 2.15, y: y0 + 9.45, z, sy: 0.45, sz: 0.8 }, 14, 8), P.box(0.48, 0.05, 0.24, 0xfff4cf, { x: x + d * 2.15, y: y0 + 9.3, z }));
-  }
-  // green flag banner on the pole
-  parts.push(P.box(0.05, 1.6, 0.85, 0x0b8a4a, { x: x + 0.12, y: y0 + 6.8, z }), P.box(0.06, 0.12, 0.6, 0xffffff, { x: x + 0.13, y: y0 + 6.6, z }));
-  return parts;
-}
-function shrub(x, z, y0, r, col) { return [P.sph(r, col, { x, y: y0 + r * 0.6, z, sy: 0.75 }, 14, 10), P.sph(r * 0.7, col === 0x3f9a3a ? 0x58b84a : 0x3f9a3a, { x: x + r * 0.5, y: y0 + r * 0.5, z: z + r * 0.3, sy: 0.75 }, 12, 8)]; }
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
