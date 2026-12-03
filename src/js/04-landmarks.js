@@ -736,14 +736,20 @@ function lmMajdoul() {
   g.add(new THREE.Mesh(geo, bodyMat));
 
   const fins = [];
-  for (const [cx, cz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-    const pts = [];
-    for (let i = 0; i <= 40; i++) { const y = H * i / 40, a = twistAt(y), k = taper(y), x = cx * W / 2 * k, z = cz * D / 2 * k; pts.push(new THREE.Vector3(x * Math.cos(a) - z * Math.sin(a), y, x * Math.sin(a) + z * Math.cos(a))); }
-    fins.push(tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.9, 8, false), 0xf4f6f8));
+  const glowParts = [];
+  // 28 chamfered metallic twisted floor-slab ledges hugging the helical profile
+  for (let tier = 2; tier <= 29; tier++) {
+    const y = (tier / 30) * H;
+    const a = twistAt(y), k = taper(y);
+    const isSky = tier % 7 === 0;
+    const col = isSky ? 0xffffff : 0xdbe9f6;
+    const hSlab = isSky ? 1.8 : 0.95;
+    fins.push(P.box(W * k + 1.3, hSlab, D * k + 1.3, col, { y, ry: -a }));
   }
-  const a = twistAt(H);
-  fins.push(P.cyl(9, 11, 6, 24, 0xe3e8ee, { y: H + 3 }), P.cyl(5, 5, 4, 20, 0x9fb6cc, { y: H + 8 }), P.box(90, 12, 60, 0xd9cdb5, { y: 6 }));
-  g.add(new THREE.Mesh(merge(fins), MAT.lamb));
+
+  g.add(new THREE.Mesh(merge(fins), lmArchMat()));
+  g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0x38f7ec)));
+
   g.scale.setScalar(LSC);
   g.userData = { ar: 'برج المجدول', en: 'Al Majdoul Tower · 245 m', short: 'Al Majdoul', x: -68, color: '#00b3a6' };
   return g;
