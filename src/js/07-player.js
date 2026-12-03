@@ -18,6 +18,13 @@ const WARDROBE = { outfit: LS.get('outfit', 'thobe'), board: LS.get('board', 'sa
 const PL = {};
 let RIG, GUARD, FALCON, BOARD_MESH;
 
+function emitFX(x, y, z, color, count = 10, kind = 'burst') {
+  if (typeof spawnParticles === 'function') spawnParticles(x, y, z, color, count, kind);
+}
+function hoverAccentHex() {
+  const b = getHoverboards().find((x) => x.id === WARDROBE.board) || getHoverboards()[0];
+  return new THREE.Color((b && b.accent) || '#0ea5e9').getHex();
+}
 
 function initActors() {
   RIG = makeRunner(); scene.add(RIG.root); castAll(RIG.root, false);
