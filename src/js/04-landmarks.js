@@ -607,11 +607,40 @@ function lmFaisaliah() {
     parts.push(strutBetween(p0, p1, 0.45, 0.85, 6, 0xf4f8fc));
   }
 
-  const globe = new THREE.Mesh(new THREE.SphereGeometry(12.5, 40, 28), new THREE.MeshPhongMaterial({ color: 0x8a6a3a, emissive: 0x3a2408, shininess: 90, specular: 0xffd9a0 }));
-  globe.position.y = 0.765 * H; g.add(globe);
-  g.add(new THREE.Mesh(merge([P.tor(12.7, 0.6, 8, 40, TAU, 0xe8e4dc, { y: 0.765 * H, rx: Math.PI / 2 })]), MAT.lamb));
+  // Iconic gleaming Golden Geodesic Sphere ("The Globe")
+  const globeMat = new THREE.MeshPhongMaterial({
+    color: 0xf4b424,
+    emissive: 0x995806,
+    emissiveIntensity: 0.5,
+    shininess: 135,
+    specular: 0xfff7c4,
+    fog: false
+  });
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(globeR, 36, 26), globeMat);
+  globe.position.y = globeY;
+  g.add(globe);
+
+  // Faceted geodesic wireframe cage cradling the sphere
+  const cageMat = new THREE.MeshBasicMaterial({ color: 0xffeb9c, wireframe: true, fog: false });
+  const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(globeR + 0.35, 1), cageMat);
+  cage.position.y = globeY;
+  g.add(cage);
+
+  // Sculpted champagne-gold meridian & equatorial dining-deck structural rings on The Globe
+  goldParts.push(
+    P.tor(globeR + 0.42, 0.68, 10, 40, TAU, 0xfff0b3, { y: globeY, rx: Math.PI / 2 }),
+    P.tor(globeR * 0.86, 0.48, 8, 36, TAU, 0xffe07a, { y: globeY + globeR * 0.5, rx: Math.PI / 2 }),
+    P.tor(globeR * 0.86, 0.48, 8, 36, TAU, 0xffe07a, { y: globeY - globeR * 0.5, rx: Math.PI / 2 }),
+    P.tor(globeR + 0.32, 0.42, 8, 36, TAU, 0xf7e7be, { y: globeY, ry: Math.PI / 4 }),
+    P.tor(globeR + 0.32, 0.42, 8, 36, TAU, 0xf7e7be, { y: globeY, ry: -Math.PI / 4 })
+  );
+
+  g.add(new THREE.Mesh(merge(parts), lmArchMat()));
+  g.add(new THREE.Mesh(merge(goldParts), lmMetalMat('faisaliahGold', 0xffd76a, { shininess: 120, specular: 0xffffff, emissiveIntensity: 0.3 })));
+  g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0xffe26a)));
+
   g.scale.setScalar(LSC);
-  g.userData = { ar: 'برج الفيصلية', en: 'Al Faisaliah Tower · 267 m', short: 'Al Faisaliah', x: -70, color: '#ffc400' };
+  g.userData = { ar: 'برج الفيصلية', en: 'Al Faisaliah Tower · 267 m', short: 'Al Faisaliah', x: -72, color: '#ffc400' };
   return g;
 }
 
