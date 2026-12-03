@@ -133,10 +133,13 @@ function gameOver() {
 }
 function pause() {
   if (G.state !== 'run' && G.state !== 'intro') return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   G.prevState = G.state; G.state = 'paused'; $('#pause').hidden = false; musicStop(); SFX.jetStop();
+  setTimeout(() => { try { $('#btnResume').focus({ preventScroll: true }); } catch (e) {} }, 20);
 }
 function resume() {
   if (G.state !== 'paused') return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   G.state = G.prevState || 'run'; $('#pause').hidden = true; G.last = performance.now(); musicStart();
   if (PL.pw.jetpack > 0) SFX.jetStart();
 }
