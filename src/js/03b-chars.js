@@ -1,4 +1,10 @@
-/* ---------- characters: the runner in a thobe, the Saudi police officer, his falcon ---------- */
+/* ---------- characters: Riyadh runner outfits, Saudi police officer, royal falcon ---------- */
+const OUTFITS = [
+  { id: 'thobe', name: 'Classic Thobe', ar: 'ثوب وشماغ', accent: '#c82032' },
+  { id: 'street', name: 'Riyadh Street', ar: 'ستايل الرياض', accent: '#008c45' },
+  { id: 'bisht', name: 'Diriyah Bisht', ar: 'بشت الدرعية', accent: '#d4a017' }
+];
+
 const limb = (r0, r1, len, col, seg = 20) => [P.cyl(r1, r0, len, seg, col, { y: -len / 2 }), P.sph(r0, col, { y: 0 }, seg, 14), P.sph(r1, col, { y: -len }, seg, 14)];
 const lathe = (pts, col, t, seg = 36) => { if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse(); return P.geo(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), col, t); };
 function handParts(r, skin, side, y, glove) {
