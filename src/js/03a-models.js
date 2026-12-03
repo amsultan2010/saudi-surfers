@@ -114,6 +114,18 @@ function carDetailGeo(L, y0, top, lc, ld) {
       P.rbox(2.38, 0.22, 0.24, 0.08, 0xf2f6fb, { y: top + 0.06, z: z - f * 0.04 }),
       P.box(2.26, 0.08, 0.14, lc, { y: top - 0.03, z: z + f * 0.02 })
     );
+    // Headlight & marker pod bezels (aligned with drawTrainFront hy = 0.725 -> world y = 1.20)
+    for (const x of [-0.78, 0.78]) {
+      u.push(
+        P.rbox(0.56, 0.24, 0.09, 0.06, 0x1b2230, { x, y: 1.20, z: z + f * 0.02 }),
+        P.tor(0.12, 0.02, 8, 20, TAU, 0xdce4ee, { x: x - Math.sign(x) * 0.07, y: 1.20, z: z + f * 0.06 })
+      );
+    }
+    // Windshield wipers
+    u.push(
+      P.box(0.035, 0.62, 0.03, 0x181c26, { x: -0.42, y: 2.04, z: z + f * 0.03, rz: 0.48 }),
+      P.box(0.035, 0.62, 0.03, 0x181c26, { x: 0.48, y: 2.04, z: z + f * 0.03, rz: -0.48 })
+    );
   }
   return merge(u);
 }
