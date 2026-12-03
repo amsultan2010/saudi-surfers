@@ -765,16 +765,45 @@ function souqArchTex(ar, en, bg) {
   }, false);
 }
 function makeGantry(signIdx) {
+  // Ornate Najdi/Diriyah wooden & mudbrick Souq Archway inspired by Screenshot 2 (SALOON arch)
   const g = new THREE.Group();
-  const col = 0x9aa1ad;
-  g.add(new THREE.Mesh(merge([
-    P.cyl(0.32, 0.4, 13, 16, col, { x: -RX - 0.6, y: 6.5 }), P.cyl(0.32, 0.4, 13, 16, col, { x: RX + 0.6, y: 6.5 }),
-    P.box(2 * RX + 2, 0.45, 0.45, col, { y: 12.6 }), P.box(2 * RX + 2, 0.3, 0.3, col, { y: 11.1, z: 0.25 })
-  ]), MAT.toon));
+  const [ar, en, bg] = SOUQ_ARCH_NAMES[signIdx % SOUQ_ARCH_NAMES.length];
+  const mud = 0xe8c494, mudDk = 0xc48b52, wood = 0x6b3a1c, woodLt = 0x99582c, gold = 0xe6ad32, iron = 0x242a34;
+  const clearY = 7.85; // >= 7.2m: clears train roof (3.4) + jump (2.3) + runner (1.75)
+  const parts = [], glow = [];
+
   for (const s of [-1, 1]) {
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 2.6), new THREE.MeshToonMaterial({ map: signTex(signIdx + (s > 0 ? 1 : 0)), gradientMap: TOON_GRAD, transparent: true }));
-    sg.position.set(s * 12.8, 11.9, 0.35); g.add(sg);
+    const px = s * 5.45;
+    // sculpted Najdi mudbrick gateway tower pier on sidewalk
+    parts.push(
+      P.box(1.75, 0.7, 2.25, mudDk, { x: px, y: 0.7 }),
+      P.box(1.52, 9.8, 1.92, mud, { x: px, y: 5.5 }),
+      P.box(1.72, 0.32, 2.12, mudDk, { x: px, y: 10.4 }),
+      // wooden horizontal tie-beam accents
+      P.box(1.68, 0.22, 2.08, wood, { x: px, y: 4.0 }),
+      P.box(1.68, 0.22, 2.08, wood, { x: px, y: clearY }),
+      // decorative recessed triangular farjat cutouts
+      P.cone(0.32, 0.44, 3, 0x5c361c, { x: px, y: 5.6, z: 0.92 }),
+      P.cone(0.32, 0.44, 3, 0x5c361c, { x: px, y: 6.4, z: 0.92 }),
+      // wooden diagonal knee brace supporting lintel
+      P.box(0.24, 1.65, 0.28, wood, { x: px - s * 0.78, y: clearY - 0.56, rz: s * 0.72 }),
+      // hanging brass lantern suspended from scrolled bracket on inner pier face (at x = ±4.45, clear of trains at ±3.85!)
+      P.box(0.82, 0.08, 0.08, iron, { x: px - s * 0.92, y: 6.65 }),
+      P.cyl(0.03, 0.03, 0.52, 6, iron, { x: px - s * 1.12, y: 6.38 }),
+      P.cone(0.22, 0.24, 6, gold, { x: px - s * 1.12, y: 6.12 }),
+      P.cyl(0.14, 0.1, 0.1, 6, gold, { x: px - s * 1.12, y: 5.66 })
+    );
+    glow.push(P.cyl(0.16, 0.13, 0.34, 6, 0xfff09e, { x: px - s * 1.12, y: 5.88 }));
+    // stepped shurfat merlons crowning each pier
+    for (const dx of [-0.46, 0, 0.46]) {
+      for (const dz of [-0.62, 0.62]) {
+        parts.push(P.cone(0.26, 0.62, 4, mudDk, { x: px + dx, y: 10.85, z: dz, ry: Math.PI / 4 }));
+      }
+    }
   }
+  g.add(new THREE.Mesh(merge(parts), MAT.toon));
+  g.add(new THREE.Mesh(merge(glow), MAT.emissiveVC));
+  g.userData.len = 2.4;
   return g;
 }
 /* concrete overpass crossing the highway */
