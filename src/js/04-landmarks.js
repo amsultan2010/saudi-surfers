@@ -1027,6 +1027,21 @@ function lmKAFD() {
   }
   glowGold.push(P.box(30.8, 1.2, 28.8, 0xffd54f, { x: 104, y: 193.5, z: 24 }));
 
+  // 6. WARM DESERT-GOLD CYLINDRICAL TOWER (back-left)
+  const goldTex = getKafdFacetTex('kafdBronze', '#c88c3a', '#ffe099', '#fff7e0');
+  goldTex.repeat.set(4, 8);
+  const cyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(16, 17.5, 176, 24),
+    lmGlassMat('kafdGoldCyl', goldTex, { shininess: 95, specular: 0xfff2cc, emissive: 0x4a3210, emissiveIntensity: 0.24 })
+  );
+  cyl.position.set(-36, 88, -48);
+  g.add(cyl);
+  arch.push(
+    P.cyl(17.2, 17.2, 3.0, 24, 0xf7efe0, { x: -36, y: 176.5, z: -48 }),
+    P.cyl(12, 14, 10, 24, 0xe8d5b0, { x: -36, y: 182.5, z: -48 })
+  );
+  glowGold.push(P.tor(17.6, 0.8, 6, 28, TAU, 0xffe066, { x: -36, y: 178, z: -48, rx: Math.PI / 2 }));
+
   g.add(new THREE.Mesh(merge(arch), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowCyan), lmAccentMat(0x4ef4ff)));
   g.add(new THREE.Mesh(merge(glowGold), lmAccentMat(0xffd858)));
