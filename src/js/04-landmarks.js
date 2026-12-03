@@ -245,6 +245,28 @@ function getKafdFacetTex(key, base, hi, rib) {
   });
 }
 
+function getKafdLatticeTex() {
+  return lmTex('kafdLattice', 512, 512, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0, '#3a6f9e'); gr.addColorStop(0.5, '#68a9db'); gr.addColorStop(1, '#2d5982');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // Riyadh geometric Salmani sun-screen lattice
+    const s = 64;
+    for (let y = 0; y < H; y += s) {
+      for (let x = 0; x < W; x += s) {
+        const off = ((y / s) % 2) * (s / 2);
+        g.fillStyle = 'rgba(20,38,62,0.32)';
+        g.fillRect((x + off + 4) % W, y + 4, 42, 12);
+        g.fillStyle = '#f8f4eb';
+        g.fillRect((x + off) % W, y, 42, 11);
+        g.fillRect((x + off) % W, y, 11, 52);
+        g.fillStyle = '#e5dac7';
+        g.fillRect((x + off + 18) % W, y + 24, 30, 12);
+      }
+    }
+  });
+}
+
 function lmKingdom() {
   const g = new THREE.Group();
   const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
