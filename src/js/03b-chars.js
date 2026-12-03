@@ -1563,10 +1563,18 @@ function makeFalcon() {
 
 function poseRig(r, phase, mode, t, k = 1) {
   const s = Math.sin(phase), c = Math.cos(phase);
+  const s2 = Math.sin(phase - 0.36);
   const set = (o, x, y, z) => { o.rotation.set(x || 0, y || 0, z || 0); };
+  const setAnkle = (leg, x, y, z) => { if (leg && leg.an) leg.an.rotation.set(x || 0, y || 0, z || 0); };
+  const pl = (typeof PL !== 'undefined' && typeof RIG !== 'undefined' && r === RIG) ? PL : null;
+  const lean = pl ? clamp(pl.lean || 0, -0.45, 0.45) : 0;
+
   r.body.position.set(0, 0, 0);
   r.body.rotation.set(0, 0, 0);
   r.hips.rotation.set(0, 0, 0);
+  r.hips.scale.set(1, 1, 1);
+  setAnkle(r.lL, 0, 0, 0);
+  setAnkle(r.lR, 0, 0, 0);
   if (r.boardAnchor && mode !== 'hover') {
     r.boardAnchor.position.set(0, 0, 0);
     r.boardAnchor.rotation.set(0, 0, 0);
@@ -1574,98 +1582,135 @@ function poseRig(r, phase, mode, t, k = 1) {
   if (r.pack) r.pack.visible = !(r.jetpack && r.jetpack.visible);
 
   if (mode === 'run') {
-    set(r.lL.hp, s * 1.06 * k, 0, -0.04);
-    set(r.lR.hp, -s * 1.06 * k, 0, 0.04);
-    set(r.lL.kn, -Math.max(0, -c) * 1.55 * k - 0.14);
-    set(r.lR.kn, -Math.max(0, c) * 1.55 * k - 0.14);
-    set(r.aL.sh, -s * 1.15 * k, 0, -0.18 - Math.max(0, s) * 0.08);
-    set(r.aR.sh, s * 1.15 * k, 0, 0.18 + Math.max(0, -s) * 0.08);
-    set(r.aL.el, 1.3 + Math.max(0, -s) * 0.35);
-    set(r.aR.el, 1.3 + Math.max(0, s) * 0.35);
-    r.hips.position.y = r.o.hipY + Math.abs(c) * 0.105;
-    set(r.hips, 0.04, -s * 0.12, s * 0.04);
-    set(r.torso, 0.24 + Math.abs(s) * 0.06, s * 0.17, -s * 0.05);
-    set(r.head, -0.16 + Math.abs(c) * 0.05, -s * 0.07, 0);
+    const bounce = Math.abs(c);
+    if (r.isGuard) {
+      // Heavy, aggressive pounding chase sprint & forward-reaching arms for the Saudi Police Officer
+      set(r.lL.hp, s * 1.02 * k + 0.08, 0, -0.09);
+      set(r.lR.hp, -s * 1.02 * k + 0.08, 0, 0.09);
+      set(r.lL.kn, -Math.max(0, -c) * 1.48 * k - 0.22);
+      set(r.lR.kn, -Math.max(0, c) * 1.48 * k - 0.22);
+      setAnkle(r.lL, s > 0 ? 0.22 * s : 0.48 * s);
+      setAnkle(r.lR, -s > 0 ? -0.22 * s : -0.48 * s);
+      // Reaching, powerful pumping chase arms biased forward toward the runner
+      set(r.aL.sh, 0.34 - s * 1.18 * k, -s * 0.16, -0.24 - Math.max(0, s) * 0.12);
+      set(r.aR.sh, 0.34 + s * 1.18 * k, -s * 0.16, 0.24 + Math.max(0, -s) * 0.12);
+      set(r.aL.el, 1.08 + Math.max(0, -s) * 0.45);
+      set(r.aR.el, 1.08 + Math.max(0, s) * 0.45);
+      r.hips.position.y = r.o.hipY - 0.03 + bounce * 0.095;
+      r.hips.scale.set(1 + (1 - bounce) * 0.035, 1 - (1 - bounce) * 0.035, 1);
+      set(r.hips, -0.04, -s * 0.16, s * 0.07);
+      // Determined forward lunge into the chase (negative rx tilts torso forward toward -Z)
+      set(r.torso, -0.32 - Math.abs(s) * 0.06, s * 0.28, -s * 0.10);
+      set(r.head, 0.28 - bounce * 0.04, -s * 0.12, s * 0.05);
+    } else {
+      // Energetic, bouncy Subway Surfers sprint cycle with pelvis/chest counter-rotation, shoulder roll & crisp ankle push-off
+      set(r.lL.hp, s * 1.12 * k + 0.06, 0, -0.04);
+      set(r.lR.hp, -s * 1.12 * k + 0.06, 0, 0.04);
+      set(r.lL.kn, -Math.max(0, -c) * 1.72 * k - Math.max(0, s2) * 0.28 - 0.12);
+      set(r.lR.kn, -Math.max(0, c) * 1.72 * k - Math.max(0, -s2) * 0.28 - 0.12);
+      // Crisp ankle push-off (plantarflex on rear drive, dorsiflex on forward knee lift)
+      setAnkle(r.lL, s > 0 ? 0.28 * s : 0.62 * s);
+      setAnkle(r.lR, -s > 0 ? -0.28 * s : -0.62 * s);
+      // Snappy athletic elbow drive with subtle inward cross-body arm swing
+      set(r.aL.sh, -s * 1.24 * k + 0.08, -Math.max(0, -s) * 0.18, -0.18 - Math.max(0, s) * 0.12);
+      set(r.aR.sh, s * 1.24 * k + 0.08, Math.max(0, s) * 0.18, 0.18 + Math.max(0, -s) * 0.12);
+      set(r.aL.el, 1.42 + Math.max(0, -s) * 0.44);
+      set(r.aR.el, 1.42 + Math.max(0, s) * 0.44);
+      // Springy vertical stride arc + subtle squash-and-stretch elasticity
+      r.hips.position.y = r.o.hipY - 0.015 + bounce * 0.125;
+      const st = (bounce - 0.5) * 0.05;
+      r.hips.scale.set(1 - st * 0.5, 1 + st, 1 - st * 0.5);
+      // Pelvis & chest counter-rotation + athletic forward sprint lean (negative rx -> lean toward -Z)
+      set(r.hips, -0.04, -s * 0.16, s * 0.055);
+      set(r.torso, -0.24 - Math.abs(s) * 0.05, s * 0.24, -s * 0.075);
+      // Stabilized expressive head bob keeping eyes locked forward down the corridor
+      set(r.head, 0.20 - bounce * 0.05, -s * 0.09, s * 0.04);
+    }
   } else if (mode === 'hover') {
-    // Expressive Subway Surfers sideways hoverboard surfing stance:
-    // hips angled ~73 deg along board Z-axis so both feet plant squarely on the deck!
+    // Stylish Subway Surfers sideways hoverboard stance:
+    // Both soles planted 100% FLAT & FLUSH on the 0.58m x 1.54m deck, plus stylish mid-air hover grab!
     const bob = Math.sin(t * 7.2) * 0.042;
-    const carve = Math.sin(t * 3.6);
-    r.body.position.set(0, 0.20 + bob, 0);
-    r.body.rotation.set(0.04, 1.28, carve * 0.07);
+    const carve = Math.sin(t * 3.4) * 0.72 - lean * 2.1;
+    const air = pl && !pl.grounded ? smooth(clamp((pl.y - pl.groundY) / 1.4, 0, 1)) : 0;
+
+    r.body.position.set(0, 0.18 + bob + air * 0.08, 0);
+    r.body.rotation.set(-0.04 - air * 0.10, 1.30 - air * 0.16, clamp(carve * 0.08, -0.22, 0.22));
     if (r.boardAnchor) {
       r.boardAnchor.position.set(0, 0.14 + bob, 0);
-      r.boardAnchor.rotation.set(Math.sin(t * 5.0) * 0.04, 0, carve * 0.10);
+      r.boardAnchor.rotation.set(Math.sin(t * 5.0) * 0.04 + air * 0.14, 0, clamp(carve * 0.11, -0.26, 0.26));
     }
-    r.hips.position.y = r.o.hipY - 0.09;
-    set(r.hips, 0.04, 0, 0);
-    // Fore-and-aft stance along board centerline (both feet within ±0.12m X, ±0.38m Z)
-    set(r.lL.hp, 0.38, 0, -0.26); set(r.lL.kn, -0.76);
-    set(r.lR.hp, 0.38, 0, 0.26); set(r.lR.kn, -0.76);
-    // Counter-rotated chest with wide outstretched surfer balance arms & forward gaze
-    set(r.torso, 0.18, -0.35, -carve * 0.06);
-    set(r.aL.sh, 0.26 + carve * 0.12, 0, -1.26 + carve * 0.12); set(r.aL.el, 0.24);
-    set(r.aR.sh, -0.20 - carve * 0.12, 0, 1.26 + carve * 0.12); set(r.aR.el, 0.24);
-    set(r.head, -0.10, -0.82, -carve * 0.05);
+    r.hips.position.y = r.o.hipY - 0.11 - air * 0.09;
+    set(r.hips, -0.04 - air * 0.08, 0, 0);
+
+    // Fore-and-aft bent-knee surf stance with flat counter-angled ankles kissing the deck!
+    const hipBend = 0.44 + air * 0.34;
+    const kneeBend = -0.88 - air * 0.62;
+    set(r.lL.hp, hipBend, 0, -0.26); set(r.lL.kn, kneeBend); setAnkle(r.lL, -hipBend - kneeBend, 0, 0.26);
+    set(r.lR.hp, hipBend, 0, 0.26); set(r.lR.kn, kneeBend); setAnkle(r.lR, -hipBend - kneeBend, 0, -0.26);
+
+    // Counter-rotated chest leaning into the carve; reaches down for a stylish Indy board grab in mid-air!
+    set(r.torso, -0.18 - air * 0.34, -0.38 - air * 0.12, -clamp(carve * 0.07, -0.18, 0.18));
+    if (air > 0.05) {
+      // Mid-air stylish hoverboard rail grab (right hand reaches toward deck rail, left arm whips high!)
+      set(r.aL.sh, lerp(0.24 + carve * 0.12, 1.55, air), 0, lerp(-1.26, -1.58, air));
+      set(r.aL.el, lerp(0.26, 0.48, air));
+      set(r.aR.sh, lerp(-0.18 - carve * 0.12, 1.12, air), 0, lerp(1.26, 0.26, air));
+      set(r.aR.el, lerp(0.26, 0.38, air));
+    } else {
+      set(r.aL.sh, 0.24 + carve * 0.12, 0, -1.28 + carve * 0.12); set(r.aL.el, 0.26);
+      set(r.aR.sh, -0.18 - carve * 0.12, 0, 1.28 + carve * 0.12); set(r.aR.el, 0.26);
+    }
+    set(r.head, 0.14 + air * 0.22, -0.84 + air * 0.14, -clamp(carve * 0.05, -0.14, 0.14));
   } else if (mode === 'jump') {
-    set(r.lL.hp, 1.35, 0, -0.08); set(r.lR.hp, -0.25, 0, 0.08);
-    set(r.lL.kn, -1.85); set(r.lR.kn, -0.72);
-    set(r.aL.sh, 2.75, 0, -0.38); set(r.aR.sh, -0.72, 0, 0.65);
-    set(r.aL.el, 0.25); set(r.aR.el, 1.05);
-    r.hips.position.y = r.o.hipY + 0.05;
-    set(r.torso, 0.12, 0.12, -0.05);
-    set(r.head, -0.12, -0.08, 0);
+    // Expressive Subway Surfers jump: dynamic rise launch stretch -> mid-air tuck -> landing anticipation
+    const vy = pl ? pl.vy : 4.0;
+    const rise = smooth(clamp((vy + 5) / 14, 0, 1)); // 1 rising fast .. 0 falling
+    const stretch = clamp(vy * 0.006, -0.04, 0.075);
+    r.hips.scale.set(1 - stretch * 0.55, 1 + stretch, 1 - stretch * 0.55);
+
+    set(r.lL.hp, lerp(0.92, 1.44, rise), 0, -0.09);
+    set(r.lR.hp, lerp(0.32, -0.42, rise), 0, 0.09);
+    set(r.lL.kn, lerp(-1.35, -1.92, rise));
+    set(r.lR.kn, lerp(-0.98, -0.52, rise));
+    setAnkle(r.lL, lerp(0.18, -0.48, rise));
+    setAnkle(r.lR, lerp(0.14, -0.58, rise));
+    // Heroic upward vault arm on rise, wide landing-balance arms on descent
+    set(r.aL.sh, lerp(1.35, 2.68, rise), 0, lerp(-0.82, -0.36, rise));
+    set(r.aR.sh, lerp(0.45, -0.68, rise), 0, lerp(0.88, 0.62, rise));
+    set(r.aL.el, lerp(0.55, 0.28, rise));
+    set(r.aR.el, lerp(0.65, 1.08, rise));
+    r.hips.position.y = r.o.hipY + 0.05 + rise * 0.03;
+    set(r.hips, -0.06 * rise, 0.08 * rise, 0);
+    set(r.torso, -0.16 - (1 - rise) * 0.12, 0.14 * rise, -0.05);
+    set(r.head, 0.14 + (1 - rise) * 0.06, -0.10 * rise, 0);
   } else if (mode === 'roll') {
-    set(r.lL.hp, 2.1); set(r.lR.hp, 2.1); set(r.lL.kn, -2.45); set(r.lR.kn, -2.45);
-    set(r.aL.sh, 1.7, 0, -0.22); set(r.aR.sh, 1.7, 0, 0.22); set(r.aL.el, 1.7); set(r.aR.el, 1.7);
-    set(r.torso, 0.95); set(r.head, 0.45);
-    r.body.position.y = 0.54; r.hips.position.y = 0.02; r.body.rotation.x = -t * TAU * 1.65;
+    // Dynamic forward-curled Subway Surfers somersault / low tuck
+    set(r.lL.hp, 2.08, 0, -0.08); set(r.lR.hp, 2.08, 0, 0.08);
+    set(r.lL.kn, -2.44); set(r.lR.kn, -2.44);
+    setAnkle(r.lL, -0.55); setAnkle(r.lR, -0.55);
+    set(r.aL.sh, 1.68, 0, -0.22); set(r.aR.sh, 1.68, 0, 0.22);
+    set(r.aL.el, 1.76); set(r.aR.el, 1.76);
+    // Forward curl into tight ball (negative rx curls torso & head forward into knees!)
+    set(r.torso, -0.88); set(r.head, -0.42);
+    r.hips.scale.set(1.06, 0.92, 1.06);
+    r.body.position.y = 0.52; r.hips.position.y = 0.02;
+    r.body.rotation.x = -t * TAU * 1.68;
   } else if (mode === 'fly') {
-    const fl = Math.sin(t * 10);
-    set(r.lL.hp, -0.25 + fl * 0.14, 0, -0.08); set(r.lR.hp, -0.35 - fl * 0.14, 0, 0.08);
-    set(r.lL.kn, -0.35); set(r.lR.kn, -0.45);
-    set(r.aL.sh, -0.42, 0, -0.75 + fl * 0.06); set(r.aR.sh, -0.42, 0, 0.75 - fl * 0.06);
-    set(r.aL.el, 0.45); set(r.aR.el, 0.45);
-    r.hips.position.y = r.o.hipY + fl * 0.04;
-    set(r.torso, 0.44); set(r.head, -0.38);
-  } else if (mode === 'stumble') {
-    const j = Math.sin(t * 22);
-    set(r.lL.hp, 0.65 * j); set(r.lR.hp, -0.55 * j);
-    set(r.lL.kn, -0.9); set(r.lR.kn, -0.75);
-    set(r.aL.sh, -0.9 + j * 0.5, 0, -1.1); set(r.aR.sh, 0.8 - j * 0.5, 0, 1.1);
-    set(r.aL.el, 0.6); set(r.aR.el, 0.6);
-    r.hips.position.y = r.o.hipY - 0.08;
-    set(r.torso, 0.35, j * 0.25, j * 0.22);
-    set(r.head, -0.2, -j * 0.3);
-  } else if (mode === 'fall' || mode === 'caught') {
-    const w = Math.sin(t * 14) * 0.18;
-    set(r.lL.hp, -0.45 + w); set(r.lR.hp, 0.35 - w);
-    set(r.lL.kn, -0.35); set(r.lR.kn, -0.68);
-    set(r.aL.sh, -2.45 + w, 0, -0.65); set(r.aR.sh, -2.25 - w, 0, 0.65);
-    set(r.aL.el, 0.28); set(r.aR.el, 0.28);
-    r.hips.position.y = r.o.hipY;
-    set(r.torso, -0.42, w * 0.6); set(r.head, -0.32, -w * 0.5);
-  } else if (mode === 'dance') {
-    const b = Math.sin(t * 6.4), b2 = Math.sin(t * 3.2), b4 = Math.abs(Math.sin(t * 3.2));
-    set(r.lL.hp, 0.14 + Math.max(0, b) * 0.42, 0, -0.08);
-    set(r.lR.hp, 0.14 + Math.max(0, -b) * 0.42, 0, 0.08);
-    set(r.lL.kn, -Math.max(0, b) * 0.65 - 0.08);
-    set(r.lR.kn, -Math.max(0, -b) * 0.65 - 0.08);
-    set(r.aL.sh, 0.38 + b * 0.52, 0, -0.48 - b2 * 0.35);
-    set(r.aR.sh, 0.48 - b * 0.52, 0, 0.48 - b2 * 0.35);
-    set(r.aL.el, 1.15 + b4 * 0.25); set(r.aR.el, 1.25 - b4 * 0.2);
-    r.hips.position.y = r.o.hipY + Math.abs(b) * 0.065;
-    set(r.hips, 0, b2 * 0.14, b * 0.05);
-    set(r.torso, 0.05, b2 * 0.26, b * 0.07);
-    set(r.head, Math.sin(t * 6.4) * 0.06, b2 * 0.22, -b * 0.09);
-  } else {
-    const b = Math.sin(t * 2.4);
-    set(r.lL.hp, 0.06, 0, -0.05); set(r.lR.hp, -0.04, 0, 0.05);
-    set(r.lL.kn, -0.08); set(r.lR.kn, -0.08);
-    set(r.aL.sh, 0.1, 0, -0.16 - b * 0.04); set(r.aR.sh, 0.1, 0, 0.16 + b * 0.04);
-    set(r.aL.el, 0.34); set(r.aR.el, 0.34);
-    r.hips.position.y = r.o.hipY + b * 0.018;
-    set(r.torso, 0.03 + b * 0.02); set(r.head, 0, Math.sin(t * 0.8) * 0.28);
+    // Superhero jetpack banking flight with streaming legs & dynamic air balance
+    const fl = Math.sin(t * 10.5), fl2 = Math.cos(t * 7.2);
+    const bank = clamp(-lean * 1.1 + Math.sin(t * 3.2) * 0.08, -0.38, 0.38);
+    r.body.rotation.set(0, 0, bank);
+    set(r.lL.hp, -0.28 + fl * 0.12, 0, -0.08); set(r.lR.hp, -0.40 - fl * 0.12, 0, 0.08);
+    set(r.lL.kn, -0.26 - Math.max(0, fl) * 0.16); set(r.lR.kn, -0.34 - Math.max(0, -fl) * 0.16);
+    setAnkle(r.lL, -0.62); setAnkle(r.lR, -0.62);
+    // Swept aerodynamic superhero balance arms
+    set(r.aL.sh, -0.35 + fl2 * 0.08, 0, -0.82 + fl * 0.08);
+    set(r.aR.sh, -0.35 - fl2 * 0.08, 0, 0.82 - fl * 0.08);
+    set(r.aL.el, 0.42); set(r.aR.el, 0.42);
+    r.hips.position.y = r.o.hipY + fl * 0.045;
+    // Proud forward jetpack flight lean (negative rx -> tilted forward into the wind!)
+    set(r.torso, -0.48, -bank * 0.25, -bank * 0.2);
+    set(r.head, 0.44, bank * 0.2, -bank * 0.15);
   }
 }
 
