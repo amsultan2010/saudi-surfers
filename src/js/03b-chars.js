@@ -804,133 +804,154 @@ function makeRunnerThobe(CM) {
 }
 
 function makeRunnerStreet(CM) {
-  const skin = 0xd29a6a, green = 0x008c45, greenDk = 0x006532, gold = 0xf0be26, cream = 0xf6f3ea;
-  const denim = 0x2c4263, denimDk = 0x1f304a, crim = 0xd62032, blk = 0x191c24;
+  const skin = 0xd29a6a, green = 0x008c45, greenDk = 0x006030, gold = 0xf0be26, goldHi = 0xffe27a, cream = 0xf6f3ea;
+  const denim = 0x2c4568, denimDk = 0x1d2f49, denimLt = 0x41608a, crim = 0xd92032, blk = 0x181b24, hair = 0x1b1411;
+
+  // Curved sculpted backwards snapback visor geometry
+  const visorShape = new THREE.Shape();
+  visorShape.moveTo(-0.245, 0);
+  visorShape.bezierCurveTo(-0.255, 0.16, -0.17, 0.30, 0, 0.315);
+  visorShape.bezierCurveTo(0.17, 0.30, 0.255, 0.16, 0.245, 0);
+  visorShape.quadraticCurveTo(0, -0.06, -0.245, 0);
+
   const rig = buildRig({
     hipY: 1.0, pants: denim, pantsLow: denim, skin, sleeve: cream, lowerArm: cream, cuff: green,
-    legX: 0.135, legR: 0.122, thLen: 0.43, shLen: 0.42,
-    shX: 0.355, shY: 0.52, armR: 0.095, upLen: 0.29, loLen: 0.26, neckY: 0.62,
+    legX: 0.135, legR: 0.125, thLen: 0.43, shLen: 0.42,
+    shX: 0.355, shY: 0.52, armR: 0.096, upLen: 0.29, loLen: 0.26, neckY: 0.62,
     foot: (y) => sneakerFoot(y, crim, green),
     armUpperExtra: (side) => [
-      // Varsity shoulder patch & sleeve racing bands
-      P.tor(0.095, 0.015, 6, 20, TAU, green, { y: -0.14, rx: Math.PI / 2 }),
-      P.tor(0.093, 0.011, 6, 20, TAU, gold, { y: -0.18, rx: Math.PI / 2 }),
-      P.box(0.024, 0.075, 0.075, gold, { x: side * 0.088, y: -0.055 })
+      // Varsity raglan shoulder piping, emerald/gold athletic bands & sculpted emblem patch
+      P.tor(0.102, 0.015, 8, 24, TAU, green, { y: -0.135, rx: Math.PI / 2 }),
+      P.tor(0.098, 0.011, 8, 24, TAU, gold, { y: -0.175, rx: Math.PI / 2 }),
+      P.rbox(0.026, 0.082, 0.082, 0.018, gold, { x: side * 0.094, y: -0.052 }, 0.008, 2),
+      P.rbox(0.030, 0.048, 0.048, 0.010, green, { x: side * 0.096, y: -0.052 }, 0.005, 2)
     ],
     armLowerExtra: (side, y) => [
-      // Ribbed green/gold bomber cuff
-      P.tor(0.082, 0.014, 6, 20, TAU, gold, { y: y + 0.048, rx: Math.PI / 2 }),
-      P.tor(0.081, 0.015, 6, 20, TAU, green, { y: y + 0.072, rx: Math.PI / 2 })
+      // Plush ribbed varsity bomber knit cuff (emerald / gold / emerald)
+      P.tor(0.082, 0.016, 8, 24, TAU, greenDk, { y: y + 0.028, rx: Math.PI / 2 }),
+      P.tor(0.084, 0.013, 8, 24, TAU, gold, { y: y + 0.052, rx: Math.PI / 2 }),
+      P.tor(0.084, 0.016, 8, 24, TAU, green, { y: y + 0.076, rx: Math.PI / 2 })
     ],
     legUpperExtra: (side, y) => [
-      // Baggy streetwear cargo side pockets with flaps
-      P.box(0.05, 0.17, 0.15, denimDk, { x: side * 0.115, y: y + 0.18, z: 0.01 }),
-      P.box(0.055, 0.045, 0.155, denim, { x: side * 0.118, y: y + 0.25, z: 0.01 }),
-      P.sph(0.013, gold, { x: side * 0.145, y: y + 0.235, z: 0.01 }, 6, 4)
+      // Baggy 3D cargo denim pockets with beveled flaps, pleat seam & brass snap
+      P.rbox(0.055, 0.18, 0.16, 0.020, denimDk, { x: side * 0.120, y: y + 0.18, z: 0.01 }, 0.012, 2),
+      P.rbox(0.062, 0.052, 0.168, 0.014, denim, { x: side * 0.124, y: y + 0.255, z: 0.01 }, 0.010, 2),
+      P.sph(0.014, gold, { x: side * 0.155, y: y + 0.240, z: 0.01 }, 8, 6),
+      // Subtle knee seam highlight for Subway Surfers baggy denim look
+      P.tor(0.118, 0.012, 8, 24, Math.PI * 0.85, denimLt, { y: y + 0.03, rx: Math.PI / 2, rz: Math.PI * 1.075 })
     ],
     legLowerExtra: (side, y) => [
-      // Turned-up cuffed denim hem above high-top sneakers
-      P.tor(0.105, 0.026, 8, 22, TAU, denimDk, { y: y + 0.095, rx: Math.PI / 2 })
+      // Chunky turned-up double denim cuff stacked neatly above high-top sneakers
+      P.tor(0.108, 0.030, 10, 28, TAU, denimDk, { y: y + 0.105, rx: Math.PI / 2 }),
+      P.tor(0.112, 0.012, 8, 28, TAU, denimLt, { y: y + 0.082, rx: Math.PI / 2 })
     ],
     hipParts: [
-      lathe([[0, 0.12], [0.30, 0.12], [0.315, 0.0], [0.295, -0.14], [0, -0.14]], denim, { sz: 0.82 }),
-      // Chunky black streetwear belt + gold buckle + hanging woven tail
-      P.cyl(0.31, 0.31, 0.078, 36, blk, { y: 0.10, sz: 0.84 }),
-      P.box(0.10, 0.07, 0.032, gold, { y: 0.10, z: -0.265 }),
-      P.box(0.055, 0.035, 0.036, blk, { y: 0.10, z: -0.272 }),
-      P.box(0.045, 0.18, 0.018, crim, { x: 0.14, y: -0.02, z: -0.255, rz: 0.12 }),
-      // Back denim pockets with gold stitching
-      P.box(0.13, 0.13, 0.022, denimDk, { x: -0.13, y: -0.02, z: 0.24 }),
-      P.box(0.13, 0.13, 0.022, denimDk, { x: 0.13, y: -0.02, z: 0.24 }),
-      P.box(0.10, 0.014, 0.026, gold, { x: -0.13, y: 0.01, z: 0.244 }),
-      P.box(0.10, 0.014, 0.026, gold, { x: 0.13, y: 0.01, z: 0.244 })
+      // Baggy sculpted denim pelvis with faded shading
+      sculptLathe(
+        [[0, 0.13], [0.305, 0.13], [0.324, 0.0], [0.304, -0.15], [0, -0.15]],
+        denim, { sz: 0.83 }, 44,
+        {
+          shade: (x, y, z, c) => {
+            if (y < -0.04) c.multiplyScalar(0.92);
+          }
+        }
+      ),
+      // Chunky streetwear woven belt + metallic gold frame buckle + belt loops + hanging crimson strap
+      P.cyl(0.318, 0.318, 0.082, 42, blk, { y: 0.10, sz: 0.85 }),
+      ...[-0.22, -0.09, 0.09, 0.22].map((lx) => P.rbox(0.026, 0.098, 0.035, 0.006, denimDk, { x: lx, y: 0.10, z: -0.255 }, 0.004, 2)),
+      P.rbox(0.108, 0.078, 0.036, 0.016, gold, { y: 0.10, z: -0.272 }, 0.008, 2),
+      P.rbox(0.058, 0.040, 0.042, 0.008, blk, { y: 0.10, z: -0.278 }, 0.004, 2),
+      // Curved hanging crimson streetwear belt tail
+      tubeCurve([[0.12, 0.09, -0.268], [0.155, -0.02, -0.275], [0.175, -0.14, -0.265]], 0.020, crim, null, 14, 8, false, true),
+      // Beveled rear denim pockets with gold stitch arcs
+      ...[-0.132, 0.132].flatMap((px) => [
+        P.rbox(0.138, 0.142, 0.028, 0.022, denimDk, { x: px, y: -0.02, z: 0.248 }, 0.008, 2),
+        tubeCurve([[px - 0.048, 0.012, 0.264], [px, -0.015, 0.266], [px + 0.048, 0.012, 0.264]], 0.007, gold, null, 10, 6)
+      ])
     ],
     torsoParts: [
-      // Emerald-green varsity/bomber jacket body
-      lathe([[0, 0], [0.305, 0], [0.33, 0.22], [0.345, 0.45], [0.315, 0.58], [0.17, 0.67], [0.125, 0.72], [0, 0.72]], green, { sz: 0.76 }),
-      // Ribbed striped waistband (emerald / gold / cream)
-      P.cyl(0.312, 0.308, 0.075, 36, greenDk, { y: 0.035, sz: 0.77 }),
-      P.tor(0.314, 0.013, 6, 36, TAU, gold, { y: 0.045, rx: Math.PI / 2, sy: 0.77 }),
-      P.tor(0.314, 0.011, 6, 36, TAU, cream, { y: 0.015, rx: Math.PI / 2, sy: 0.77 }),
-      // Ribbed varsity collar
-      P.tor(0.145, 0.032, 8, 28, TAU, greenDk, { y: 0.68, rx: Math.PI / 2 }),
-      P.tor(0.148, 0.012, 6, 28, TAU, gold, { y: 0.695, rx: Math.PI / 2 }),
-      // Open front crisp white graphic tee + bold Riyadh green/gold geometric emblem
-      P.box(0.18, 0.54, 0.055, 0xffffff, { y: 0.34, z: -0.232 }),
-      P.box(0.11, 0.11, 0.06, gold, { y: 0.41, z: -0.236, rz: Math.PI / 4 }),
-      P.box(0.065, 0.065, 0.064, green, { y: 0.41, z: -0.238, rz: Math.PI / 4 }),
-      P.box(0.12, 0.022, 0.06, crim, { y: 0.29, z: -0.236 }),
-      // Jacket front lapel trim + gold snap buttons
-      P.box(0.032, 0.54, 0.032, cream, { x: -0.105, y: 0.34, z: -0.244 }),
-      P.box(0.032, 0.54, 0.032, cream, { x: 0.105, y: 0.34, z: -0.244 }),
-      ...[0.52, 0.41, 0.30, 0.19].flatMap((by) => [
-        P.sph(0.014, gold, { x: -0.105, y: by, z: -0.26 }, 8, 6),
-        P.sph(0.014, gold, { x: 0.105, y: by, z: -0.26 }, 8, 6)
+      // Sculpted athletic varsity/bomber jacket body with puffed chest & tapered waist
+      sculptLathe(
+        [[0, 0], [0.304, 0], [0.324, 0.14], [0.348, 0.34], [0.352, 0.48], [0.318, 0.59], [0.175, 0.68], [0.128, 0.73], [0, 0.73]],
+        green, { sz: 0.77 }, 44,
+        {
+          shade: (x, y, z, c) => {
+            const ao = 1 - Math.exp(-Math.pow((y - 0.06) / 0.10, 2)) * 0.09;
+            c.multiplyScalar(ao);
+          }
+        }
+      ),
+      // Ribbed striped bomber waistband (emerald / gold / cream)
+      P.cyl(0.316, 0.312, 0.082, 42, greenDk, { y: 0.036, sz: 0.78 }),
+      P.tor(0.318, 0.014, 8, 42, TAU, gold, { y: 0.048, rx: Math.PI / 2, sy: 0.78 }),
+      P.tor(0.318, 0.012, 8, 42, TAU, cream, { y: 0.016, rx: Math.PI / 2, sy: 0.78 }),
+      // Plush ribbed varsity bomber collar
+      P.tor(0.150, 0.035, 10, 32, TAU, greenDk, { y: 0.684, rx: Math.PI / 2 }),
+      P.tor(0.154, 0.013, 8, 32, TAU, gold, { y: 0.700, rx: Math.PI / 2 }),
+      // Layered crisp white graphic tee visible inside open bomber jacket
+      P.rbox(0.188, 0.55, 0.062, 0.024, 0xffffff, { y: 0.345, z: -0.236 }, 0.014, 2),
+      P.rbox(0.116, 0.116, 0.066, 0.018, gold, { y: 0.415, z: -0.242, rz: Math.PI / 4 }, 0.008, 2),
+      P.rbox(0.068, 0.068, 0.070, 0.010, green, { y: 0.415, z: -0.245, rz: Math.PI / 4 }, 0.006, 2),
+      P.rbox(0.128, 0.026, 0.066, 0.006, crim, { y: 0.292, z: -0.242 }, 0.005, 2),
+      // Sculpted open bomber lapels with cream leather trim, metallic zipper teeth & snap studs
+      ...[-1, 1].flatMap((sx) => [
+        P.rbox(0.036, 0.55, 0.038, 0.010, cream, { x: sx * 0.106, y: 0.345, z: -0.248 }, 0.008, 2),
+        P.box(0.012, 0.52, 0.020, 0xd4dbe6, { x: sx * 0.088, y: 0.345, z: -0.262 }),
+        ...[0.52, 0.41, 0.30, 0.19].map((by) => P.sph(0.0145, goldHi, { x: sx * 0.108, y: by, z: -0.268 }, 10, 8)),
+        // Angled cream-piped varsity pocket welts
+        P.rbox(0.118, 0.028, 0.028, 0.008, cream, { x: sx * 0.215, y: 0.19, z: -0.228, rz: sx * 0.55 }, 0.006, 2)
       ]),
-      // Slanted varsity side pocket welts
-      P.box(0.11, 0.024, 0.024, cream, { x: -0.21, y: 0.19, z: -0.22, rz: -0.55 }),
-      P.box(0.11, 0.024, 0.024, cream, { x: 0.21, y: 0.19, z: -0.22, rz: 0.55 }),
-      // Heroic back-of-jacket varsity crest (pops clearly in gameplay!)
-      P.box(0.24, 0.24, 0.024, gold, { y: 0.40, z: 0.252, rz: Math.PI / 4 }),
-      P.box(0.17, 0.17, 0.028, cream, { y: 0.40, z: 0.256, rz: Math.PI / 4 }),
-      P.box(0.10, 0.10, 0.032, green, { y: 0.40, z: 0.26, rz: Math.PI / 4 }),
-      P.box(0.32, 0.032, 0.024, cream, { y: 0.18, z: 0.245 }),
-      // Diagonal front strap for crossbody sling bag
-      P.box(0.062, 0.62, 0.032, blk, { x: 0.0, y: 0.36, z: -0.258, rz: -0.58 }),
-      P.box(0.072, 0.055, 0.04, gold, { x: -0.09, y: 0.42, z: -0.264, rz: -0.58 })
+      // Bold multi-layer Riyadh back-of-jacket varsity crest (pops crisply during gameplay!)
+      P.rbox(0.255, 0.255, 0.028, 0.035, gold, { y: 0.405, z: 0.260, rz: Math.PI / 4 }, 0.010, 2),
+      P.rbox(0.185, 0.185, 0.032, 0.024, cream, { y: 0.405, z: 0.264, rz: Math.PI / 4 }, 0.008, 2),
+      P.rbox(0.110, 0.110, 0.036, 0.016, green, { y: 0.405, z: 0.268, rz: Math.PI / 4 }, 0.006, 2),
+      P.sph(0.028, goldHi, { y: 0.405, z: 0.284, sz: 0.5 }, 12, 8),
+      P.rbox(0.34, 0.034, 0.026, 0.010, cream, { y: 0.185, z: 0.254 }, 0.006, 2),
+      P.rbox(0.28, 0.016, 0.028, 0.006, gold, { y: 0.155, z: 0.254 }, 0.004, 2),
+      // Curved crossbody sling bag strap wrapping snugly across chest & shoulder
+      tubeCurve([
+        [0.24, 0.12, 0.22],
+        [0.24, 0.22, -0.22],
+        [0.02, 0.40, -0.278],
+        [-0.20, 0.62, -0.14],
+        [-0.22, 0.56, 0.21]
+      ], 0.025, blk, null, 28, 10),
+      P.rbox(0.076, 0.056, 0.042, 0.012, gold, { x: -0.07, y: 0.46, z: -0.282, rz: -0.62 }, 0.008, 2)
     ],
     headParts: [
       ...runnerFaceParts(skin),
-      // Stylized dark wavy Saudi youth hair tucked cleanly underneath cap rim (zero crown poke-through)
-      P.sph(0.282, 0x1a1412, { y: 0.275, z: 0.015, sy: 0.94 }, 28, 20),
-      P.sph(0.055, 0x1a1412, { x: -0.115, y: 0.378, z: -0.228, sx: 1.25, sy: 0.58 }, 12, 10),
-      P.sph(0.058, 0x1a1412, { x: 0.0, y: 0.385, z: -0.238, sx: 1.35, sy: 0.58 }, 12, 10),
-      P.sph(0.055, 0x1a1412, { x: 0.115, y: 0.378, z: -0.228, sx: 1.25, sy: 0.58 }, 12, 10),
-      P.sph(0.058, 0x1a1412, { x: -0.252, y: 0.285, z: -0.09, sy: 1.35 }, 10, 8),
-      P.sph(0.058, 0x1a1412, { x: 0.252, y: 0.285, z: -0.09, sy: 1.35 }, 10, 8),
-      // Iconic backwards Subway Surfers crimson & emerald street cap tilted cleanly UP in front (rx > 0)
-      P.geo(new THREE.SphereGeometry(0.318, 36, 18, 0, TAU, 0, Math.PI * 0.47), crim, { y: 0.34, rx: 0.18, sy: 0.96 }),
-      P.tor(0.312, 0.024, 8, 36, TAU, green, { y: 0.365, rx: Math.PI / 2 + 0.18 }),
-      // Front cap patch (gold/white emblem)
-      P.box(0.11, 0.072, 0.026, cream, { y: 0.495, z: -0.262, rx: -0.18 }),
-      P.box(0.065, 0.038, 0.03, gold, { y: 0.495, z: -0.268, rx: -0.18 }),
-      // Cap top button
-      P.sph(0.032, gold, { y: 0.635, z: 0.06 }, 10, 8),
-      // Bold curved backwards visor pointing cleanly to +Z (super readable from behind!)
-      P.cyl(0.24, 0.26, 0.026, 26, green, { y: 0.31, z: 0.34, rx: 0.22, sx: 1.05, sz: 0.92 }),
-      P.cyl(0.22, 0.23, 0.012, 24, gold, { y: 0.298, z: 0.345, rx: 0.22, sx: 1.0, sz: 0.88 })
+      // Stylized sculpted dark hair sitting snugly inside cap crown (zero crown poke-through, zero eye clipping!)
+      P.sph(0.278, hair, { y: 0.278, z: 0.018, sy: 0.94 }, 32, 22),
+      // Dynamic stylized wavy front hair tufts sweeping cleanly ABOVE eyebrows (y >= 0.39)
+      P.sph(0.062, hair, { x: -0.122, y: 0.394, z: -0.232, sx: 1.32, sy: 0.54, rz: 0.22 }, 16, 12),
+      P.sph(0.068, hair, { x: -0.018, y: 0.402, z: -0.246, sx: 1.48, sy: 0.56, rz: 0.10 }, 16, 12),
+      P.sph(0.060, hair, { x: 0.105, y: 0.394, z: -0.236, sx: 1.32, sy: 0.54, rz: -0.18 }, 16, 12),
+      // Tapered stylized sideburns framing ears cleanly
+      P.sph(0.054, hair, { x: -0.256, y: 0.292, z: -0.088, sx: 0.72, sy: 1.42 }, 14, 10),
+      P.sph(0.054, hair, { x: 0.256, y: 0.292, z: -0.088, sx: 0.72, sy: 1.42 }, 14, 10),
+      // Sculpted 6-panel tilted backwards Subway Surfers crimson & emerald snapback cap
+      P.geo(new THREE.SphereGeometry(0.320, 44, 22, 0, TAU, 0, Math.PI * 0.47), crim, { y: 0.346, rx: 0.18, sy: 0.97 }),
+      // Subtle raised panel seam ribs across cap crown
+      ...[-0.95, 0, 0.95].map((ry) => P.tor(0.321, 0.006, 6, 36, Math.PI * 0.88, 0xb21524, { y: 0.354, rx: 0.18, ry, rz: Math.PI * 0.06 })),
+      // Structured emerald sweatband & gold accent trim
+      P.tor(0.314, 0.025, 10, 42, TAU, green, { y: 0.372, rx: Math.PI / 2 + 0.18 }),
+      P.tor(0.318, 0.008, 6, 42, TAU, gold, { y: 0.392, rx: Math.PI / 2 + 0.18 }),
+      // Front sculpted Saudi Street crest patch on forehead panel
+      P.rbox(0.120, 0.078, 0.030, 0.018, cream, { y: 0.502, z: -0.264, rx: -0.18 }, 0.008, 2),
+      P.rbox(0.072, 0.044, 0.034, 0.010, gold, { y: 0.502, z: -0.270, rx: -0.18 }, 0.005, 2),
+      P.sph(0.016, green, { y: 0.502, z: -0.288, sz: 0.5 }, 10, 8),
+      // Top snapback button + metallic crown eyelets
+      P.sph(0.033, gold, { y: 0.642, z: 0.062 }, 14, 10),
+      ...[-0.14, 0.14].map((ex) => P.tor(0.014, 0.004, 6, 12, TAU, goldHi, { x: ex, y: 0.56, z: -0.16, rx: -0.55 })),
+      // Sculpted curved backwards visor pointing cleanly to +Z with gold underside trim & top stitch
+      P.extrude(visorShape, 0.028, 0.010, green, { y: 0.312, z: 0.24, rx: Math.PI / 2 + 0.22 }, 3, 14),
+      P.extrude(visorShape, 0.010, 0.004, gold, { y: 0.296, z: 0.24, rx: Math.PI / 2 + 0.22, sx: 0.94, sy: 0.94 }, 2, 12),
+      // Snapback rear plastic adjustment strap
+      P.rbox(0.14, 0.032, 0.024, 0.008, blk, { y: 0.365, z: 0.308, rx: 0.18 }, 0.005, 2)
     ]
   });
-  // Shemagh street bandana wrapped snugly around collar + animated flutter tails
-  const band = new THREE.Mesh(
-    merge([
-      P.geo(new THREE.TorusGeometry(0.155, 0.046, 10, 28, TAU), 0xffffff, { y: 0.67, rx: Math.PI / 2 }),
-      P.geo(new THREE.ConeGeometry(0.14, 0.19, 4), 0xffffff, { y: 0.58, z: -0.16, rx: Math.PI, ry: Math.PI / 4 })
-    ]),
-    CM.shemagh
-  );
-  rig.torso.add(band);
-  const bTailGeo = new THREE.PlaneGeometry(0.11, 0.26, 2, 4); bTailGeo.translate(0, -0.13, 0);
-  const tL = new THREE.Mesh(bTailGeo, CM.shemagh);
-  tL.position.set(-0.07, 0.65, 0.19);
-  tL.userData = { kind: 'bandana', baseX: 0.55, amp: 0.28, phase: 0.2, side: -1 };
-  const tR = new THREE.Mesh(bTailGeo, CM.shemagh);
-  tR.position.set(0.07, 0.65, 0.19);
-  tR.userData = { kind: 'bandana', baseX: 0.55, amp: 0.28, phase: 2.3, side: 1 };
-  rig.torso.add(tL, tR);
-  rig.tails = [tL, tR];
 
-  // Crossbody Street Sling Bag on back (automatically hidden while jetpack is active)
-  const pack = new THREE.Group();
-  pack.add(new THREE.Mesh(merge([
-    P.box(0.23, 0.36, 0.13, blk, { x: 0.04, y: 0.31, z: 0.29, rz: -0.45 }),
-    P.box(0.19, 0.032, 0.14, gold, { x: 0.05, y: 0.36, z: 0.295, rz: -0.45 }),
-    P.box(0.15, 0.12, 0.04, 0x282d3a, { x: 0.08, y: 0.24, z: 0.36, rz: -0.45 }),
-    P.box(0.045, 0.08, 0.02, green, { x: 0.15, y: 0.20, z: 0.37, rz: -0.45 }),
-    P.box(0.06, 0.56, 0.03, blk, { x: -0.02, y: 0.37, z: 0.255, rz: -0.58 })
-  ]), MAT.toon));
-  rig.torso.add(pack);
-  rig.pack = pack;
+  rig.tails = [];
   return rig;
 }
 
