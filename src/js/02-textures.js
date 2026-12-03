@@ -662,6 +662,16 @@ function facadeTexture(wM, hM, pal, shop, style) {
     g.fillRect(dx + 10, shopTop + shopH * 0.65, doorW - 20, shopH * 0.35);
     for (let k = 1; k < 4; k++) g.fillRect(dx + k * doorW / 4 - 4, shopTop + 12, 8, shopH - 12);
 
+    // Striped shop awning header painted cleanly above storefront
+    const awCol = SIGN_COLS[(shop[1].length + (wM | 0)) % SIGN_COLS.length];
+    const awY = shopTop - 2, awH = 0.42 * py, stripes = 10, sw = (doorW + 24) / stripes;
+    for (let s = 0; s < stripes; s++) {
+      g.fillStyle = s % 2 === 0 ? awCol : '#fff8eb';
+      g.fillRect(dx - 12 + s * sw, awY, sw + 1, awH * 0.72);
+      g.beginPath(); g.arc(dx - 12 + (s + 0.5) * sw, awY + awH * 0.72, sw * 0.5, 0, Math.PI); g.fill();
+    }
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(dx - 12, awY + awH * 0.72, doorW + 24, 8);
+
   }, false);
 }
 
