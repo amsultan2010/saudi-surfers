@@ -353,7 +353,13 @@ function makeRunnerThobe(CM) {
       }
       return ex;
     },
-    hipParts: [P.box(0.1, 0.1, 0.1, white)],
+    hipParts: [
+      lathe([[0, 0.12], [0.275, 0.12], [0.295, 0.02], [0.33, -0.2], [0.365, -0.44], [0.39, -0.56], [0.0, -0.56]], white, { sz: 0.78 }),
+      P.box(0.014, 0.6, 0.014, shade, { x: 0.31, y: -0.24, rz: -0.08 }),
+      P.box(0.014, 0.6, 0.014, shade, { x: -0.31, y: -0.24, rz: 0.08 }),
+      // Subtle crisp hem stitch
+      P.tor(0.36, 0.009, 6, 36, TAU, shade, { y: -0.52, rx: Math.PI / 2, sy: 0.78 })
+    ],
     torsoParts: [P.box(0.1, 0.1, 0.1, white)],
     headParts: runnerFaceParts(skin)
   });
