@@ -1,8 +1,8 @@
-/* ---------- scene, light, sky and the scrolling Riyadh highway ---------- */
+/* ---------- scene, daylight lighting, Riyadh rail corridor, skyline & pooled 3D particles ---------- */
 let renderer, scene, camera, hemi, sunLight, sky;
-const WORLD = { shops: [], segs: [], via: [], viaTrains: [], side: [], towers: [], gantries: [], bridges: [], cars: [], marks: [] };
-const ENV = { t: 0, night: 0, sunDir: new THREE.Vector3(-0.62, 0.68, 0.38).normalize() };
-const SKY = { top: '#3a8ee0', hor: '#e9cfa6', fog: '#dcc29b' };
+const WORLD = { shops: [], segs: [], via: [], viaTrains: [], side: [], towers: [], gantries: [], bridges: [], cars: [], marks: [], titleSkyline: [] };
+const ENV = { t: 0, night: 0, sunDir: new THREE.Vector3(-0.56, 0.72, 0.41).normalize() };
+const SKY = { top: '#1878e8', mid: '#56b4fa', hor: '#f5dcb8', fog: '#ecd7ba' };
 const castAll = (o, rec = true) => o.traverse((m) => { if (m.isMesh) { m.castShadow = true; if (rec) m.receiveShadow = true; } });
 
 function initRenderer(container) {
