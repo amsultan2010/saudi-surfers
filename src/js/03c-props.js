@@ -134,6 +134,26 @@ function railSignal(x, z, y0, aspect, solid, glow) {
     P.box(0.48, 1.2, 0.34, 0x1d212a, { x, y: hy, z }),
     P.box(0.16, 0.08, 0.36, 0x3a404d, { x, y: hy + 0.64, z })
   );
+  for (const dy of [0.28, -0.28]) {
+    // open curved hood above each lens + dark bezel ring around the socket
+    solid.push(
+      P.box(0.38, 0.055, 0.28, 0x14171f, { x, y: hy + dy + 0.18, z: z + 0.24, rx: 0.16 }),
+      P.box(0.05, 0.16, 0.22, 0x14171f, { x: x - 0.18, y: hy + dy + 0.1, z: z + 0.22 }),
+      P.box(0.05, 0.16, 0.22, 0x14171f, { x: x + 0.18, y: hy + dy + 0.1, z: z + 0.22 }),
+      P.tor(0.165, 0.028, 6, 16, TAU, 0x2c313d, { x, y: hy + dy, z: z + 0.18 })
+    );
+  }
+  // bright glowing red (top) & emerald green (bottom) lenses proud in front (+z) + rear repeaters (-z)
+  const rCol = aspect === 0 ? 0xff2222 : 0xff3b2f;
+  const gCol = aspect === 0 ? 0x18ff6a : 0x22ff78;
+  glow.push(
+    P.sph(0.155, rCol, { x, y: hy + 0.28, z: z + 0.23, sz: 0.65 }, 12, 10),
+    P.sph(0.06, 0xffd0c8, { x: x - 0.04, y: hy + 0.32, z: z + 0.32, sz: 0.5 }, 8, 6),
+    P.sph(0.155, gCol, { x, y: hy - 0.28, z: z + 0.23, sz: 0.65 }, 12, 10),
+    P.sph(0.06, 0xd4ffe6, { x: x - 0.04, y: hy - 0.24, z: z + 0.32, sz: 0.5 }, 8, 6),
+    P.sph(0.1, rCol, { x, y: hy + 0.28, z: z - 0.22, sz: 0.6 }, 8, 6),
+    P.sph(0.1, gCol, { x, y: hy - 0.28, z: z - 0.22, sz: 0.6 }, 8, 6)
+  );
 }
 
 function buildSegmentGeos() {
