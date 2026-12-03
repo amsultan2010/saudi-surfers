@@ -63,10 +63,16 @@ function strutBetween(p0, p1, rTop, rBot, segs, col) {
 function facadeTexMat(key, repX, repY, nightK = 0.9) {
   const t = TEX[key].clone(); t.needsUpdate = true; t.repeat.set(repX, repY);
   const n = TEX[key + 'N'].clone(); n.needsUpdate = true; n.repeat.set(repX * 0.5, repY * 0.5);
-  return nightGlow(new THREE.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: n, emissiveIntensity: 0 }), nightK);
+  return nightGlow(new THREE.MeshLambertMaterial({
+    map: t,
+    emissive: 0x1b3454,
+    emissiveMap: n,
+    emissiveIntensity: 0.22,
+    fog: false
+  }), nightK);
 }
 function glowMat(color, k = 1) {
-  return new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.0, visible: false });
+  return lmAccentMat(color);
 }
 function flatGeo(g) { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); return g; }
 
