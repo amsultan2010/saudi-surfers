@@ -157,6 +157,34 @@ function getFaisaliahTex() {
   });
 }
 
+function getMajdoulTex() {
+  return lmTex('majdoul', 512, 1024, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, W, 0);
+    gr.addColorStop(0.0, '#1f6da8');
+    gr.addColorStop(0.28, '#4db5ea');
+    gr.addColorStop(0.50, '#a8e6ff');
+    gr.addColorStop(0.72, '#3ea4dc');
+    gr.addColorStop(1.0, '#1a5c94');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // crisp diagonal sunlight facets
+    g.fillStyle = 'rgba(255,255,255,0.28)';
+    for (let y = -120; y < H; y += 220) {
+      g.beginPath(); g.moveTo(0, y + 90); g.lineTo(W, y); g.lineTo(W, y + 52); g.lineTo(0, y + 142); g.closePath(); g.fill();
+    }
+    // crisp white metallic floor-slab spandrels & turquoise glazing strips
+    for (let y = 0; y < H; y += 24) {
+      g.fillStyle = '#0e355c'; g.fillRect(0, y, W, 4);
+      g.fillStyle = '#f2f9ff'; g.fillRect(0, y + 18, W, 6);
+      g.fillStyle = '#8cc8e8'; g.fillRect(0, y + 16, W, 2);
+    }
+    // vertical reflective window mullions
+    for (let x = 0; x < W; x += 16) {
+      g.fillStyle = x % 64 === 0 ? 'rgba(245,252,255,0.65)' : 'rgba(210,240,255,0.32)';
+      g.fillRect(x, 0, x % 64 === 0 ? 3 : 1.5, H);
+    }
+  });
+}
+
 function lmKingdom() {
   const g = new THREE.Group();
   const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
