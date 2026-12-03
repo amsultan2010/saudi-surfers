@@ -624,8 +624,25 @@ function makePickupMesh(type) {
     const arc = new THREE.Mesh(P.tor(0.38, 0.025, 6, 20, Math.PI * 0.85, 0x67e8f9, { y: 0.44, rz: 0.24 }), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
     inner.add(arc);
   } else if (type === 'sneakers') {
-    parts = [P.box(0.42, 0.14, 0.86, 0xffffff, { y: -0.2 }), P.box(0.4, 0.32, 0.6, 0x3cc45a, { y: 0.02, z: 0.1 }), P.box(0.4, 0.22, 0.32, 0x3cc45a, { y: -0.04, z: -0.26 }),
-      P.box(0.42, 0.07, 0.3, 0xffd21f, { y: 0.2, z: 0.2 }), P.tor(0.15, 0.045, 6, 12, TAU, 0xc0c6cf, { y: -0.36, rx: Math.PI / 2 }), P.tor(0.15, 0.045, 6, 12, TAU, 0xc0c6cf, { y: -0.47, rx: Math.PI / 2 })];
+    const parts = [
+      // Chunky white sculpted sole + heel wedge
+      P.rbox(0.44, 0.16, 0.90, 0.06, 0xffffff, { y: -0.18 }),
+      P.box(0.46, 0.05, 0.92, 0xffd21f, { y: -0.24 }),
+      // Saudi emerald high-top upper + toe box
+      P.rbox(0.42, 0.36, 0.56, 0.07, 0x16a34a, { y: 0.06, z: 0.12 }),
+      P.rbox(0.41, 0.24, 0.38, 0.07, 0x16a34a, { y: -0.02, z: -0.24 }),
+      // White laces & golden collar + wing accents
+      P.box(0.28, 0.04, 0.07, 0xffffff, { y: 0.16, z: -0.12 }),
+      P.box(0.28, 0.04, 0.07, 0xffffff, { y: 0.22, z: -0.02 }),
+      P.rbox(0.45, 0.09, 0.30, 0.03, 0xffd21f, { y: 0.24, z: 0.20 }),
+      P.box(0.04, 0.16, 0.26, 0xffd21f, { x: -0.23, y: 0.12, z: 0.24, rx: 0.35 }),
+      P.box(0.04, 0.16, 0.26, 0xffd21f, { x: 0.23, y: 0.12, z: 0.24, rx: 0.35 }),
+      // Coiled chrome bounce springs underneath
+      P.tor(0.16, 0.045, 8, 16, TAU, 0xd4dce6, { y: -0.34, rx: Math.PI / 2 }),
+      P.tor(0.16, 0.045, 8, 16, TAU, 0xd4dce6, { y: -0.45, rx: Math.PI / 2 }),
+      P.cyl(0.18, 0.18, 0.04, 14, 0x3b4252, { y: -0.52 })
+    ];
+    inner.add(new THREE.Mesh(merge(parts), MAT.toon));
   } else if (type === 'jetpack') {
     parts = [P.cyl(0.2, 0.2, 0.84, 12, 0xff9a1f, { x: -0.22 }), P.cyl(0.2, 0.2, 0.84, 12, 0xff9a1f, { x: 0.22 }), P.sph(0.2, 0xff9a1f, { x: -0.22, y: 0.42 }), P.sph(0.2, 0xff9a1f, { x: 0.22, y: 0.42 }),
       P.cone(0.15, 0.24, 10, 0x55555f, { x: -0.22, y: -0.53, rx: Math.PI }), P.cone(0.15, 0.24, 10, 0x55555f, { x: 0.22, y: -0.53, rx: Math.PI }), P.box(0.54, 0.54, 0.14, 0xc0c6cf, { z: 0.16 })];
