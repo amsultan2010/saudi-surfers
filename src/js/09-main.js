@@ -164,7 +164,7 @@ function onKey(e) {
 }
 const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 function buzz(ms) { try { if (TOUCH && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
-const SW = { id: null, x: 0, y: 0, t: 0, used: false, lastTap: 0, n: 0 };
+const SW = { id: null, x: 0, y: 0, t: 0, used: false, lastTap: 0, lastX: 0, lastY: 0, n: 0 };
 function onDown(e) {
   if (e.target.closest && e.target.closest('button, a')) return;
   if (G.state !== 'run' && G.state !== 'intro') return;
@@ -178,13 +178,20 @@ function onMove(e) {
   if (Math.hypot(dx, dy) < need) return;
   if (SW.used && Math.abs(dx) < Math.abs(dy)) return;
   if (SW.n >= 2) return;
-  SW.used = true; SW.n++; SW.x = e.clientX; SW.y = e.clientY;
+  SW.used = true; SW.lastTap = 0; SW.n++; SW.x = e.clientX; SW.y = e.clientY;
   if (Math.abs(dx) > Math.abs(dy) * 0.9) act(dx < 0 ? 'left' : 'right'); else act(dy < 0 ? 'up' : 'down');
 }
 function onUp(e) {
   if (SW.id !== e.pointerId) return;
   SW.id = null;
-  if (!SW.used && performance.now() - SW.t < 280) {
+  const now = performance.now();
+  if (!SW.used && now - SW.t < 280) {
+    if (now - SW.lastTap < 330 && Math.hypot(e.clientX - SW.lastX, e.clientY - SW.lastY) < 75) {
+      SW.lastTap = 0;
+      activateHoverboard();
+      return;
+    }
+    SW.lastTap = now; SW.lastX = e.clientX; SW.lastY = e.clientY;
     if (TOUCH) { act(e.clientX < innerWidth / 2 ? 'left' : 'right'); return; } // tap a side of the screen to switch lanes
   }
 }
