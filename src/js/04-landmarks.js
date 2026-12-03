@@ -488,12 +488,23 @@ function lmKingdom() {
 
 function lmFaisaliah() {
   const g = new THREE.Group();
-  const H = 267, R0 = 36, yCap = 0.72 * H, apex = 0.975 * H;
-  const rAt = (y) => R0 * (1 - y / apex);
-  const body = new THREE.CylinderGeometry(rAt(yCap), R0, yCap, 4, 24, false);
-  body.rotateY(Math.PI / 4); body.translate(0, yCap / 2, 0);
-  const tex = TEX.faisaliah; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  g.add(new THREE.Mesh(flatGeo(body), new THREE.MeshPhongMaterial({ map: tex, shininess: 30, specular: 0x333333 })));
+  const H = 267, R0 = 40, yCap = 0.62 * H, apex = 0.96 * H;
+  // Iconic Foster gently convex-curved pyramid profile so the 4 arches cradle The Globe cleanly
+  const rAt = (y) => R0 * Math.pow(Math.max(0, 1 - y / apex), 0.72);
+
+  // Sculpted 4-sided curved tapering tower body
+  const body = new THREE.CylinderGeometry(1, 1, yCap, 4, 24, false);
+  body.rotateY(Math.PI / 4);
+  body.translate(0, yCap / 2, 0);
+  const bp = body.attributes.position;
+  for (let i = 0; i < bp.count; i++) {
+    const y = bp.getY(i), r = rAt(y);
+    bp.setX(i, bp.getX(i) * r);
+    bp.setZ(i, bp.getZ(i) * r);
+  }
+  const bodyMat = lmGlassMat('faisaliahBody', getFaisaliahTex(), { shininess: 65, specular: 0xfff0d4, emissive: 0x3b3428, emissiveIntensity: 0.22 });
+  g.add(new THREE.Mesh(flatGeo(body), bodyMat));
+
   const parts = [];
   for (let k = 0; k < 4; k++) {
     const a = Math.PI / 4 + k * Math.PI / 2;
