@@ -897,9 +897,31 @@ function makeBridge(i) {
   }
   g.add(new THREE.Mesh(merge(parts), MAT.toon));
   g.add(new THREE.Mesh(merge(glow), MAT.emissiveVC));
+
+  // main bridge deck slab (un-stretched stone) + centered crisp bilingual plaque over the 3 tracks
+  const face = new THREE.MeshToonMaterial({ map: bridgeTex(ar, en), gradientMap: TOON_GRAD });
+  const plain = new THREE.MeshToonMaterial({ color: 0xe6d6bd, gradientMap: TOON_GRAD });
+  const under = new THREE.MeshToonMaterial({ color: 0x9b8e7c, gradientMap: TOON_GRAD });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(W, yTop - yDeck, D), [plain, plain, plain, under, plain, plain]);
+  deck.position.set(0, (yDeck + yTop) / 2, -D / 2);
+  g.add(deck);
+  const plaqueGeo = new THREE.PlaneGeometry(11.6, 1.85);
+  const plaqueF = new THREE.Mesh(plaqueGeo, face);
+  plaqueF.position.set(0, (yDeck + yTop) / 2 + 0.22, 0.14);
+  const plaqueB = new THREE.Mesh(plaqueGeo, face);
+  plaqueB.rotation.y = Math.PI;
+  plaqueB.position.set(0, (yDeck + yTop) / 2 + 0.22, -D - 0.14);
+  g.add(plaqueF, plaqueB);
+
+  // cool shadow cast onto track bed beneath the arched overpass
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(10.2, D + 3), new THREE.MeshBasicMaterial({ color: 0x1e2234, transparent: true, opacity: 0.22, depthWrite: false }));
+  shade.rotation.x = -Math.PI / 2; shade.position.set(0, 0.08, -D / 2); shade.renderOrder = 1;
+  g.add(shade);
+
   g.userData.len = D;
   return g;
 }
+
 /* background tower */
 function makeTower(w, h, d, key, style) {
   const g = new THREE.Group();
