@@ -571,52 +571,52 @@ function buildTextures() {
   // 1. High-res 3-track railway bed: 8.6 m across (u) x 10 m along (v)
   // Warm desert-granite ballast, chunky beveled sleepers with bolt plates, gleaming twin steel rails per track!
   TEX.track = canvasTex(1024, 1024, (g, W, H) => {
-    // Crushed warm desert gravel ballast base
-    g.fillStyle = '#b4927a'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 24000, ['#9a7862', '#cbb09a', '#876855', '#d9c2ae', '#705849', '#c19f86'], 0.78, 1.8, 5.5);
+    // Rich warm desert gravel ballast base (crisp sunlit contrast, never muddy)
+    g.fillStyle = '#c49876'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 24000, ['#a67756', '#dfb898', '#8f6246', '#ecd0b4', '#754e38', '#d1a480'], 0.80, 1.8, 5.5);
     const pxm = W / 8.6, pvm = H / 10;
     const lanes = [-2.6, 0, 2.6];
 
-    // Subtle darkened gravel trench & oil staining under each of the 3 tracks
+    // Crisp darkened ballast trench under each of the 3 tracks
     for (const lx of lanes) {
       const cu = (lx + 4.3) * pxm;
       const bg = g.createLinearGradient(cu - 1.3 * pxm, 0, cu + 1.3 * pxm, 0);
-      bg.addColorStop(0, 'rgba(65,42,30,0)');
-      bg.addColorStop(0.2, 'rgba(65,42,30,.24)');
-      bg.addColorStop(0.5, 'rgba(50,32,24,.34)');
-      bg.addColorStop(0.8, 'rgba(65,42,30,.24)');
-      bg.addColorStop(1, 'rgba(65,42,30,0)');
+      bg.addColorStop(0, 'rgba(68,38,22,0)');
+      bg.addColorStop(0.2, 'rgba(68,38,22,.26)');
+      bg.addColorStop(0.5, 'rgba(52,28,16,.36)');
+      bg.addColorStop(0.8, 'rgba(68,38,22,.26)');
+      bg.addColorStop(1, 'rgba(68,38,22,0)');
       g.fillStyle = bg; g.fillRect(cu - 1.3 * pxm, 0, 2.6 * pxm, H);
     }
 
-    // Chunky timber/concrete sleepers (14 per 10 m)
+    // Chunky warm timber sleepers (14 per 10 m)
     for (const lx of lanes) {
       const cu = (lx + 4.3) * pxm;
       const sw = 2.28 * pxm, sh = 0.34 * pvm;
       for (let k = 0; k < 14; k++) {
         const v = (k + 0.5) * (H / 14);
         // Crisp cast shadow below sleeper
-        g.fillStyle = 'rgba(35,18,10,.52)';
+        g.fillStyle = 'rgba(38,16,8,.56)';
         g.fillRect(cu - sw / 2 + 4, v - sh / 2 + 7, sw, sh);
-        // Main sleeper timber body
-        g.fillStyle = '#7b4c30';
+        // Main sleeper warm timber body
+        g.fillStyle = '#8c4f28';
         g.fillRect(cu - sw / 2, v - sh / 2, sw, sh);
         // Sunlit upper bevel highlight
-        g.fillStyle = '#a46c47';
-        g.fillRect(cu - sw / 2, v - sh / 2, sw, sh * 0.28);
+        g.fillStyle = '#c27b47';
+        g.fillRect(cu - sw / 2, v - sh / 2, sw, sh * 0.30);
         // Lower dark bevel edge
-        g.fillStyle = '#57321d';
+        g.fillStyle = '#592c14';
         g.fillRect(cu - sw / 2, v + sh * 0.3, sw, sh * 0.2);
-        // Subtle wood grain streaks
-        g.fillStyle = 'rgba(45,20,10,.32)';
+        // Crisp wood grain streaks
+        g.fillStyle = 'rgba(50,20,8,.34)';
         g.fillRect(cu - sw * 0.44, v - 2, sw * 0.35, 3);
         g.fillRect(cu + sw * 0.05, v + 3, sw * 0.36, 3);
         // Steel tie plates + rail clip bolts where twin rails cross
         for (const rx of [-0.72, 0.72]) {
           const ru = cu + rx * pxm;
-          g.fillStyle = '#393e4a';
+          g.fillStyle = '#363d4d';
           g.fillRect(ru - 0.14 * pxm, v - sh * 0.42, 0.28 * pxm, sh * 0.84);
-          g.fillStyle = '#8b95a6';
+          g.fillStyle = '#a4b2c7';
           for (const bx of [-0.09, 0.09]) for (const by of [-0.26, 0.26]) {
             g.fillRect(ru + bx * pxm - 2, v + by * sh - 2, 4, 4);
           }
@@ -629,39 +629,39 @@ function buildTextures() {
       const cu = (lx + 4.3) * pxm;
       for (const rx of [-0.72, 0.72]) {
         const ru = cu + rx * pxm;
-        const rw = 0.14 * pxm;
+        const rw = 0.145 * pxm;
         // Rail shadow on sleepers/gravel
-        g.fillStyle = 'rgba(20,16,18,.48)';
+        g.fillStyle = 'rgba(18,14,18,.52)';
         g.fillRect(ru - rw * 0.4 + 4, 0, rw * 1.15, H);
         // Dark metallic rail flange & web
-        g.fillStyle = '#323846';
+        g.fillStyle = '#2d3545';
         g.fillRect(ru - rw * 0.55, 0, rw * 1.1, H);
-        // Brushed steel rail head
-        g.fillStyle = '#737f92';
-        g.fillRect(ru - rw * 0.36, 0, rw * 0.72, H);
+        // Brushed bright steel rail head
+        g.fillStyle = '#899bb5';
+        g.fillRect(ru - rw * 0.38, 0, rw * 0.76, H);
         // Bright sunlit specular crown line
-        g.fillStyle = '#e5eef8';
-        g.fillRect(ru - rw * 0.14, 0, rw * 0.28, H);
+        g.fillStyle = '#f5faff';
+        g.fillRect(ru - rw * 0.16, 0, rw * 0.32, H);
       }
     }
   });
 
   // 2. Platform / sidewalk sandstone paving (tile = 4 m)
   TEX.paver = canvasTex(512, 512, (g, W, H) => {
-    g.fillStyle = '#c8976b'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#d4955c'; g.fillRect(0, 0, W, H);
     const step = W / 4;
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
       const x = c * step, y = r * step;
-      g.fillStyle = (r + c) % 2 ? '#f4cfa4' : '#ecc08e';
+      g.fillStyle = (r + c) % 2 ? '#ffdaaa' : '#f7c688';
       g.fillRect(x + 4, y + 4, step - 8, step - 8);
       // Crisp top/left sunlit bevel + bottom/right shade
-      g.fillStyle = 'rgba(255,255,255,.32)'; g.fillRect(x + 4, y + 4, step - 8, 8); g.fillRect(x + 4, y + 4, 6, step - 8);
-      g.fillStyle = 'rgba(110,60,25,.2)'; g.fillRect(x + 4, y + step - 10, step - 8, 6);
-      // Subtle Najdi corner diamond inlay
-      g.fillStyle = '#d99a5b';
+      g.fillStyle = 'rgba(255,255,255,.38)'; g.fillRect(x + 4, y + 4, step - 8, 8); g.fillRect(x + 4, y + 4, 6, step - 8);
+      g.fillStyle = 'rgba(120,60,20,.22)'; g.fillRect(x + 4, y + step - 10, step - 8, 6);
+      // Warm Najdi corner diamond inlay
+      g.fillStyle = '#e69745';
       g.beginPath(); g.moveTo(x + step / 2, y + step / 2 - 10); g.lineTo(x + step / 2 + 10, y + step / 2); g.lineTo(x + step / 2, y + step / 2 + 10); g.lineTo(x + step / 2 - 10, y + step / 2); g.closePath(); g.fill();
     }
-    noise(g, W, H, 2600, ['rgba(255,255,255,.12)', 'rgba(110,60,25,.10)'], 0.5, 1.5, 3.5);
+    noise(g, W, H, 2600, ['rgba(255,255,255,.14)', 'rgba(120,60,20,.10)'], 0.5, 1.5, 3.5);
   });
 
   // 3. Riyadh Metro car atlases (2048x1024 crisp high-res per line 1..6)
