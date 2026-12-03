@@ -1,4 +1,4 @@
-/* ---------- tight Riyadh Metro rail corridor: tracks, catenary, signals, street life, close-up Najdi/modern buildings ---------- */
+/* ---------- tight Riyadh Metro rail corridor: tracks, third-rail, signals, street life, close-up Najdi/modern buildings ---------- */
 const SEG = 60, NSEG = 15;
 const PX = 4.4, MX = 4.8, RX = 8.6, SX = 8.6; // track edge, curb edge, sidewalk edge, building front line
 function planeXZ(w, l, cx, cy, cz, uRep, vRep) {
@@ -22,7 +22,7 @@ function palmTrunk(x, z, h, y0, lean = 0) {
   }
   return { parts, top };
 }
-const _pc = [new THREE.Color(0x228b3b), new THREE.Color(0x52c75a), new THREE.Color(0x36a547), new THREE.Color(0x7ee068)];
+const _pc = [new THREE.Color(0x198c38), new THREE.Color(0x45d654), new THREE.Color(0x2cb545), new THREE.Color(0x80f260)];
 function frondGeo(len, wid, droop, seed) {
   const pos = [], col = [];
   const P3 = (t) => new THREE.Vector3(0, -droop * t * t * len, t * len);
@@ -69,8 +69,8 @@ function dateBunches(top, seed) {
   const parts = [];
   for (let b = 0; b < 3; b++) {
     const a = b * 2.1 + seed, cx = top.x + Math.cos(a) * 0.38, cz = top.z + Math.sin(a) * 0.38;
-    parts.push(P.cyl(0.02, 0.03, 0.55, 6, 0xdfa635, { x: cx, y: top.y - 0.32, z: cz, rz: Math.cos(a) * 0.5, rx: -Math.sin(a) * 0.5 }));
-    for (let k = 0; k < 8; k++) parts.push(P.sph(0.072, k % 3 ? 0xf29c1c : 0xc96814, { x: cx + Math.cos(k * 2.4) * 0.11, y: top.y - 0.5 - (k % 4) * 0.07, z: cz + Math.sin(k * 2.4) * 0.11, sy: 1.35 }, 5, 3));
+    parts.push(P.cyl(0.02, 0.03, 0.55, 6, 0xebb02e, { x: cx, y: top.y - 0.32, z: cz, rz: Math.cos(a) * 0.5, rx: -Math.sin(a) * 0.5 }));
+    for (let k = 0; k < 8; k++) parts.push(P.sph(0.072, k % 3 ? 0xf7aa18 : 0xdc6812, { x: cx + Math.cos(k * 2.4) * 0.11, y: top.y - 0.5 - (k % 4) * 0.07, z: cz + Math.sin(k * 2.4) * 0.11, sy: 1.35 }, 5, 3));
   }
   return parts;
 }
@@ -80,11 +80,11 @@ function palm(x, z, h, y0, lean, seed, solid, leaves, s = 1) {
 }
 function bougainvillea(x, z, y0, r) {
   const p = [];
-  for (let i = 0; i < 5; i++) { const a = i * 1.26; p.push(P.sph(r * (0.6 + (i % 2) * 0.2), i % 2 ? 0x389c3b : 0x268230, { x: x + Math.cos(a) * r * 0.48, y: y0 + r * 0.52, z: z + Math.sin(a) * r * 0.48, sy: 0.8 }, 8, 6)); }
-  for (let i = 0; i < 12; i++) { const a = i * 2.39, rr = r * (0.68 + (i % 4) * 0.1); p.push(P.sph(r * 0.18, i % 3 ? 0xe8268c : 0xff6ec0, { x: x + Math.cos(a) * rr, y: y0 + r * (0.48 + (i % 5) * 0.12), z: z + Math.sin(a) * rr }, 5, 4)); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.26; p.push(P.sph(r * (0.6 + (i % 2) * 0.2), i % 2 ? 0x2da83c : 0x1e8a30, { x: x + Math.cos(a) * r * 0.48, y: y0 + r * 0.52, z: z + Math.sin(a) * r * 0.48, sy: 0.8 }, 8, 6)); }
+  for (let i = 0; i < 12; i++) { const a = i * 2.39, rr = r * (0.68 + (i % 4) * 0.1); p.push(P.sph(r * 0.19, i % 3 ? 0xf51c8f : 0xff62c4, { x: x + Math.cos(a) * rr, y: y0 + r * (0.48 + (i % 5) * 0.12), z: z + Math.sin(a) * rr }, 5, 4)); }
   return p;
 }
-function shrub(x, z, y0, r, col) { return [P.sph(r, col, { x, y: y0 + r * 0.6, z, sy: 0.75 }, 10, 8), P.sph(r * 0.7, col === 0x3f9a3a ? 0x58b84a : 0x3f9a3a, { x: x + r * 0.5, y: y0 + r * 0.5, z: z + r * 0.3, sy: 0.75 }, 8, 6)]; }
+function shrub(x, z, y0, r, col) { return [P.sph(r, col, { x, y: y0 + r * 0.6, z, sy: 0.75 }, 10, 8), P.sph(r * 0.7, col === 0x32ab3c ? 0x55cc49 : 0x32ab3c, { x: x + r * 0.5, y: y0 + r * 0.5, z: z + r * 0.3, sy: 0.75 }, 8, 6)]; }
 
 /* ---------- trackside & sidewalk street-life props ---------- */
 function bougainvilleaPlanter(x, z, y0, solid) {
@@ -157,7 +157,7 @@ function railSignal(x, z, y0, aspect, solid, glow) {
 }
 function heritageLamp(x, z, y0, side, solid, glow) {
   const f = -side;
-  const iron = 0x262e3a, gold = 0xdba33a;
+  const iron = 0x242d3b, gold = 0xf0b22e;
   solid.push(
     P.cyl(0.18, 0.26, 0.55, 10, iron, { x, y: y0 + 0.28, z }),
     P.cyl(0.07, 0.1, 4.7, 10, iron, { x, y: y0 + 2.85, z }),
@@ -170,53 +170,32 @@ function heritageLamp(x, z, y0, side, solid, glow) {
     P.cone(0.24, 0.26, 6, iron, { x: x + f * 0.78, y: y0 + 5.18, z }),
     P.cyl(0.14, 0.1, 0.1, 6, iron, { x: x + f * 0.78, y: y0 + 4.64, z })
   );
-  glow.push(P.cyl(0.15, 0.12, 0.36, 6, 0xfff0a6, { x: x + f * 0.78, y: y0 + 4.88, z }));
+  glow.push(P.cyl(0.15, 0.12, 0.36, 6, 0xfff3a8, { x: x + f * 0.78, y: y0 + 4.88, z }));
 }
-function catenaryPortal(z, solid, glow) {
-  const steel = 0x3b4454, steelLt = 0x5c677a, gold = 0xd6a042, yBeam = 8.15, yTop = 8.82;
-  for (const s of [-1, 1]) {
-    const px = s * 5.05;
-    solid.push(
-      P.box(0.54, 0.72, 0.54, 0xc9beac, { x: px, y: 0.72, z }),
-      P.box(0.22, 8.2, 0.24, steel, { x: px, y: 5.1, z }),
-      P.box(0.3, 0.14, 0.3, gold, { x: px, y: 1.5, z }),
-      P.box(0.3, 0.14, 0.3, gold, { x: px, y: yBeam - 0.18, z }),
-      P.cone(0.18, 0.32, 4, gold, { x: px, y: 9.35, z, ry: Math.PI / 4 }),
-      // diagonal corner knee brace (clear of trains)
-      P.box(0.1, 1.35, 0.1, steelLt, { x: px - s * 0.42, y: yBeam - 0.48, z, rz: s * 0.78 })
-    );
-  }
-  // overhead twin lattice truss beams spanning x = -5.15..+5.15
+function thirdRail(x, side, solid) {
+  // low-profile Riyadh Metro covered third-rail conductor bar along outer track edge (no overhead wires)
   solid.push(
-    P.box(10.4, 0.16, 0.18, steel, { x: 0, y: yBeam, z }),
-    P.box(10.4, 0.18, 0.2, steelLt, { x: 0, y: yTop, z })
+    P.box(0.08, 0.11, SEG, 0x3b4454, { x, y: 0.16, z: -SEG / 2 }),
+    P.box(0.15, 0.05, SEG, 0xf5bd24, { x, y: 0.24, z: -SEG / 2 }),
+    P.box(0.04, 0.09, SEG, 0x2a313d, { x: x + side * 0.065, y: 0.20, z: -SEG / 2 })
   );
-  for (let i = -3; i <= 3; i++) {
-    const x = i * 1.45;
+  for (let k = 0; k < 15; k++) {
+    const bz = -(k + 0.5) * 4.0;
     solid.push(
-      P.box(0.08, yTop - yBeam, 0.08, steelLt, { x, y: (yBeam + yTop) / 2, z }),
-      P.box(0.07, 0.92, 0.07, steel, { x: x + 0.72, y: (yBeam + yTop) / 2, z, rz: i % 2 ? 0.95 : -0.95 })
+      P.box(0.26, 0.05, 0.14, 0x4b5566, { x: x - side * 0.06, y: 0.075, z: bz }),
+      P.cyl(0.035, 0.045, 0.08, 6, 0xd8dfe8, { x, y: 0.10, z: bz })
     );
   }
-  // ceramic insulators + contact-wire hangers over each playable lane
-  for (const lx of [-2.6, 0, 2.6]) {
-    solid.push(
-      P.cyl(0.06, 0.06, 0.44, 8, 0xd8e0e8, { x: lx, y: yBeam - 0.24, z }),
-      P.box(0.24, 0.06, 0.1, steel, { x: lx, y: 7.74, z })
-    );
-  }
-  // small warm beacon on outer truss corners
-  for (const s of [-1, 1]) glow.push(P.sph(0.06, 0xffe49c, { x: s * 4.85, y: yBeam - 0.16, z: z + 0.14 }, 6, 4));
 }
 function cafeSet(x, z, y0, seed, solid) {
-  const cols = [0x0b9a68, 0xe04235, 0x1d78c8, 0xe88a1a];
+  const cols = [0x00b06b, 0xf23830, 0x1682e8, 0xff920a];
   const col = cols[seed % cols.length];
   // round marble table + pedestal + brass dallah pot
   solid.push(
     P.cyl(0.28, 0.34, 0.06, 10, 0x2e343d, { x, y: y0 + 0.03, z }),
     P.cyl(0.05, 0.06, 0.74, 8, 0x2e343d, { x, y: y0 + 0.4, z }),
-    P.cyl(0.52, 0.52, 0.06, 12, 0xf7efe0, { x, y: y0 + 0.78, z }),
-    P.cyl(0.05, 0.08, 0.22, 8, 0xe2a82e, { x: x + 0.12, y: y0 + 0.92, z: z + 0.05 })
+    P.cyl(0.52, 0.52, 0.06, 12, 0xfff6e5, { x, y: y0 + 0.78, z }),
+    P.cyl(0.05, 0.08, 0.22, 8, 0xf2b426, { x: x + 0.12, y: y0 + 0.92, z: z + 0.05 })
   );
   // two bistro chairs
   for (const dz of [-0.66, 0.66]) {
@@ -238,26 +217,26 @@ function cafeSet(x, z, y0, seed, solid) {
 }
 function qahwaCart(x, z, y0, side, solid, glow) {
   const f = -side;
-  const wood = 0x9b5a2e, darkW = 0x69391b, gold = 0xebb02e;
+  const wood = 0xa85f2e, darkW = 0x703b1a, gold = 0xf5b824;
   // wheeled wooden cart body
   solid.push(
     P.box(1.15, 0.88, 2.0, wood, { x, y: y0 + 0.72, z }),
-    P.box(1.26, 0.1, 2.12, 0xf2e4cc, { x, y: y0 + 1.18, z }),
-    P.box(1.18, 0.14, 2.02, 0xc8262e, { x, y: y0 + 0.94, z }),
+    P.box(1.26, 0.1, 2.12, 0xfaebd2, { x, y: y0 + 1.18, z }),
+    P.box(1.18, 0.14, 2.02, 0xe0262e, { x, y: y0 + 0.94, z }),
     // spoked wooden wheels
     P.tor(0.32, 0.05, 6, 14, TAU, darkW, { x: x + f * 0.62, y: y0 + 0.34, z: z - 0.58, ry: Math.PI / 2 }),
     P.tor(0.32, 0.05, 6, 14, TAU, darkW, { x: x + f * 0.62, y: y0 + 0.34, z: z + 0.58, ry: Math.PI / 2 }),
     // golden dallah + tea samovar on counter
     P.cyl(0.08, 0.13, 0.38, 10, gold, { x: x + f * 0.15, y: y0 + 1.42, z: z - 0.35 }),
     P.cone(0.09, 0.16, 10, gold, { x: x + f * 0.15, y: y0 + 1.68, z: z - 0.35 }),
-    P.cyl(0.14, 0.16, 0.46, 10, 0xd4d9e0, { x: x + f * 0.1, y: y0 + 1.46, z: z + 0.35 }),
+    P.cyl(0.14, 0.16, 0.46, 10, 0xdce2ea, { x: x + f * 0.1, y: y0 + 1.46, z: z + 0.35 }),
     // 4 canopy posts + striped Najdi roof
     ...[-0.92, 0.92].flatMap((dz) => [-0.52, 0.52].map((dx) => P.cyl(0.03, 0.03, 1.35, 6, gold, { x: x + dx, y: y0 + 1.85, z: z + dz })))
   );
   for (let i = 0; i < 6; i++) {
-    solid.push(P.box(1.48, 0.12, 0.38, i % 2 ? 0xfff6e5 : 0xd42c2c, { x, y: y0 + 2.55, z: z - 0.95 + i * 0.38, rz: f * 0.12 }));
+    solid.push(P.box(1.48, 0.12, 0.38, i % 2 ? 0xfff9eb : 0xe82828, { x, y: y0 + 2.55, z: z - 0.95 + i * 0.38, rz: f * 0.12 }));
   }
-  glow.push(P.sph(0.1, 0xffe896, { x: x + f * 0.45, y: y0 + 2.34, z }, 8, 6));
+  glow.push(P.sph(0.1, 0xffed96, { x: x + f * 0.45, y: y0 + 2.34, z }, 8, 6));
 }
 function dateCrates(x, z, y0, seed, solid) {
   const crate = (cx, cy, cz, ry, fillCol) => {
@@ -327,19 +306,11 @@ function buildSegmentGeos() {
         const sz = -(k + 0.5) * 2.0;
         solid.push(P.box(2.18, 0.08, 0.24, k % 2 ? 0x6f4328 : 0x7c4c2f, { x: lx, y: 0.045, z: sz }));
       }
-      // continuous overhead catenary contact wire + messenger wire
-      solid.push(
-        P.box(0.045, 0.045, SEG, 0x222834, { x: lx, y: 7.72, z: -SEG / 2 }),
-        P.box(0.035, 0.035, SEG, 0x36404f, { x: lx, y: 8.35, z: -SEG / 2 })
-      );
-      for (const dz of [-30, -59.5]) solid.push(P.box(0.028, 0.63, 0.028, 0x3b4454, { x: lx, y: 8.03, z: dz }));
     }
 
-    // overhead steel & Najdi catenary portals spanning all 3 tracks (clear of train roof + runner jump!)
-    catenaryPortal(-15, solid, glow);
-    catenaryPortal(-45, solid, glow);
-
     for (const s of [-1, 1]) {
+      // sleek low-profile covered third-rail conductor bar along outer track edges
+      thirdRail(s * 3.96, s, solid);
       // tight concrete platform edges / curbs with tactile safety coping & undercut shadow lip
       solid.push(
         P.box(0.32, 0.36, SEG, 0xe4dac7, { x: s * (PX + 0.16), y: 0.18, z: -SEG / 2 }),
@@ -438,34 +409,38 @@ function makeStreetBuilding(design) {
   const wallHex = new THREE.Color(pal.wall).getHex();
   const trimHex = new THREE.Color(pal.trim).getHex();
   const darkHex = new THREE.Color(pal.dark).getHex();
-  const wood = 0x6e3f20, woodLt = 0x9b5c30, iron = 0x262c36;
+  const accentHex = [0xd95b26, 0x0e9e8c, 0xe89c1c, 0xc83e2b, 0x1680c8][seed % 5]; // Najdi terracotta, teal, ochre, coral, azure
+  const wood = 0x7a421e, woodLt = 0xb26832, iron = 0x242c38;
 
   // plinth base & exterior stone entrance steps (like Screenshot 1)
   det.push(P.box(0.28, 0.55, d + 0.16, trimHex, { x: fx - 0.1, y: 0.28 }));
   const stepZ = seed % 2 ? d * 0.18 : -d * 0.18;
   for (let k = 0; k < 3; k++) {
-    det.push(P.box(0.88 - k * 0.22, 0.18, 2.2, 0xe6d6bc, { x: fx - 0.44 + k * 0.11, y: 0.09 + k * 0.18, z: stepZ }));
+    det.push(P.box(0.88 - k * 0.22, 0.18, 2.2, 0xefe0c4, { x: fx - 0.44 + k * 0.11, y: 0.09 + k * 0.18, z: stepZ }));
   }
   det.push(P.box(0.08, 0.9, 0.08, iron, { x: fx - 0.82, y: 0.48, z: stepZ - 1.05 }), P.box(0.08, 0.9, 0.08, iron, { x: fx - 0.82, y: 0.48, z: stepZ + 1.05 }));
 
-  // Najdi triangular crenellated parapet (shurfat) + cornice + wooden marazim spouts
-  det.push(P.box(0.45, 0.38, d + 0.32, trimHex, { x: fx + 0.1, y: h + 0.12 }));
+  // Najdi triangular crenellated parapet (shurfat) + cornice + terracotta/teal/ochre frieze band + wooden marazim spouts
+  det.push(
+    P.box(0.45, 0.38, d + 0.32, trimHex, { x: fx + 0.1, y: h + 0.12 }),
+    P.box(0.32, 0.24, d + 0.2, accentHex, { x: fx - 0.02, y: h - 0.16 })
+  );
   det.push(P.box(w + 0.24, 0.34, 0.4, trimHex, { x: 0, y: h + 0.1, z: d / 2 }), P.box(w + 0.24, 0.34, 0.4, trimHex, { x: 0, y: h + 0.1, z: -d / 2 }));
   const nShurf = Math.max(4, Math.round(d / 1.35));
   for (let i = 0; i < nShurf; i++) {
-    det.push(P.cone(0.44, 0.92, 4, darkHex, { x: fx + 0.18, y: h + 0.68, z: -d / 2 + (i + 0.5) * d / nShurf, ry: Math.PI / 4 }));
+    det.push(P.cone(0.44, 0.92, 4, i % 3 === 0 ? accentHex : darkHex, { x: fx + 0.18, y: h + 0.68, z: -d / 2 + (i + 0.5) * d / nShurf, ry: Math.PI / 4 }));
   }
   for (const sz of [-d * 0.32, d * 0.32]) det.push(P.box(0.75, 0.12, 0.14, wood, { x: fx - 0.3, y: h - 0.22, z: sz }));
 
   // colorful striped shop awning with scalloped valance & iron struts
   const aw = Math.min(d * 0.68, 9.2), na = 8;
-  const awCol = [0x0b9e4f, 0xe53935, 0x1d6fd1, 0xff8f00, 0x00897b][seed % 5];
+  const awCol = [0x00ad54, 0xf2342e, 0x1678e8, 0xff9500, 0x00a392][seed % 5];
   for (let i = 0; i < na; i++) {
     const az = -aw / 2 + (i + 0.5) * aw / na, segW = aw / na;
     const b = new THREE.BoxGeometry(1.42, 0.09, segW);
     xf(b, { rz: -0.38 }); xf(b, { x: fx - 0.64, y: 4.35, z: az });
-    det.push(tint(b, i % 2 ? 0xfffaf0 : awCol));
-    det.push(P.box(0.08, 0.24, segW * 0.96, i % 2 ? 0xfffaf0 : awCol, { x: fx - 1.3, y: 3.98, z: az }));
+    det.push(tint(b, i % 2 ? 0xfffbf2 : awCol));
+    det.push(P.box(0.08, 0.24, segW * 0.96, i % 2 ? 0xfffbf2 : awCol, { x: fx - 1.3, y: 3.98, z: az }));
   }
   for (const sz of [-aw / 2 + 0.2, aw / 2 - 0.2]) {
     det.push(P.box(1.15, 0.06, 0.06, iron, { x: fx - 0.58, y: 3.65, z: sz, rz: 0.45 }));
@@ -478,7 +453,7 @@ function makeStreetBuilding(design) {
     det.push(
       P.box(0.72, 2.05, bw, wood, { x: fx - 0.34, y: by, z: bz }),
       P.box(0.84, 0.16, bw + 0.24, woodLt, { x: fx - 0.38, y: by - 1.05, z: bz }),
-      P.box(0.92, 0.18, bw + 0.3, darkHex, { x: fx - 0.4, y: by + 1.08, z: bz, rz: -0.18 })
+      P.box(0.92, 0.18, bw + 0.3, accentHex, { x: fx - 0.4, y: by + 1.08, z: bz, rz: -0.18 })
     );
     for (let k = -2; k <= 2; k++) {
       det.push(P.box(0.08, 1.7, 0.1, woodLt, { x: fx - 0.71, y: by, z: bz + k * (bw * 0.19) }));
@@ -489,11 +464,11 @@ function makeStreetBuilding(design) {
     // second upper window frame with shutters
     const wz = -bz;
     det.push(
-      P.box(0.14, 2.0, 1.55, 0xfff8eb, { x: fx - 0.06, y: by, z: wz }),
-      P.box(0.18, 1.72, 1.22, 0x2f74c2, { x: fx - 0.07, y: by, z: wz }),
+      P.box(0.14, 2.0, 1.55, 0xfffaf0, { x: fx - 0.06, y: by, z: wz }),
+      P.box(0.18, 1.72, 1.22, 0x2588e0, { x: fx - 0.07, y: by, z: wz }),
       P.box(0.1, 1.72, 0.44, awCol, { x: fx - 0.1, y: by, z: wz - 0.92, ry: 0.25 }),
       P.box(0.1, 1.72, 0.44, awCol, { x: fx - 0.1, y: by, z: wz + 0.92, ry: -0.25 }),
-      P.box(0.26, 0.12, 1.75, trimHex, { x: fx - 0.12, y: by - 1.0, z: wz })
+      P.box(0.26, 0.12, 1.75, accentHex, { x: fx - 0.12, y: by - 1.0, z: wz })
     );
   }
 
@@ -503,7 +478,7 @@ function makeStreetBuilding(design) {
       P.box(0.36, 0.06, 0.06, iron, { x: fx - 0.18, y: 3.35, z: lz }),
       P.cone(0.15, 0.16, 6, iron, { x: fx - 0.32, y: 3.32, z: lz })
     );
-    glow.push(P.cyl(0.1, 0.08, 0.24, 6, 0xffee99, { x: fx - 0.32, y: 3.12, z: lz }));
+    glow.push(P.cyl(0.11, 0.09, 0.26, 6, 0xfff299, { x: fx - 0.32, y: 3.12, z: lz }));
   }
 
   // rooftop details (visible when riding on train roofs!)
@@ -536,12 +511,12 @@ function makeStreetBuilding(design) {
 }
 
 const MODERN_SHOPS = [
-  ['كافيه الرياض', 'RIYADH CAFE', '#0d8a6a'],
-  ['محمصة نجد', 'NAJD ROASTERY', '#c95c24'],
-  ['تمور ملكية', 'ROYAL DATES', '#8c3b1e'],
-  ['عطور العود', 'OUD BOUTIQUE', '#1c4f8a'],
-  ['مكتبة العليا', 'OLAYA BOOKS', '#6b3fa0'],
-  ['سوق الفن', 'ART SOUQ', '#0b7a8c']
+  ['كافيه الرياض', 'RIYADH CAFE', '#00b386'],
+  ['محمصة نجد', 'NAJD ROASTERY', '#e6631f'],
+  ['تمور ملكية', 'ROYAL DATES', '#b8421b'],
+  ['عطور العود', 'OUD BOUTIQUE', '#166ee0'],
+  ['مكتبة العليا', 'OLAYA BOOKS', '#8542cc'],
+  ['سوق الفن', 'ART SOUQ', '#00a0b5']
 ];
 function modernSignTex(ar, en, accent) {
   return canvasTex(512, 192, (g, W, H) => {
@@ -556,8 +531,8 @@ function makeModernShop(seed) {
   // contemporary Salmani limestone + turquoise glass Riyadh boutique (low-mid height 8.5..12m)
   const w = rand(9.6, 11.2), h = rand(8.6, 12.0), d = rand(12.0, 15.8);
   const [ar, en, accent] = MODERN_SHOPS[seed % MODERN_SHOPS.length];
-  const stone = [0xf5ead6, 0xefe1c6, 0xf2e4cc][seed % 3];
-  const trim = 0xd4b68c, bronze = 0x8f6638, dark = 0x242c38, glass = 0x2b85c6, glassHi = 0x73c4f5;
+  const stone = [0xfaefd9, 0xf5e5c8, 0xf8e9cf][seed % 3];
+  const trim = 0xdcb47e, bronze = 0xa67438, dark = 0x222b38, glass = 0x1d8ee0, glassHi = 0x7cd4ff;
   const fx = -w / 2;
   const solid = [], glow = [];
 
@@ -581,7 +556,7 @@ function makeModernShop(seed) {
     P.box(0.3, 0.18, gw + 0.3, dark, { x: fx - 0.08, y: 3.92 })
   );
   for (let k = -2; k <= 2; k++) solid.push(P.box(0.28, 3.8, 0.12, dark, { x: fx - 0.07, y: 2.0, z: k * (gw / 4.2) }));
-  glow.push(P.box(0.12, 0.22, gw * 0.86, 0xffe8a3, { x: fx - 0.14, y: 3.72 }));
+  glow.push(P.box(0.12, 0.22, gw * 0.86, 0xffed9e, { x: fx - 0.14, y: 3.72 }));
 
   // upper floor recessed glass ribbon + bronze perforated mashrabiya screen
   solid.push(P.box(0.22, 2.6, gw * 0.88, glass, { x: fx - 0.03, y: 6.5 }));
@@ -597,7 +572,7 @@ function makeModernShop(seed) {
   for (const pz of [-gw * 0.44, gw * 0.44]) {
     solid.push(
       P.box(0.62, 0.58, 0.62, trim, { x: fx - 0.52, y: 0.29, z: pz }),
-      P.sph(0.42, 0x3b9a42, { x: fx - 0.52, y: 0.88, z: pz, sy: 1.25 }, 8, 6)
+      P.sph(0.42, 0x34ad3e, { x: fx - 0.52, y: 0.88, z: pz, sy: 1.25 }, 8, 6)
     );
   }
 
@@ -616,7 +591,7 @@ function makeModernShop(seed) {
 function makeCorridorMosque(seed) {
   // compact neighborhood Riyadh mosque right along the corridor (hall 7.4m, dome 12.6m, minaret at rear)
   const w = 11.4, d = 17.5, fx = -w / 2;
-  const wall = 0xf5ebd7, trim = 0xd19f62, dome = seed % 2 ? 0x2ba894 : 0xf4f0e6, gold = 0xe8b22c;
+  const wall = 0xfaf0dc, trim = 0xde9f52, dome = seed % 2 ? 0x18b89e : 0xf7f2e8, gold = 0xf7be24;
   const solid = [], glow = [];
   solid.push(P.box(w, 7.2, d, wall, { y: 3.6 }), P.box(w + 0.4, 0.45, d + 0.4, trim, { y: 7.35 }));
   // Najdi shurfat crenellations along roof
@@ -713,7 +688,7 @@ function makeVilla(seed) {
   }
   solid.push(P.box(13, 7, 11, wall, { x: 1, y: 3.5, z: -1 }), P.box(13.4, 0.5, 11.4, trim, { x: 1, y: 7.1, z: -1 }), P.box(7, 3.4, 7, wall, { x: 3, y: 8.9, z: -2 }));
   palm(-7, -7, 6.8, 0, 0.06, seed, solid, leaves); palm(7, 7, 6.2, 0, -0.05, seed + 2, solid, leaves);
-  solid.push(...shrub(-7, 7, 0, 0.95, 0x3f9a3a));
+  solid.push(...shrub(-7, 7, 0, 0.95, 0x32ab3c));
   const g = new THREE.Group();
   g.add(new THREE.Mesh(merge(solid), MAT.toon), new THREE.Mesh(merge(leaves), MAT.leaves));
   g.userData.len = D;
@@ -742,12 +717,12 @@ function buildAutoGeos() { AUTO_GEOS = []; }
 
 /* ---------- overhead themed Najdi/Diriyah Souq Archways (bottom clearance = 7.85m >= 7.2m) ---------- */
 const SOUQ_ARCH_NAMES = [
-  ['سوق الرياض', 'RIYADH SOUQ', '#9c3621'],
-  ['الدرعية التاريخية', 'DIRIYAH GATE', '#8a4c24'],
-  ['محطة العليا', 'OLAYA STATION', '#0c7c59'],
-  ['سوق الزل', 'SOUQ AL ZAL', '#b5541a'],
-  ['طريق الملك فهد', 'KING FAHD RD', '#1464a0'],
-  ['بوليفارد الرياض', 'RIYADH BLVD', '#7a338a']
+  ['سوق الرياض', 'RIYADH SOUQ', '#b8341c'],
+  ['الدرعية التاريخية', 'DIRIYAH GATE', '#a8541c'],
+  ['محطة العليا', 'OLAYA STATION', '#089166'],
+  ['سوق الزل', 'SOUQ AL ZAL', '#cf5c14'],
+  ['طريق الملك فهد', 'KING FAHD RD', '#1274c4'],
+  ['بوليفارد الرياض', 'RIYADH BLVD', '#8a32a6']
 ];
 function souqArchTex(ar, en, bg) {
   return canvasTex(1024, 256, (g, W, H) => {
@@ -768,7 +743,7 @@ function makeGantry(signIdx) {
   // Ornate Najdi/Diriyah wooden & mudbrick Souq Archway inspired by Screenshot 2 (SALOON arch)
   const g = new THREE.Group();
   const [ar, en, bg] = SOUQ_ARCH_NAMES[signIdx % SOUQ_ARCH_NAMES.length];
-  const mud = 0xe8c494, mudDk = 0xc48b52, wood = 0x6b3a1c, woodLt = 0x99582c, gold = 0xe6ad32, iron = 0x242a34;
+  const mud = 0xefd09c, mudDk = 0xd18c48, wood = 0x753e1c, woodLt = 0xad622e, gold = 0xf5b824, iron = 0x242a34;
   const clearY = 7.85; // >= 7.2m: clears train roof (3.4) + jump (2.3) + runner (1.75)
   const parts = [], glow = [];
 
@@ -884,16 +859,16 @@ function makeBridge(i) {
   }
   // upper bridge deck parapets + Riyadh Metro blue stripe + ornamental bridge lamps
   parts.push(
-    P.box(W, 0.28, D + 0.5, 0x1d9bf0, { y: yDeck + 0.08, z: -D / 2 }),
-    P.box(W, 1.15, 0.42, 0xdcc7a4, { y: yTop + 0.52, z: -0.22 }),
-    P.box(W, 1.15, 0.42, 0xdcc7a4, { y: yTop + 0.52, z: -D + 0.22 }),
-    P.box(W, 0.22, 0.56, 0xf4ead8, { y: yTop + 1.16, z: -0.22 }),
-    P.box(W, 0.22, 0.56, 0xf4ead8, { y: yTop + 1.16, z: -D + 0.22 })
+    P.box(W, 0.28, D + 0.5, 0x12a4ff, { y: yDeck + 0.08, z: -D / 2 }),
+    P.box(W, 1.15, 0.42, 0xe5cca2, { y: yTop + 0.52, z: -0.22 }),
+    P.box(W, 1.15, 0.42, 0xe5cca2, { y: yTop + 0.52, z: -D + 0.22 }),
+    P.box(W, 0.22, 0.56, 0xfaefdb, { y: yTop + 1.16, z: -0.22 }),
+    P.box(W, 0.22, 0.56, 0xfaefdb, { y: yTop + 1.16, z: -D + 0.22 })
   );
   const glow = [];
   for (const lx of [-5.8, 5.8]) {
-    parts.push(P.cyl(0.08, 0.1, 2.4, 8, 0x262e3a, { x: lx, y: yTop + 2.3, z: -0.22 }));
-    glow.push(P.sph(0.2, 0xfff0a6, { x: lx, y: yTop + 3.55, z: -0.22 }, 8, 6));
+    parts.push(P.cyl(0.08, 0.1, 2.4, 8, 0x242d3b, { x: lx, y: yTop + 2.3, z: -0.22 }));
+    glow.push(P.sph(0.2, 0xfff3a6, { x: lx, y: yTop + 3.55, z: -0.22 }, 8, 6));
   }
   g.add(new THREE.Mesh(merge(parts), MAT.toon));
   g.add(new THREE.Mesh(merge(glow), MAT.emissiveVC));

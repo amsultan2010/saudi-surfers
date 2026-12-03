@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5cd6ff"/>
+      <stop offset="52%" stop-color="#1d94f2"/>
+      <stop offset="100%" stop-color="#0d52b8"/>
+    </linearGradient>
+    <radialGradient id="crownGlow" cx="44%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="55%" stop-color="#8be4ff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#1d94f2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2ee07c"/>
+      <stop offset="48%" stop-color="#00a859"/>
+      <stop offset="100%" stop-color="#006c35"/>
+    </linearGradient>
+    <linearGradient id="towerMain" x1="0" y1="0" x2="1" y2="0.15">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="46%" stop-color="#edf7ff"/>
+      <stop offset="54%" stop-color="#cde7fc"/>
+      <stop offset="100%" stop-color="#96c4ea"/>
+    </linearGradient>
+    <linearGradient id="towerShine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#d7eeff" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="coinOuter" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+      <stop offset="0%" stop-color="#fff49a"/>
+      <stop offset="35%" stop-color="#ffd21f"/>
+      <stop offset="78%" stop-color="#f39a00"/>
+      <stop offset="100%" stop-color="#cc6a00"/>
+    </linearGradient>
+    <linearGradient id="coinInner" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+      <stop offset="0%" stop-color="#ffe55c"/>
+      <stop offset="55%" stop-color="#ffb800"/>
+      <stop offset="100%" stop-color="#d97700"/>
+    </linearGradient>
+    <linearGradient id="starFill" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#fffbe0"/>
+      <stop offset="55%" stop-color="#ffe14d"/>
+      <stop offset="100%" stop-color="#ffa800"/>
+    </linearGradient>
+    <clipPath id="badgeClip">
+      <rect x="14" y="14" width="228" height="228" rx="46"/>
+    </clipPath>
+    <clipPath id="towerClip">
+      <path clip-rule="evenodd" fill-rule="evenodd" d="M62 246 Q68 122 78 36 Q110 29 142 36 Q152 122 158 246 Z M89 50 Q110 46 131 50 C128 89 121 114 110 114 C99 114 92 89 89 50 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer badge base -->
+  <rect x="10" y="10" width="236" height="236" rx="50" fill="url(#sky)"/>
+
+  <!-- Clipped interior artwork -->
+  <g clip-path="url(#badgeClip)">
+    <!-- Soft radiant sky glow behind Kingdom Centre -->
+    <rect x="14" y="14" width="228" height="228" fill="url(#crownGlow)"/>
+
+    <!-- Subtle dynamic speed rays -->
+    <g opacity="0.14" fill="#ffffff">
+      <polygon points="110,126 14,14 54,14"/>
+      <polygon points="110,126 168,14 218,14"/>
+      <polygon points="110,126 242,74 242,118"/>
+      <polygon points="110,126 14,110 14,70"/>
+    </g>
+
+    <!-- Glossy top highlight arc -->
+    <path d="M14 14 H242 V92 Q128 118 14 82 Z" fill="url(#gloss)"/>
+
+    <!-- Distant Riyadh skyline silhouettes (subtle Al Faisaliah hint on far left) -->
+    <g fill="#0c4da6" opacity="0.42">
+      <polygon points="34,210 47,128 60,210"/>
+      <circle cx="47" cy="146" r="6"/>
+      <rect x="164" y="148" width="26" height="70" rx="3"/>
+      <rect x="195" y="132" width="30" height="86" rx="3"/>
+    </g>
+
+    <!-- Saudi Emerald dynamic lower sweep -->
+    <path d="M10 194 Q96 166 246 196 L246 246 L10 246 Z" fill="url(#emerald)" stroke="#0b1530" stroke-width="7"/>
+    <path d="M14 201 Q96 175 242 203" fill="none" stroke="#6dffaa" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
+
+    <!-- Kingdom Centre (Al Mamlaka) iconic parabolic tower -->
+    <g>
+      <!-- Subtle drop shadow behind tower -->
+      <path fill-rule="evenodd" transform="translate(5,4)" fill="#082e6e" opacity="0.34"
+        d="M62 246 Q68 122 78 36 Q110 29 142 36 Q152 122 158 246 Z M89 50 Q110 46 131 50 C128 89 121 114 110 114 C99 114 92 89 89 50 Z"/>
+
+      <!-- Main gleaming tower body with inverted parabolic arch cutout -->
+      <path fill-rule="evenodd" fill="url(#towerMain)"
+        d="M62 246 Q68 122 78 36 Q110 29 142 36 Q152 122 158 246 Z M89 50 Q110 46 131 50 C128 89 121 114 110 114 C99 114 92 89 89 50 Z"/>
+
+      <!-- Architectural glass facet sheen clipped to tower -->
+      <g clip-path="url(#towerClip)">
+        <rect x="64" y="30" width="46" height="218" fill="url(#towerShine)" opacity="0.7"/>
+        <line x1="84" y1="36" x2="77" y2="246" stroke="#ffffff" stroke-width="3" opacity="0.75"/>
+        <line x1="110" y1="114" x2="110" y2="246" stroke="#8abae2" stroke-width="3.5" opacity="0.65"/>
+        <line x1="136" y1="36" x2="143" y2="246" stroke="#6c9ec9" stroke-width="3" opacity="0.45"/>
+        <!-- Subtle emerald accent stripe along lower collar -->
+        <rect x="64" y="196" width="92" height="7" fill="#00a859" opacity="0.28"/>
+      </g>
+
+      <!-- Crisp dark Subway Surfers ink outline around tower & arch -->
+      <path fill-rule="evenodd" fill="none" stroke="#0b1530" stroke-width="7.5" stroke-linejoin="round"
+        d="M62 246 Q68 122 78 36 Q110 29 142 36 Q152 122 158 246 Z M89 50 Q110 46 131 50 C128 89 121 114 110 114 C99 114 92 89 89 50 Z"/>
+
+      <!-- Sky Bridge specular highlight -->
+      <path d="M87 38.5 Q110 34 133 38.5" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Chunky Gold Subway Surfers Star Coin (foreground right) -->
+    <g transform="translate(174, 174)">
+      <!-- Coin drop shadow -->
+      <circle cx="2" cy="7" r="49" fill="#0b1530" opacity="0.42"/>
+      <!-- Outer gold rim + chunky dark outline -->
+      <circle cx="0" cy="0" r="47" fill="url(#coinOuter)" stroke="#0b1530" stroke-width="8"/>
+      <!-- Inner coin well -->
+      <circle cx="0" cy="0" r="34" fill="url(#coinInner)" stroke="#fff3a1" stroke-width="3.5"/>
+      <!-- Glossy upper-left rim highlight -->
+      <path d="M-28 -25 A38 38 0 0 1 18 -33" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+      <!-- Bold embossed 5-point star -->
+      <path d="M0 -24 L7.2 -9.4 L23.2 -7.1 L11.6 4.2 L14.4 20.1 L0 12.6 L-14.4 20.1 L-11.6 4.2 L-23.2 -7.1 L-7.2 -9.4 Z"
+        fill="url(#starFill)" stroke="#9e4d00" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Arcade sparkle glints -->
+    <path d="M167 48 L171 60 L183 64 L171 68 L167 80 L163 68 L151 64 L163 60 Z" fill="#ffffff" stroke="#0b1530" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M44 62 L46.5 69 L53.5 71.5 L46.5 74 L44 81 L41.5 74 L34.5 71.5 L41.5 69 Z" fill="#fff7b2" opacity="0.95"/>
+  </g>
+
+  <!-- Glossy inner white rim & chunky outer ink border -->
+  <rect x="15" y="15" width="226" height="226" rx="45" fill="none" stroke="#ffffff" stroke-opacity="0.78" stroke-width="4.5"/>
+  <rect x="10" y="10" width="236" height="236" rx="50" fill="none" stroke="#0b1530" stroke-width="10"/>
+</svg>

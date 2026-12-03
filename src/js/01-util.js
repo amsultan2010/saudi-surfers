@@ -128,9 +128,9 @@ function merge(list) {
 }
 
 /* ---------- materials ---------- */
-// Crisp 5-band Subway Surfers cel-shading ramp: rich shadow, vibrant mids, bright highlight pop
+// Crisp 5-band Subway Surfers cel-shading ramp: clean chromatic shadow, rich mids, bright sunlit pop
 const TOON_GRAD = (() => {
-  const bands = [92, 138, 184, 224, 255];
+  const bands = [42, 102, 174, 226, 255];
   const d = new Uint8Array(bands.length * 4);
   for (let i = 0; i < bands.length; i++) {
     const v = bands[i];

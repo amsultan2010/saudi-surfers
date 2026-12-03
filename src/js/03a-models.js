@@ -27,8 +27,8 @@ function buildBaseMaterials() {
   MAT.shemagh = new THREE.MeshToonMaterial({ map: TEX.shemagh, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
   MAT.shadow = new THREE.MeshBasicMaterial({ map: TEX.shadow, transparent: true, depthWrite: false });
   MAT.glow = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffd36b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-  MAT.headlight = new THREE.MeshBasicMaterial({ color: 0xfff8cc });
-  MAT.taillight = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
+  MAT.headlight = new THREE.MeshBasicMaterial({ color: 0xf0faff });
+  MAT.taillight = new THREE.MeshBasicMaterial({ color: 0xff2b2b });
   MAT.beacon = new THREE.MeshBasicMaterial({ color: 0xffdc4d });
   MAT.glowAmber = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffaa2b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   MAT.glowGreen = new THREE.SpriteMaterial({ map: TEX.glow, color: 0x38e57d, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -58,7 +58,8 @@ function roofDome(w, len, h, col, y, z) {
 
 /* ---------- Shared wheel bogie & underframe builder (used by both Metro and Freight cars) ---------- */
 function pushBogies(u, L, springCol = 0xff9a1f, heavy = false) {
-  u.push(P.box(2.08, 0.42, L - 0.9, 0x2a2d38, { y: 0.28, z: -L / 2 }));
+  // Tuck underframe cleanly inside nose skirt so aerodynamic front chin floats cleanly above rails (Photos 1 & 3!)
+  u.push(P.box(1.94, 0.38, heavy ? L - 0.9 : L - 1.85, 0x1b202b, { y: 0.30, z: -L / 2 }));
   for (const zb of [-2.15, -L + 2.15]) {
     u.push(P.box(2.18, 0.30, 2.55, 0x383d4a, { y: 0.42, z: zb }));
     if (heavy) {
@@ -79,78 +80,219 @@ function pushBogies(u, L, springCol = 0xff9a1f, heavy = false) {
   }
 }
 
-/* ---------- Upgraded Riyadh Metro car details ---------- */
+/* ---------- Authentic Riyadh Metro sculpted aerodynamic body & nose helpers ---------- */
+function metroWidthScale(ny) {
+  let s = 1.0;
+  // Subtle lower aerodynamic skirt tuck
+  if (ny < 0.14) {
+    const t = (0.14 - ny) / 0.14;
+    s -= 0.045 * t * t;
+  }
+  // Smooth curved upper shoulders rounding into sleek Riyadh Metro roofline
+  if (ny > 0.72) {
+    const t = (ny - 0.72) / 0.28;
+    s -= 0.145 * Math.pow(t, 2.0);
+  }
+  return s;
+}
+
+function metroNoseRake(ny) {
+  // Raked curved bullet nose profile (ny=0 bottom skirt, ny=1 roof brow)
+  // Stays within +0.16 at lower bumper chin and rakes back to -0.50 at curved roof brow
+  if (ny <= 0.16) {
+    const t = (0.16 - ny) / 0.16;
+    return 0.16 - 0.10 * Math.pow(t, 1.8);
+  }
+  const t = (ny - 0.16) / 0.84;
+  return 0.16 - 0.50 * t - 0.16 * t * t * t;
+}
+
+function metroNosePoint(nx, ny, f, L, y0, top, zPush = 0) {
+  const H = top - y0;
+  const endTaper = 1 - 0.085 * (0.28 + 0.72 * ny);
+  const x = nx * (DIM.TRAIN_W * 0.5) * metroWidthScale(ny) * endTaper;
+  let y = y0 + ny * H;
+  if (ny > 0.85) y += 0.03 * (1 - nx * nx) * ((ny - 0.85) / 0.15);
+  const bulge = 0.055 * (1 - nx * nx) - 0.055;
+  const zOff = metroNoseRake(ny) + bulge + zPush;
+  const z = f > 0 ? zOff : -L - zOff;
+  return { x, y, z };
+}
+
+function metroOrientedBar(a, b, w, thick, col) {
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+  const len = Math.hypot(dx, dy, dz);
+  const g = tint(new THREE.BoxGeometry(w, len, thick), col);
+  const dir = new THREE.Vector3(dx, dy, dz).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, (a.z + b.z) * 0.5),
+    q,
+    new THREE.Vector3(1, 1, 1)
+  );
+  g.applyMatrix4(m);
+  return g;
+}
+
+function metroBodyGeo(L, y0, top) {
+  const W = DIM.TRAIN_W, H = top - y0;
+  const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
+  const g = new THREE.BoxGeometry(W, H, L, 16, 14, 24);
+  const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
+  const endZone = 1.25;
+
+  for (let i = 0; i < pos.count; i++) {
+    // Remap face UVs cleanly using original axis normals before sculpting
+    const ax = Math.abs(nor.getX(i)), ay = Math.abs(nor.getY(i));
+    const face = ax > 0.5 ? SIDE : ay > 0.5 ? ROOF : FRONT;
+    const [u0, u1, v0, v1] = face;
+    uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+
+    // Sculpt aerodynamic cross-section + raked curved front/rear bullet nose
+    const x0 = pos.getX(i), yRaw = pos.getY(i), z0 = pos.getZ(i);
+    const nx = clamp(x0 / (W * 0.5), -1, 1);
+    const ny = clamp((yRaw + H * 0.5) / H, 0, 1);
+    const sgnZ = z0 >= 0 ? 1 : -1;
+    const distFromEnd = L * 0.5 - Math.abs(z0);
+    const endT = clamp(1 - distFromEnd / endZone, 0, 1);
+    const e = smooth(endT);
+
+    // Width profile + subtle nose planform taper
+    const endTaper = 1 - 0.085 * e * (0.28 + 0.72 * ny);
+    const x = x0 * metroWidthScale(ny) * endTaper;
+
+    // Subtle roof crown camber strictly <= DIM.ROOF (3.40)
+    let y = y0 + ny * H;
+    if (ny > 0.85) y += 0.03 * (1 - nx * nx) * ((ny - 0.85) / 0.15);
+
+    // Raked & convex curved nose Z displacement
+    const bulge = 0.055 * (1 - nx * nx) - 0.055;
+    const zShift = e * (metroNoseRake(ny) + bulge);
+    const z = z0 + sgnZ * zShift - L * 0.5;
+
+    pos.setXYZ(i, x, y, z);
+  }
+  uv.needsUpdate = true;
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
+}
+
+/* ---------- Authentic Riyadh Metro 3D car details (sculpted nose cheeks, coupler bay, wipers, flush roof HVAC) ---------- */
 function carDetailGeo(L, y0, top, lc, ld) {
   const u = [];
   pushBogies(u, L, lc, false);
 
-  // Sleek aerodynamic curved roofline + crisp dark recessed center roof channel (flush <= DIM.ROOF 3.4)
-  u.push(
-    roofDome(2.50, L - 0.14, 0.24, 0xedf2f8, top, -L / 2),
-    P.box(1.44, 0.06, L - 0.34, 0x3b4354, { y: top + 0.21, z: -L / 2 }),
-    P.box(2.54, 0.08, L - 0.22, 0xe2e8f0, { y: top - 0.01, z: -L / 2 }),
-    P.box(0.07, 0.06, L - 0.36, lc, { x: -1.16, y: top + 0.09, z: -L / 2 }),
-    P.box(0.07, 0.06, L - 0.36, lc, { x: 1.16, y: top + 0.09, z: -L / 2 })
-  );
-
-  // Side lower aerodynamic skirts & metallic door step treads
+  // Dark recessed underbody side fairing skirts & metallic flush door step sills (staying within |x| <= 1.24)
   for (const s of [-1, 1]) {
-    u.push(P.box(0.06, 0.14, L - 0.6, ld, { x: s * 1.25, y: y0 + 0.06, z: -L / 2 }));
-    for (const dz of [-L * 0.25, -L * 0.75]) {
-      u.push(P.box(0.09, 0.05, 1.72, 0xcbd5e1, { x: s * 1.26, y: y0 + 0.01, z: dz }));
+    u.push(P.box(0.05, 0.14, L - 1.4, 0x161b26, { x: s * 1.20, y: y0 + 0.04, z: -L / 2 }));
+    for (const dz of [-L * 0.255, -L * 0.745]) {
+      u.push(P.box(0.08, 0.045, 1.72, 0xc8d4e3, { x: s * 1.21, y: y0 + 0.01, z: dz }));
     }
   }
 
-  // Front & rear beveled aerodynamic corners, brow visors, headlight bezels, wipers, bumpers & couplers
-  for (const z of [0, -L]) {
-    const f = z === 0 ? 1 : -1;
-    // Rounded vertical corner pillars (pearl white upper, line color lower)
-    for (const x of [-1.20, 1.20]) {
-      u.push(P.cyl(0.11, 0.11, (top - y0) * 0.60, 14, 0xf2f6fb, { x, y: top - (top - y0) * 0.30, z: z - f * 0.06 }));
-      u.push(P.cyl(0.11, 0.11, (top - y0) * 0.42, 14, lc, { x, y: y0 + (top - y0) * 0.21, z: z - f * 0.06 }));
-    }
-    // Sleek beveled aerodynamic roof brow cap
+  // Sculpted low-profile aerodynamic roof HVAC fairings & trim rails (strictly y <= 3.38 <= DIM.ROOF!)
+  u.push(
+    P.box(0.06, 0.04, L - 1.5, 0x0e1420, { x: -0.96, y: top - 0.01, z: -L / 2 }),
+    P.box(0.06, 0.04, L - 1.5, 0x0e1420, { x: 0.96, y: top - 0.01, z: -L / 2 }),
+    P.box(0.04, 0.035, L - 1.6, lc, { x: -0.78, y: top + 0.01, z: -L / 2 }),
+    P.box(0.04, 0.035, L - 1.6, lc, { x: 0.78, y: top + 0.01, z: -L / 2 })
+  );
+  for (const zc of [-L * 0.28, -L * 0.72]) {
     u.push(
-      P.rbox(2.38, 0.22, 0.24, 0.08, 0xf2f6fb, { y: top + 0.06, z: z - f * 0.04 }),
-      P.box(2.26, 0.08, 0.14, lc, { y: top - 0.03, z: z + f * 0.02 })
-    );
-    // Headlight & marker pod bezels (aligned with drawTrainFront hy = 0.725 -> world y = 1.20)
-    for (const x of [-0.78, 0.78]) {
-      u.push(
-        P.rbox(0.56, 0.24, 0.09, 0.06, 0x1b2230, { x, y: 1.20, z: z + f * 0.02 }),
-        P.tor(0.12, 0.02, 8, 20, TAU, 0xdce4ee, { x: x - Math.sign(x) * 0.07, y: 1.20, z: z + f * 0.06 })
-      );
-    }
-    // Windshield wipers
-    u.push(
-      P.box(0.035, 0.62, 0.03, 0x181c26, { x: -0.42, y: 2.04, z: z + f * 0.03, rz: 0.48 }),
-      P.box(0.035, 0.62, 0.03, 0x181c26, { x: 0.48, y: 2.04, z: z + f * 0.03, rz: -0.48 })
-    );
-    // Chunky sculpted front bumper & automatic coupler
-    u.push(
-      P.rbox(2.40, 0.22, 0.18, 0.06, ld, { y: 0.52, z: z + f * 0.06 }),
-      P.box(2.10, 0.08, 0.08, 0x252a36, { y: 0.42, z: z + f * 0.10 }),
-      P.cyl(0.09, 0.11, 0.36, 12, 0x262b36, { y: 0.48, z: z + f * 0.22, rx: Math.PI / 2 }),
-      P.rbox(0.36, 0.22, 0.14, 0.04, 0x3b4252, { y: 0.48, z: z + f * 0.40 })
-    );
-  }
-
-  // Ribbed dark rubber concertina gangway connecting coupled cars
-  for (let k = 0; k < 6; k++) {
-    u.push(P.box(1.76 - (k % 2) * 0.10, 2.28, 0.07, k % 2 ? 0x222632 : 0x3d4352, { y: 1.72, z: -L - 0.04 - k * 0.07 }));
-  }
-
-  // Sleek low-profile roof HVAC / AC pods (kept flush at y <= 3.38 so roof-running never clips!)
-  for (const zc of [-L * 0.27, -L * 0.73]) {
-    u.push(
-      P.rbox(1.36, 0.14, 2.10, 0.05, 0x9aa4b4, { y: top + 0.24, z: zc }),
-      P.box(1.16, 0.04, 1.84, 0x525c6e, { y: top + 0.30, z: zc })
+      P.rbox(1.18, 0.08, 2.20, 0.035, 0x2a3345, { y: top + 0.01, z: zc }),
+      P.box(0.96, 0.03, 1.92, 0x181f2d, { y: top + 0.042, z: zc })
     );
     for (let g = 0; g < 5; g++) {
-      u.push(P.box(1.06, 0.025, 0.08, 0xcbd5e1, { y: top + 0.325, z: zc - 0.64 + g * 0.32 }));
+      u.push(P.box(0.88, 0.018, 0.08, 0x728099, { y: top + 0.055, z: zc - 0.64 + g * 0.32 }));
     }
   }
+
+  // Front & rear sculpted Riyadh Metro nose hardware: swept white cheeks, recessed coupler bay, detailed coupler, U-collar chin accent, wiper
+  for (const f of [1, -1]) {
+    // 1. Sculpted swept pearl-white lower bumper cheeks flaring smoothly around the recessed central coupler bay (Photos 2 & 3!)
+    for (const s of [-1, 1]) {
+      const cA = metroNosePoint(s * 0.84, 0.25, f, L, y0, top, 0.012);
+      const cB = metroNosePoint(s * 0.56, 0.095, f, L, y0, top, 0.042);
+      u.push(metroOrientedBar(cA, cB, 0.22, 0.095, 0xf8fbff));
+      // Smooth sculpted cheek flare cowl staying cleanly within body contour (|x| <= 1.20)
+      const pCheek = metroNosePoint(s * 0.71, 0.145, f, L, y0, top, 0.028);
+      u.push(P.rbox(0.42, 0.34, 0.12, 0.06, 0xf2f7fc, {
+        x: pCheek.x, y: pCheek.y, z: pCheek.z,
+        ry: -f * s * 0.28, rx: f * 0.10
+      }));
+    }
+    // Sleek white chin spoiler lip wrapping cleanly under the recessed coupler bay (Photo 3!)
+    const pChin = metroNosePoint(0, 0.032, f, L, y0, top, 0.045);
+    u.push(P.rbox(1.36, 0.095, 0.15, 0.04, 0xf8fbff, { x: 0, y: pChin.y, z: pChin.z }));
+
+    // 2. Recessed dark matte central coupler bay & detailed Scharfenberg automatic coupler assembly
+    const pBay = metroNosePoint(0, 0.145, f, L, y0, top, -0.02);
+    u.push(
+      P.rbox(0.92, 0.34, 0.09, 0.035, 0x0f131c, { x: 0, y: pBay.y, z: pBay.z }),
+      // Coupler drawbar shaft & mounting collar
+      P.cyl(0.07, 0.085, 0.22, 12, 0x222836, { x: 0, y: pBay.y - 0.02, z: pBay.z + f * 0.09, rx: Math.PI / 2 }),
+      // Sculpted automatic coupler head + metallic lock ring + twin side air-line connectors
+      P.rbox(0.28, 0.18, 0.11, 0.03, 0x353e50, { x: 0, y: pBay.y - 0.02, z: pBay.z + f * 0.18 }),
+      P.cyl(0.055, 0.055, 0.04, 14, 0x9aa6ba, { x: 0, y: pBay.y - 0.02, z: pBay.z + f * 0.24, rx: Math.PI / 2 }),
+      P.cyl(0.035, 0.035, 0.10, 10, 0x475166, { x: -0.24, y: pBay.y - 0.03, z: pBay.z + f * 0.09, rx: Math.PI / 2 }),
+      P.cyl(0.035, 0.035, 0.10, 10, 0x475166, { x: 0.24, y: pBay.y - 0.03, z: pBay.z + f * 0.09, rx: Math.PI / 2 })
+    );
+
+    // 3. Subtle 3D sculpted line-color U-collar lower V-bezel edge for crisp 3D depth catchlights
+    const uApex = metroNosePoint(0, 0.255, f, L, y0, top, 0.016);
+    for (const s of [-1, 1]) {
+      const uMid = metroNosePoint(s * 0.56, 0.325, f, L, y0, top, 0.014);
+      const uUp = metroNosePoint(s * 0.86, 0.56, f, L, y0, top, 0.012);
+      u.push(
+        metroOrientedBar(uApex, uMid, 0.095, 0.042, lc),
+        metroOrientedBar(uMid, uUp, 0.085, 0.038, lc)
+      );
+      // Dark beveled headlight housing frame hugging the inner shield edge
+      const hBot = metroNosePoint(s * 0.51, 0.425, f, L, y0, top, 0.014);
+      const hTop = metroNosePoint(s * 0.625, 0.635, f, L, y0, top, 0.014);
+      u.push(metroOrientedBar(hBot, hTop, 0.115, 0.036, 0x0d121d));
+    }
+
+    // 4. Sleek single diagonal windshield wiper parked cleanly left of center emblem (Photo 1!)
+    const wBase = metroNosePoint(-0.14, 0.355, f, L, y0, top, 0.025);
+    const wTip = metroNosePoint(-0.44, 0.665, f, L, y0, top, 0.025);
+    u.push(
+      metroOrientedBar(wBase, wTip, 0.025, 0.020, 0x10151f),
+      P.cyl(0.028, 0.028, 0.035, 10, 0x202736, { x: wBase.x, y: wBase.y, z: wBase.z, rx: Math.PI / 2 })
+    );
+  }
+
+  // Ribbed dark rubber concertina gangway connecting coupled cars across DIM.CAR_GAP (0.5m)
+  for (let k = 0; k < 5; k++) {
+    u.push(P.box(1.70 - (k % 2) * 0.10, 2.22, 0.075, k % 2 ? 0x1a1f2b : 0x333b4d, { y: 1.72, z: -L - 0.06 - k * 0.08 }));
+  }
   return merge(u);
+}
+
+function metroLightsGeo(L, y0, top, f) {
+  const parts = [];
+  // Iconic slanted teardrop LED light bars tucked inside the angled black windshield shield!
+  for (const s of [-1, 1]) {
+    const hBot = metroNosePoint(s * 0.515, 0.435, f, L, y0, top, 0.030);
+    const hTop = metroNosePoint(s * 0.615, 0.625, f, L, y0, top, 0.030);
+    parts.push(metroOrientedBar(hBot, hTop, 0.068, 0.028, 0xffffff));
+  }
+  // Upper white glowing destination LED accent bracket (\_____/) on front nose (Photo 1!)
+  if (f > 0) {
+    const dUL = metroNosePoint(-0.56, 0.82, f, L, y0, top, 0.026);
+    const dL  = metroNosePoint(-0.46, 0.775, f, L, y0, top, 0.028);
+    const dM  = metroNosePoint(0,     0.775, f, L, y0, top, 0.028);
+    const dR  = metroNosePoint(0.46,  0.775, f, L, y0, top, 0.028);
+    const dUR = metroNosePoint(0.56,  0.82, f, L, y0, top, 0.026);
+    parts.push(
+      metroOrientedBar(dUL, dL, 0.024, 0.020, 0xffffff),
+      metroOrientedBar(dL,  dM, 0.026, 0.020, 0xffffff),
+      metroOrientedBar(dM,  dR, 0.026, 0.020, 0xffffff),
+      metroOrientedBar(dR, dUR, 0.024, 0.020, 0xffffff)
+    );
+  }
+  return merge(parts);
 }
 
 /* ---------- NEW Open-top Freight / Cargo railcar builder (IDs 7, 8, 9) ---------- */
@@ -382,30 +524,18 @@ function hoverboardTrimGeo(boardId) {
 
 /* ---------- Shared geometry builder ---------- */
 function buildSharedGeos() {
-  const L = DIM.CAR_L, y0 = 0.48, top = 3.12;
-  const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
+  const L = DIM.CAR_L, y0 = 0.50, top = 3.32;
 
-  // Metro car body + per-line details + glowing headlight/taillight quads
-  const body = new THREE.BoxGeometry(DIM.TRAIN_W, top - y0, L);
-  remapUV(body, [SIDE, SIDE, ROOF, ROOF, FRONT, FRONT]);
-  body.translate(0, y0 + (top - y0) / 2, -L / 2);
-  GEO.carBody = body;
+  // Sculpted aerodynamic Riyadh Metro car body + per-line 3D nose/roof details + slanted LED lights
+  GEO.carBody = metroBodyGeo(L, y0, top);
 
   GEO.carUnder = {};
   for (const LN of LINES) {
     GEO.carUnder[LN.id] = carDetailGeo(L, y0, top, new THREE.Color(LN.c).getHex(), new THREE.Color(LN.dk).getHex());
   }
-  // Glowing front headlights (z = +0.065 facing player) & rear taillights (z = -L - 0.065)
-  GEO.carLightsF = merge([
-    P.cyl(0.105, 0.105, 0.04, 18, 0xffffff, { x: -0.71, y: 1.20, z: 0.055, rx: Math.PI / 2 }),
-    P.cyl(0.105, 0.105, 0.04, 18, 0xffffff, { x: 0.71, y: 1.20, z: 0.055, rx: Math.PI / 2 })
-  ]);
-  GEO.carLightsR = merge([
-    P.cyl(0.085, 0.085, 0.04, 16, 0xffffff, { x: -0.71, y: 1.20, z: -L - 0.055, rx: Math.PI / 2 }),
-    P.cyl(0.085, 0.085, 0.04, 16, 0xffffff, { x: 0.71, y: 1.20, z: -L - 0.055, rx: Math.PI / 2 }),
-    P.cyl(0.055, 0.055, 0.04, 12, 0xffffff, { x: -0.95, y: 1.20, z: 0.055, rx: Math.PI / 2 }),
-    P.cyl(0.055, 0.055, 0.04, 12, 0xffffff, { x: 0.95, y: 1.20, z: 0.055, rx: Math.PI / 2 })
-  ]);
+  // Glowing slanted teardrop front LED headlights (+Z) & rear LED tail strips (-Z)
+  GEO.carLightsF = metroLightsGeo(L, y0, top, 1);
+  GEO.carLightsR = metroLightsGeo(L, y0, top, -1);
 
   // Open-top freight railcar geometries (IDs 7, 8, 9 — same DIM.CAR_L x DIM.TRAIN_W x DIM.ROOF footprint)
   const fTop = 3.28;

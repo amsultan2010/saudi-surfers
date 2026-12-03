@@ -2,8 +2,32 @@
 let renderer, scene, camera, hemi, sunLight, sky;
 const WORLD = { shops: [], segs: [], via: [], viaTrains: [], side: [], towers: [], gantries: [], bridges: [], cars: [], marks: [], titleSkyline: [] };
 const ENV = { t: 0, night: 0, sunDir: new THREE.Vector3(-0.56, 0.72, 0.41).normalize() };
-const SKY = { top: '#1878e8', mid: '#56b4fa', hor: '#f5dcb8', fog: '#ecd7ba' };
+const SKY = { top: '#1f8cff', mid: '#59baff', hor: '#ffe2b3', fog: '#f4dec0' };
 const castAll = (o, rec = true) => o.traverse((m) => { if (m.isMesh && m.material !== MAT.emissiveVC) { m.castShadow = true; if (rec) m.receiveShadow = true; } });
+
+const _sunUp = new THREE.Vector3(0, 0, -1), _sunX = new THREE.Vector3(), _sunY = new THREE.Vector3(), _sunT = new THREE.Vector3();
+function updateSunShadow(ps, isTitle) {
+  if (!sunLight) return;
+  const sc = sunLight.shadow.camera;
+  const sm = sunLight.shadow.mapSize.x || 2048;
+  const L = ENV.sunDir;
+  _sunX.crossVectors(_sunUp, L).normalize();
+  _sunY.crossVectors(L, _sunX).normalize();
+  const texelW = (sc.right - sc.left) / sm;
+  const texelH = (sc.top - sc.bottom) / sm;
+  // Title screen faces +Z (toward Souq Archway & Metro Bridge); gameplay runs down -Z
+  const runT = (typeof PL !== 'undefined' && PL && PL.runT) ? PL.runT : 0;
+  const ahead = isTitle ? lerp(-42, 58, clamp(runT / 0.6, 0, 1)) : 58;
+  _sunT.set(0, 0, -ps - ahead);
+  // Snap target in light space to integer shadow-map texels so shadows stay 100% locked to the world
+  const u = Math.round(_sunT.dot(_sunX) / texelW) * texelW;
+  const v = Math.round(_sunT.dot(_sunY) / texelH) * texelH;
+  const w = _sunT.dot(L);
+  _sunT.set(0, 0, 0).addScaledVector(_sunX, u).addScaledVector(_sunY, v).addScaledVector(L, w);
+  sunLight.target.position.copy(_sunT);
+  sunLight.position.copy(_sunT).addScaledVector(L, 160);
+  sunLight.target.updateMatrixWorld();
+}
 
 function initRenderer(container) {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -17,15 +41,22 @@ function initRenderer(container) {
   renderer.setClearColor(SKY.fog);
   camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.3, 3400);
 
-  // Vibrant Subway Surfers daylight lighting: crisp toon shading contrast without blowing out whites
-  hemi = new THREE.HemisphereLight(0x90d0ff, 0xe8b07a, 0.56); scene.add(hemi);
-  const fill = new THREE.DirectionalLight(0xbce4ff, 0.16); fill.position.set(0.75, 0.45, 0.35); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffe4b8, 0.14); rim.position.set(0.2, 0.55, -1); scene.add(rim);
-  sunLight = new THREE.DirectionalLight(0xfff0d0, 0.72);
+  // Vibrant Subway Surfers daylight lighting: warm golden sun against cool sky-blue hemisphere shadows
+  hemi = new THREE.HemisphereLight(0x7cc4ff, 0xe69d5c, 0.54); scene.add(hemi);
+  const fill = new THREE.DirectionalLight(0x9ed6ff, 0.14); fill.position.set(0.78, 0.42, 0.32); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffe0a8, 0.14); rim.position.set(0.2, 0.55, -1); scene.add(rim);
+  sunLight = new THREE.DirectionalLight(0xfff0d1, 0.82);
   sunLight.castShadow = true;
-  const sc = sunLight.shadow.camera; sc.left = -22; sc.right = 22; sc.top = 38; sc.bottom = -18; sc.near = 1; sc.far = 190;
-  const sm = matchMedia('(pointer: coarse)').matches ? 1024 : 2048; sunLight.shadow.mapSize.set(sm, sm); sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.025;
+  const sc = sunLight.shadow.camera;
+  sc.up.set(0, 0, -1); // align shadow frustum height along -Z rail corridor for full corridor coverage + sharp X resolution
+  sc.left = -36; sc.right = 36; sc.top = 92; sc.bottom = -92; sc.near = 1; sc.far = 360;
+  sc.updateProjectionMatrix();
+  const sm = matchMedia('(pointer: coarse)').matches ? 1536 : 2048;
+  sunLight.shadow.mapSize.set(sm, sm);
+  sunLight.shadow.bias = -0.00045;
+  sunLight.shadow.normalBias = 0.035;
   scene.add(sunLight); scene.add(sunLight.target);
+  updateSunShadow(0, true);
 
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
@@ -42,7 +73,7 @@ function initRenderer(container) {
         vec3 c = mix(hor, mid, smoothstep(0.0, 0.22, y));
         c = mix(c, top, smoothstep(0.18, 0.72, y));
         float d = max(dot(normalize(vP), normalize(sunDir)), 0.0);
-        c += vec3(1.0, 0.94, 0.78) * (pow(d, 700.0) * 1.15 + pow(d, 10.0) * 0.16);
+        c += vec3(1.0, 0.94, 0.78) * (pow(d, 700.0) * 1.15 + pow(d, 9.0) * 0.18);
         gl_FragColor = vec4(c, 1.0);
       }`
   });
@@ -58,7 +89,7 @@ function initRenderer(container) {
   }, false);
   WORLD.clouds = [];
   for (let i = 0; i < 9; i++) {
-    const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, fog: false, depthWrite: false, opacity: 0.78 }));
+    const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, fog: false, depthWrite: false, opacity: 0.84 }));
     c.scale.set(rand(220, 400), rand(75, 120), 1); scene.add(c);
     WORLD.clouds.push({ c, x: rand(-1200, 1200), y: rand(340, 660), d: rand(1600, 2300) });
   }
@@ -269,6 +300,7 @@ function resetWorld(s0) {
   placeNextMark(); placeNextMark(); placeNextMark(); placeNextMark();
   clearParticles();
   for (let i = 0; i < 65; i++) updateWorld(0, s0, 260);
+  updateSunShadow(s0, true);
 }
 function placeNextMark() {
   const m = WORLD.marks[WS.markIdx % WORLD.marks.length];
@@ -362,9 +394,7 @@ function updateWorld(dt, ps, behind = 14) {
 
   sky.position.copy(camera.position);
   for (const c of WORLD.clouds) c.c.position.set(camera.position.x + c.x, c.y, camera.position.z - c.d);
-  const fx = PL && PL.x || 0, fz = -(ps + 14);
-  sunLight.target.position.set(fx * 0.5, 0, fz);
-  sunLight.position.set(fx * 0.5 - ENV.sunDir.x * -95, ENV.sunDir.y * 95, fz - ENV.sunDir.z * -95);
+  updateSunShadow(ps, showTitleSky);
 }
 function nextMarkInfo(ps) {
   let best = null;
