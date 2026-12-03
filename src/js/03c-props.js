@@ -703,50 +703,23 @@ function makeBackingBlock(seed) {
   return g;
 }
 
-/* roadside pieces: villa compounds, mosques, billboards */
+/* roadside pieces kept intact for backward compatibility & secondary city layer */
 function makeVilla(seed) {
   const solid = [], leaves = [];
   const wall = [0xf1dfc0, 0xf6e9d2, 0xe9d0a8][seed % 3], trim = [0xc98e52, 0xb07c4c, 0xd09a5c][seed % 3];
-  const W = 22, D = 24, wh = 2.8;
+  const W = 20, D = 22, wh = 2.8;
   for (const [x, z, w, d] of [[0, -D / 2, W, 0.4], [0, D / 2, W, 0.4], [-W / 2, 0, 0.4, D], [W / 2, 0, 0.4, D]]) {
     solid.push(P.box(w, wh, d, wall, { x, y: wh / 2, z }));
-    const n = Math.round(Math.max(w, d) / 1.2);
-    for (let i = 0; i < n; i++) {
-      const t = (i + 0.5) / n;
-      solid.push(P.cone(0.32, 0.6, 4, trim, { x: w > d ? x - w / 2 + t * w : x, y: wh + 0.3, z: w > d ? z : z - d / 2 + t * d, ry: Math.PI / 4 }));
-    }
   }
-  solid.push(P.box(3.2, 2.4, 0.5, 0x2f6b4f, { x: -W / 2 - 0.05, y: 1.2, z: 0, ry: Math.PI / 2 }));
-  // house
   solid.push(P.box(13, 7, 11, wall, { x: 1, y: 3.5, z: -1 }), P.box(13.4, 0.5, 11.4, trim, { x: 1, y: 7.1, z: -1 }), P.box(7, 3.4, 7, wall, { x: 3, y: 8.9, z: -2 }));
-  for (const [y, zz] of [[2, 4.6], [5.2, 4.6]]) for (const xx of [-3.5, 0, 3.5]) solid.push(P.box(1.4, 1.8, 0.2, 0x3f6f9e, { x: xx + 1, y, z: zz }));
-  for (const y of [2, 5.2]) for (const zz of [-4, 0, 3]) solid.push(P.box(0.2, 1.8, 1.4, 0x3f6f9e, { x: -5.6, y, z: zz - 1 }));
-  for (let i = 0; i < 10; i++) solid.push(P.cone(0.32, 0.6, 4, trim, { x: -5.3 + i * 1.35, y: 7.6, z: 4.5, ry: Math.PI / 4 }));
-  palm(-7.5, -8, 7, 0, 0.06, seed, solid, leaves); palm(8, 8, 6.4, 0, -0.05, seed + 2, solid, leaves);
-  solid.push(...shrub(-8, 8, 0, 1.0, 0x3f9a3a));
+  palm(-7, -7, 6.8, 0, 0.06, seed, solid, leaves); palm(7, 7, 6.2, 0, -0.05, seed + 2, solid, leaves);
+  solid.push(...shrub(-7, 7, 0, 0.95, 0x3f9a3a));
   const g = new THREE.Group();
   g.add(new THREE.Mesh(merge(solid), MAT.toon), new THREE.Mesh(merge(leaves), MAT.leaves));
   g.userData.len = D;
   return g;
 }
-function makeMosque(seed) {
-  const solid = [];
-  const wall = 0xf4ead8, trim = 0xc99a62, dome = seed % 2 ? 0xf7f4ee : 0x6ab08a;
-  solid.push(P.box(24, 6, 24, wall, { y: 3 }), P.box(24.6, 0.6, 24.6, trim, { y: 6.2 }));
-  for (let i = 0; i < 16; i++) { const t = (i + 0.5) / 16; for (const [x, z] of [[-12 + t * 24, 12.2], [-12 + t * 24, -12.2], [12.2, -12 + t * 24], [-12.2, -12 + t * 24]]) solid.push(P.cone(0.38, 0.7, 4, trim, { x, y: 6.8, z, ry: Math.PI / 4 })); }
-  for (const xx of [-8, -4, 0, 4, 8]) { solid.push(P.box(1.8, 3.2, 0.3, 0x5b4a3a, { x: xx, y: 2.2, z: 12.05 }), P.cyl(0.9, 0.9, 0.3, 16, 0x5b4a3a, { x: xx, y: 3.8, z: 12.05, rx: Math.PI / 2 })); }
-  for (const zz of [-8, -4, 0, 4, 8]) { solid.push(P.box(0.3, 3.2, 1.8, 0x5b4a3a, { x: -12.05, y: 2.2, z: zz }), P.cyl(0.9, 0.9, 0.3, 16, 0x5b4a3a, { x: -12.05, y: 3.8, z: zz, rz: Math.PI / 2 })); }
-  solid.push(P.cyl(6.4, 6.4, 3, 32, wall, { y: 7.8 }), P.geo(new THREE.SphereGeometry(6.6, 36, 18, 0, TAU, 0, Math.PI / 2), dome, { y: 9.2, sy: 1.15 }));
-  solid.push(P.cyl(0.18, 0.25, 1.6, 10, 0xd8a531, { y: 17.6 }), P.sph(0.4, 0xd8a531, { y: 18.6 }, 12, 10), P.tor(0.5, 0.1, 8, 16, Math.PI * 1.4, 0xd8a531, { y: 19.5, rz: 0.9 }));
-  // minaret
-  const mx = 9, mz = -9;
-  solid.push(P.box(3.4, 10, 3.4, wall, { x: mx, y: 5, z: mz }), P.cyl(1.4, 1.5, 16, 16, wall, { x: mx, y: 18, z: mz }));
-  solid.push(P.cyl(2.1, 1.6, 1, 16, trim, { x: mx, y: 24.6, z: mz }), P.cyl(1.25, 1.25, 4, 16, wall, { x: mx, y: 27.1, z: mz }), P.cyl(1.7, 1.7, 0.5, 16, trim, { x: mx, y: 29.3, z: mz }));
-  solid.push(P.cone(1.3, 3.4, 16, dome, { x: mx, y: 31.2, z: mz }), P.tor(0.35, 0.08, 8, 14, Math.PI * 1.4, 0xd8a531, { x: mx, y: 33.4, z: mz, rz: 0.9 }));
-  for (let i = 0; i < 4; i++) solid.push(P.box(0.5, 1.6, 0.2, 0x5b4a3a, { x: mx + Math.sin(i * Math.PI / 2) * 1.27, y: 27.3, z: mz + Math.cos(i * Math.PI / 2) * 1.27, ry: i * Math.PI / 2 }));
-  const g = new THREE.Group(); g.add(new THREE.Mesh(merge(solid), MAT.toon)); g.userData.len = 26;
-  return g;
-}
+function makeMosque(seed) { return makeCorridorMosque(seed); }
 const BILLBOARDS = [['أهلاً بكم في الرياض', 'Welcome to Riyadh', '#0b8a4a'], ['قهوة سعودية', 'Saudi coffee · fresh dates', '#c96a1e'], ['الرياض تقرأ', 'Riyadh reads · book fair', '#1d6fd1'], ['الدرعية', 'Visit Diriyah', '#8a4b2a']];
 function makeBillboard(i) {
   const [ar, en, col] = BILLBOARDS[i % BILLBOARDS.length];
