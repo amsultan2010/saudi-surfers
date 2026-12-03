@@ -471,6 +471,17 @@ function makeRunnerStreet(CM) {
         P.sph(0.014, gold, { x: -0.105, y: by, z: -0.26 }, 8, 6),
         P.sph(0.014, gold, { x: 0.105, y: by, z: -0.26 }, 8, 6)
       ]),
+      // Slanted varsity side pocket welts
+      P.box(0.11, 0.024, 0.024, cream, { x: -0.21, y: 0.19, z: -0.22, rz: -0.55 }),
+      P.box(0.11, 0.024, 0.024, cream, { x: 0.21, y: 0.19, z: -0.22, rz: 0.55 }),
+      // Heroic back-of-jacket varsity crest (pops clearly in gameplay!)
+      P.box(0.24, 0.24, 0.024, gold, { y: 0.40, z: 0.252, rz: Math.PI / 4 }),
+      P.box(0.17, 0.17, 0.028, cream, { y: 0.40, z: 0.256, rz: Math.PI / 4 }),
+      P.box(0.10, 0.10, 0.032, green, { y: 0.40, z: 0.26, rz: Math.PI / 4 }),
+      P.box(0.32, 0.032, 0.024, cream, { y: 0.18, z: 0.245 }),
+      // Diagonal front strap for crossbody sling bag
+      P.box(0.062, 0.62, 0.032, blk, { x: 0.0, y: 0.36, z: -0.258, rz: -0.58 }),
+      P.box(0.072, 0.055, 0.04, gold, { x: -0.09, y: 0.42, z: -0.264, rz: -0.58 })
     ],
     headParts: runnerFaceParts(skin)
   });
