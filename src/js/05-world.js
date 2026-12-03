@@ -3,7 +3,7 @@ let renderer, scene, camera, hemi, sunLight, sky;
 const WORLD = { shops: [], segs: [], via: [], viaTrains: [], side: [], towers: [], gantries: [], bridges: [], cars: [], marks: [], titleSkyline: [] };
 const ENV = { t: 0, night: 0, sunDir: new THREE.Vector3(-0.56, 0.72, 0.41).normalize() };
 const SKY = { top: '#1878e8', mid: '#56b4fa', hor: '#f5dcb8', fog: '#ecd7ba' };
-const castAll = (o, rec = true) => o.traverse((m) => { if (m.isMesh) { m.castShadow = true; if (rec) m.receiveShadow = true; } });
+const castAll = (o, rec = true) => o.traverse((m) => { if (m.isMesh && m.material !== MAT.emissiveVC) { m.castShadow = true; if (rec) m.receiveShadow = true; } });
 
 function initRenderer(container) {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
