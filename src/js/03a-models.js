@@ -379,15 +379,34 @@ function hoverboardTrimGeo(boardId) {
   }
   return merge(u);
 }
+
+/* ---------- Shared geometry builder ---------- */
 function buildSharedGeos() {
-  const L = DIM.CAR_L, y0 = 0.45, top = 3.1;
+  const L = DIM.CAR_L, y0 = 0.48, top = 3.12;
   const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
+
+  // Metro car body + per-line details + glowing headlight/taillight quads
   const body = new THREE.BoxGeometry(DIM.TRAIN_W, top - y0, L);
   remapUV(body, [SIDE, SIDE, ROOF, ROOF, FRONT, FRONT]);
   body.translate(0, y0 + (top - y0) / 2, -L / 2);
   GEO.carBody = body;
+
   GEO.carUnder = {};
-  for (const LN of LINES) GEO.carUnder[LN.id] = carDetailGeo(L, y0, top, new THREE.Color(LN.c).getHex(), new THREE.Color(LN.dk).getHex());
+  for (const LN of LINES) {
+    GEO.carUnder[LN.id] = carDetailGeo(L, y0, top, new THREE.Color(LN.c).getHex(), new THREE.Color(LN.dk).getHex());
+  }
+  // Glowing front headlights (z = +0.065 facing player) & rear taillights (z = -L - 0.065)
+  GEO.carLightsF = merge([
+    P.cyl(0.105, 0.105, 0.04, 18, 0xffffff, { x: -0.71, y: 1.20, z: 0.055, rx: Math.PI / 2 }),
+    P.cyl(0.105, 0.105, 0.04, 18, 0xffffff, { x: 0.71, y: 1.20, z: 0.055, rx: Math.PI / 2 })
+  ]);
+  GEO.carLightsR = merge([
+    P.cyl(0.085, 0.085, 0.04, 16, 0xffffff, { x: -0.71, y: 1.20, z: -L - 0.055, rx: Math.PI / 2 }),
+    P.cyl(0.085, 0.085, 0.04, 16, 0xffffff, { x: 0.71, y: 1.20, z: -L - 0.055, rx: Math.PI / 2 }),
+    P.cyl(0.055, 0.055, 0.04, 12, 0xffffff, { x: -0.95, y: 1.20, z: 0.055, rx: Math.PI / 2 }),
+    P.cyl(0.055, 0.055, 0.04, 12, 0xffffff, { x: 0.95, y: 1.20, z: 0.055, rx: Math.PI / 2 })
+  ]);
+
   const ang = Math.atan2(DIM.ROOF, DIM.RAMP_L), hyp = Math.hypot(DIM.ROOF, DIM.RAMP_L);
   GEO.ramp = merge([
     P.box(2.4, 0.22, hyp, 0x9a6a3e, { y: DIM.ROOF / 2 - 0.08, z: -DIM.RAMP_L / 2, rx: ang }),
