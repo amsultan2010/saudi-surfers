@@ -735,9 +735,21 @@ function makeGuard() {
       P.sph(0.068, 0x17110e, { x: -0.052, y: 0.145, z: -0.275, sx: 1.35, sy: 0.48, sz: 0.55, rz: 0.18 }, 14, 10),
       P.sph(0.068, 0x17110e, { x: 0.052, y: 0.145, z: -0.275, sx: 1.35, sy: 0.48, sz: 0.55, rz: -0.18 }, 14, 10),
       P.sph(0.205, 0x17110e, { y: 0.068, z: -0.105, sy: 0.58, sz: 0.86 }, 24, 16),
-      P.sph(0.3, beret, { x: 0.05, y: 0.44, sy: 0.36, rz: -0.25 }, 36, 18),
-      P.tor(0.27, 0.035, 12, 40, TAU, beret, { y: 0.4, rx: Math.PI / 2 }),
-      P.cyl(0.06, 0.06, 0.02, 20, gold, { x: -0.15, y: 0.47, z: -0.23, rx: Math.PI / 2 - 0.3 }), P.sph(0.03, 0x1f7a3c, { x: -0.15, y: 0.47, z: -0.245, sz: 0.4 }, 8, 6)
+      // Structured Peaked Saudi Police Cap: olive-navy saucer crown, emerald band, glossy black visor, gold chin cord & emblem
+      P.cyl(0.295, 0.288, 0.095, 36, capCol, { y: 0.415 }),
+      P.cyl(0.30, 0.30, 0.052, 36, em, { y: 0.395 }),
+      P.cyl(0.355, 0.30, 0.115, 36, capCol, { y: 0.505, rx: -0.10 }),
+      P.sph(0.355, capCol, { y: 0.555, sy: 0.20, rx: -0.10 }, 32, 14),
+      // Glossy angled front visor bill pointing to -Z
+      P.cyl(0.265, 0.285, 0.024, 28, blk, { y: 0.382, z: -0.255, rx: 0.16, sx: 1.05, sz: 0.78 }),
+      // Gleaming gold chin strap across front visor + side buttons
+      P.tor(0.292, 0.015, 8, 28, Math.PI, gold, { y: 0.405, z: -0.02, rx: Math.PI / 2, rz: Math.PI }),
+      P.sph(0.022, goldHi, { x: -0.295, y: 0.405, z: -0.02 }, 8, 6),
+      P.sph(0.022, goldHi, { x: 0.295, y: 0.405, z: -0.02 }, 8, 6),
+      // Bold sculpted gold Saudi coat-of-arms cap emblem on front crown
+      P.cyl(0.068, 0.068, 0.024, 16, gold, { y: 0.50, z: -0.315, rx: Math.PI / 2 - 0.18 }),
+      P.sph(0.032, em, { y: 0.50, z: -0.328, sz: 0.45 }, 10, 8),
+      P.sph(0.018, goldHi, { y: 0.54, z: -0.326 }, 8, 6)
     ]
   });
   const sh = new THREE.Mesh(GEO.shadow, MAT.shadow); sh.scale.set(1.6, 1, 1.8); sh.renderOrder = 1; rig.shadow = sh;
