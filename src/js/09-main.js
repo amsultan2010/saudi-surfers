@@ -198,7 +198,11 @@ function onUp(e) {
 function bindUI() {
   addEventListener('keydown', onKey, { passive: false });
   addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
-  $('#title').addEventListener('click', (e) => { if (e.target.closest('button, a')) return; if (G.state === 'title') startRun(false); });
+  $('#title').addEventListener('click', (e) => { if (e.target.closest('button, a, .wardrobe')) return; if (G.state === 'title') startRun(false); });
+  const btnPlay = $('#btnPlay');
+  if (btnPlay) btnPlay.addEventListener('click', (e) => { e.stopPropagation(); if (G.state === 'title') startRun(false); });
+  const btnHover = $('#btnHover');
+  if (btnHover) btnHover.addEventListener('click', (e) => { e.stopPropagation(); if (G.state === 'run' || G.state === 'intro') activateHoverboard(); });
   $('#btnAgain').addEventListener('click', () => startRun(true));
   $('#btnHome').addEventListener('click', () => { SFX.jetStop(); toTitle(); });
   $('#btnPause').addEventListener('click', pause);
