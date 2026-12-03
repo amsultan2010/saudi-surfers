@@ -448,6 +448,15 @@ function makeStreetBuilding(design) {
   }
   det.push(P.box(0.08, 0.9, 0.08, iron, { x: fx - 0.82, y: 0.48, z: stepZ - 1.05 }), P.box(0.08, 0.9, 0.08, iron, { x: fx - 0.82, y: 0.48, z: stepZ + 1.05 }));
 
+  // Najdi triangular crenellated parapet (shurfat) + cornice + wooden marazim spouts
+  det.push(P.box(0.45, 0.38, d + 0.32, trimHex, { x: fx + 0.1, y: h + 0.12 }));
+  det.push(P.box(w + 0.24, 0.34, 0.4, trimHex, { x: 0, y: h + 0.1, z: d / 2 }), P.box(w + 0.24, 0.34, 0.4, trimHex, { x: 0, y: h + 0.1, z: -d / 2 }));
+  const nShurf = Math.max(4, Math.round(d / 1.35));
+  for (let i = 0; i < nShurf; i++) {
+    det.push(P.cone(0.44, 0.92, 4, darkHex, { x: fx + 0.18, y: h + 0.68, z: -d / 2 + (i + 0.5) * d / nShurf, ry: Math.PI / 4 }));
+  }
+  for (const sz of [-d * 0.32, d * 0.32]) det.push(P.box(0.75, 0.12, 0.14, wood, { x: fx - 0.3, y: h - 0.22, z: sz }));
+
   g.add(new THREE.Mesh(merge(det), MAT.toon));
   g.userData = { len: d, w };
   return g;
