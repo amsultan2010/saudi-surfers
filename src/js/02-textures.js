@@ -241,6 +241,21 @@ function drawFreightEnd(g, W, H, F) {
   textBlock(g, String(F.id), W * 0.5, H * 0.45, `bold ${H * 0.24 | 0}px ${EN_FONT}`, 'rgba(255,245,220,.85)');
 }
 
+function drawFreightTop(g, W, H, F) {
+  if (F.cargo === 'gravel') {
+    g.fillStyle = '#3b3e47'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 2800, ['#23262e', '#525763', '#6b707d', '#2f323b', '#868b96'], 0.85, 2, 7);
+  } else if (F.cargo === 'crates') {
+    g.fillStyle = '#c88c46'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 28) { g.fillStyle = '#a06a2b'; g.fillRect(0, y, W, 3); }
+    noise(g, W, H, 800, ['#deb068', '#8a5820'], 0.4, 2, 5);
+  } else {
+    g.fillStyle = '#c9a673'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 1800, ['#b38e58', '#dfc08e', '#9c7844'], 0.65, 1.5, 4);
+  }
+  // Steel top flange border
+  g.strokeStyle = F.rim; g.lineWidth = 10; g.strokeRect(5, 5, W - 10, H - 10);
+}
 
 function buildTextures() {
   // Track bed: 8.6 m across (u) x 10 m along (v): warm gravel, chunky wooden sleepers
