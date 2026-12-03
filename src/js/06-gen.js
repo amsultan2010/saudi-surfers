@@ -292,13 +292,21 @@ function emitRow(s0, ps, speed, d, runT) {
     const cars = randi(2, 3), vt = rand(9, 14) * (0.85 + d * 0.35);
     const ahead = s0 - ps;
     const sFront = ps + ahead * (1 + vt / Math.max(speed, 10));
-    const t = addTrain(l, sFront, cars, { v: vt });
+    const t = addTrain(l, sFront, cars, { v: vt, freight: false });
     GEN.reserved[l] = sFront + t.len + 12; usedLanes.add(l);
     const others = free.filter((x) => x !== l);
     const safe = pick(others);
     coinLine(safe, s0 - 6, 6, 3);
     const other = others.find((x) => x !== safe);
-    if (other != null && chance(0.6)) { if (chance(0.5)) addTrain(other, s0 + rand(-4, 6), randi(1, 2)); else addBarrier(other, s0, chance(0.5) ? 'low' : 'high'); usedLanes.add(other); }
+    if (other != null && chance(0.6)) {
+      if (chance(0.5)) addTrain(other, s0 + rand(-4, 6), randi(1, 2));
+      else {
+        const tp = chance(0.5) ? 'low' : 'high';
+        addBarrier(other, s0, tp);
+        if (tp === 'low') coinArc(other, s0, 0, 1.5); else coinDuckLine(other, s0);
+      }
+      usedLanes.add(other);
+    }
     len = 10 + t.len * 0.75;
   }
   // power-ups in a lane left clear in this row
