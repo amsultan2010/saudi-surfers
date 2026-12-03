@@ -979,6 +979,12 @@ function flapTails(r, t, speed) {
       const wave = Math.sin(t * (9.5 + sp * 4.5) + ph) * (0.11 + sp * 0.14);
       const sway = Math.sin(t * 6.5 + ph) * (0.06 + sp * 0.08) + side * (0.06 + sp * 0.12);
       m.rotation.set(-lift + wave, baseY + side * sp * 0.14, sway);
+    } else if (kind === 'bandana') {
+      // Quick snappy street bandana flutter
+      const lift = (u.baseX || 0.5) + sp * 0.72;
+      const wave = Math.sin(t * (18 + sp * 6) + ph) * (0.18 + sp * 0.16);
+      const sway = Math.sin(t * 13 + ph) * 0.16 + side * 0.15;
+      m.rotation.set(-lift + wave, 0, sway);
     }
   }
 }
