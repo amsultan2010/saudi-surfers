@@ -1179,6 +1179,13 @@ function lmRafal() {
     P.cyl(0.45, 1.35, 34, 10, 0xf8fbff, { x: W / 2 - 1.2, y: hRight + H * 0.12 + 16 })
   );
 
+  // Signature Burj Rafal luminous crimson-magenta crown ridge & spire beacon
+  glowParts.push(
+    P.box(slopeLen + 0.8, 1.5, D + 2.9, 0xff3b82, { y: slopeMidY + 2.6, rz: slopeAng }),
+    P.box(1.2, H * 0.16, 5.2, 0xff4c90, { x: W / 2 + 0.6, y: hRight + H * 0.05 }),
+    P.sph(1.6, 0xff7aae, { x: W / 2 - 1.2, y: hRight + H * 0.12 + 33.5 }, 10, 8)
+  );
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0xff3b82)));
 
