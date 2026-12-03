@@ -605,15 +605,17 @@ const SHOPS = [
   ['كنافة', 'KUNAFA'], ['مخبز', 'BAKERY'], ['مطعم', 'RESTAURANT'], ['عصير', 'JUICE']
 ];
 const WALLS = [
-  { wall: '#f6c48a', trim: '#d9894a', dark: '#b8693a' },
-  { wall: '#ef8d68', trim: '#c95f43', dark: '#9e4530' },
-  { wall: '#fbe3bd', trim: '#dcae70', dark: '#b78845' },
-  { wall: '#f6a6a0', trim: '#d57471', dark: '#a95250' },
-  { wall: '#ffd27a', trim: '#e59f2e', dark: '#b8781a' },
-  { wall: '#f3b37c', trim: '#c97c47', dark: '#9c5a2e' },
-  { wall: '#a8dccf', trim: '#5fb3a1', dark: '#3c8a79' }
+  { wall: '#f2c894', trim: '#d48d4e', dark: '#9e5d2c', shutter: '#1d8a7e' }, // Najdi limestone gold
+  { wall: '#e88762', trim: '#c2573c', dark: '#8c3724', shutter: '#2a6f97' }, // Terracotta clay
+  { wall: '#f7e2be', trim: '#d5a86c', dark: '#a67a3e', shutter: '#c0392b' }, // Diriyah cream mudbrick
+  { wall: '#f09e94', trim: '#c96862', dark: '#944340', shutter: '#1b7a5e' }, // Rose sandstone
+  { wall: '#f7cb72', trim: '#d99326', dark: '#9e6412', shutter: '#1d5fa3' }, // Warm saffron ochre
+  { wall: '#e8ad76', trim: '#bf753f', dark: '#8c4e22', shutter: '#0d8a4a' }, // Salmani honey stone
+  { wall: '#95cfc4', trim: '#4b9e8f', dark: '#2d7064', shutter: '#c84b31' }, // Desert teal plaster
+  { wall: '#ecd4b0', trim: '#c4945e', dark: '#8f6336', shutter: '#8e3b96' }  // Warm ivory limestone
 ];
-const SIGN_COLS = ['#0b8a4a', '#1d6fd1', '#e53935', '#7b3fbf', '#ff8f00', '#00897b'];
+const SIGN_COLS = ['#0b8a4a', '#1667c9', '#d92f2b', '#7b3fbf', '#e67e00', '#007d73'];
+
 function facadeTexture(wM, hM, pal, shop, style) {
   const W = 512, H = 512, AH = 448;
   return canvasTex(W, H, (g) => {
