@@ -573,6 +573,26 @@ function makeModernShop(seed) {
     const rz = -d / 2 + 0.8 + i * (d - 1.6) / (nRibs - 1);
     solid.push(P.box(0.32, h - 4.8, 0.24, trim, { x: fx - 0.1, y: 4.8 + (h - 4.8) / 2, z: rz }));
   }
+  // ground floor recessed glass storefront + warm interior glow + bronze mullions
+  const gw = d * 0.82;
+  solid.push(
+    P.box(0.24, 3.8, gw, glass, { x: fx - 0.04, y: 2.0 }),
+    P.box(0.26, 0.6, gw * 0.9, glassHi, { x: fx - 0.06, y: 3.1, rz: 0 }),
+    P.box(0.3, 0.18, gw + 0.3, dark, { x: fx - 0.08, y: 3.92 })
+  );
+  for (let k = -2; k <= 2; k++) solid.push(P.box(0.28, 3.8, 0.12, dark, { x: fx - 0.07, y: 2.0, z: k * (gw / 4.2) }));
+  glow.push(P.box(0.12, 0.22, gw * 0.86, 0xffe8a3, { x: fx - 0.14, y: 3.72 }));
+
+  // upper floor recessed glass ribbon + bronze perforated mashrabiya screen
+  solid.push(P.box(0.22, 2.6, gw * 0.88, glass, { x: fx - 0.03, y: 6.5 }));
+  for (let k = -3; k <= 3; k++) {
+    solid.push(P.box(0.16, 2.55, 0.1, bronze, { x: fx - 0.22, y: 6.5, z: k * (gw * 0.12) }));
+  }
+  solid.push(P.box(0.34, 0.14, gw * 0.92, bronze, { x: fx - 0.18, y: 5.15 }), P.box(0.34, 0.14, gw * 0.92, bronze, { x: fx - 0.18, y: 7.85 }));
+
+  // sleek cantilevered dark-bronze canopy over entrance
+  solid.push(P.box(1.45, 0.22, gw + 0.5, dark, { x: fx - 0.72, y: 4.18 }), P.box(1.5, 0.08, gw + 0.56, bronze, { x: fx - 0.72, y: 4.3 }));
+
   const g = new THREE.Group();
   g.add(new THREE.Mesh(merge(solid), MAT.toon));
   g.userData = { len: d, w };
