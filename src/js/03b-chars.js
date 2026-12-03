@@ -818,17 +818,34 @@ function makeFalcon() {
     body.push(P.sph(0.022, dark, { x: col * 0.068, y: -0.11 - row * 0.035, z: -0.24 + row * 0.11, sz: 0.45 }, 6, 4));
   }
   g.add(new THREE.Mesh(merge(body), MAT.toon));
+
+  // Multi-layered jointed wings (preserves userData wL, wR, wL2, wR2 for 07-player.js flapping)
   const wing = (side) => {
-    const inner = new THREE.Group(); inner.position.set(side * 0.2, 0.1, -0.08); g.add(inner);
-    const ip = [P.box(0.6, 0.06, 0.48, brown, { x: side * 0.3 })];
-    for (let k = 0; k < 5; k++) ip.push(P.box(0.13, 0.025, 0.42, k % 2 ? dark : brown, { x: side * (0.08 + k * 0.12), y: -0.03, z: 0.3, rx: 0.05 }));
-    inner.add(new THREE.Mesh(merge(ip), MAT.toon));
-    const outer = new THREE.Group(); outer.position.x = side * 0.6; inner.add(outer);
-    const op = [P.box(0.5, 0.05, 0.4, brown, { x: side * 0.25 })];
+    const inner = new THREE.Group(); inner.position.set(side * 0.20, 0.10, -0.08); g.add(inner);
+    const ip = [
+      // Sculpted leading edge & upper wing coverts + warm cream underwing
+      P.box(0.64, 0.068, 0.46, brown, { x: side * 0.32 }),
+      P.box(0.62, 0.032, 0.40, cream, { x: side * 0.31, y: -0.034, z: 0.02 }),
+      P.cyl(0.042, 0.034, 0.64, 10, dark, { x: side * 0.32, y: 0.01, z: -0.21, rz: Math.PI / 2 })
+    ];
+    // 6 layered secondary flight feathers
     for (let k = 0; k < 6; k++) {
-      const f = new THREE.BoxGeometry(0.1, 0.022, 0.58); f.translate(0, 0, 0.26);
-      xf(f, { ry: side * (0.35 + k * 0.14) }); xf(f, { x: side * (0.3 + k * 0.05), y: -0.02, z: 0.0 });
-      op.push(tint(f, k % 2 ? dark : 0x6b4426));
+      ip.push(P.box(0.115, 0.024, 0.48, k % 2 ? dark : russet, { x: side * (0.06 + k * 0.108), y: -0.025 + k * 0.003, z: 0.31, rx: 0.05 }));
+    }
+    inner.add(new THREE.Mesh(merge(ip), MAT.toon));
+
+    const outer = new THREE.Group(); outer.position.x = side * 0.62; inner.add(outer);
+    const op = [
+      P.box(0.50, 0.052, 0.36, russet, { x: side * 0.24 }),
+      P.cyl(0.032, 0.02, 0.50, 10, dark, { x: side * 0.24, y: 0.005, z: -0.17, rz: Math.PI / 2 })
+    ];
+    // 7 splayed, stepped falcon primary wingtip feathers
+    for (let k = 0; k < 7; k++) {
+      const flen = 0.64 - k * 0.035;
+      const f = new THREE.BoxGeometry(0.092, 0.022, flen); f.translate(0, 0, flen * 0.46);
+      xf(f, { ry: side * (0.28 + k * 0.145) });
+      xf(f, { x: side * (0.26 + k * 0.052), y: -0.015 + k * 0.004, z: -0.02 - k * 0.018 });
+      op.push(tint(f, k % 2 ? dark : 0x623c1f));
     }
     outer.add(new THREE.Mesh(merge(op), MAT.toon));
     return { inner, outer };
