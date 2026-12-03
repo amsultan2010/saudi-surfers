@@ -59,6 +59,11 @@ function charMats() {
   ghutTex.repeat.set(2, 2);
   CHAR_MAT.ghutra = new THREE.MeshToonMaterial({ map: ghutTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
 
+  // Gleaming gold zari embroidery & royal brass accents
+  CHAR_MAT.gold = new THREE.MeshToonMaterial({
+    color: 0xe8ba30, emissive: 0x452b00, emissiveIntensity: 0.28, gradientMap: TOON_GRAD, side: THREE.DoubleSide
+  });
+
   return CHAR_MAT;
 }
 
