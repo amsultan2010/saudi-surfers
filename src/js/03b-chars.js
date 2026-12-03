@@ -5,6 +5,48 @@ const OUTFITS = [
   { id: 'bisht', name: 'Diriyah Bisht', ar: 'بشت الدرعية', accent: '#d4a017' }
 ];
 
+const CHAR_MAT = {};
+function charMats() {
+  if (CHAR_MAT.ready) return CHAR_MAT;
+  CHAR_MAT.ready = true;
+  // Crisp high-res traditional Saudi red-and-white checkered shemagh weave
+  const shemTex = canvasTex(256, 256, (g, W, H) => {
+    g.fillStyle = '#fdfcf9';
+    g.fillRect(0, 0, W, H);
+    // Fine cotton twill background
+    g.fillStyle = 'rgba(200,32,50,0.08)';
+    for (let i = 0; i < W; i += 4) g.fillRect(i, 0, 1, H);
+    const step = 32;
+    for (let y = 0; y < H; y += step) {
+      for (let x = 0; x < W; x += step) {
+        // Woven crimson grid bands
+        g.fillStyle = '#cf182c';
+        g.fillRect(x + 12, y, 8, step);
+        g.fillRect(x, y + 12, step, 8);
+        // Inner white thread cross-checks for authentic shemagh houndstooth look
+        g.fillStyle = '#ffffff';
+        g.fillRect(x + 14, y + 4, 4, 4);
+        g.fillRect(x + 14, y + 24, 4, 4);
+        g.fillRect(x + 4, y + 14, 4, 4);
+        g.fillRect(x + 24, y + 14, 4, 4);
+        // Deep red intersection knots
+        g.fillStyle = '#a81022';
+        g.fillRect(x + 11, y + 11, 10, 10);
+        g.fillStyle = '#e02438';
+        g.fillRect(x + 13, y + 13, 6, 6);
+        // Subtle corner red flecks
+        g.fillStyle = '#cf182c';
+        g.fillRect(x + 3, y + 3, 4, 4);
+        g.fillRect(x + 25, y + 25, 4, 4);
+      }
+    }
+  });
+  shemTex.repeat.set(2.5, 2.5);
+  CHAR_MAT.shemagh = new THREE.MeshToonMaterial({ map: shemTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
+
+  return CHAR_MAT;
+}
+
 const limb = (r0, r1, len, col, seg = 20) => [P.cyl(r1, r0, len, seg, col, { y: -len / 2 }), P.sph(r0, col, { y: 0 }, seg, 14), P.sph(r1, col, { y: -len }, seg, 14)];
 const lathe = (pts, col, t, seg = 36) => { if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse(); return P.geo(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), col, t); };
 function handParts(r, skin, side, y, glove) {
