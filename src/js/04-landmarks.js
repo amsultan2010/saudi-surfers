@@ -913,11 +913,14 @@ function crystalTower(H, R, sides, twist, col, crownCol) {
   return g;
 }
 
-function texBox(w, h, d, tex, rx, ry, shin = 30) {
+function texBox(w, h, d, tex, rx, ry, shin = 75) {
   const t = tex.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshPhongMaterial({ map: t, shininess: shin, specular: 0x444444 }));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshPhongMaterial({
+    map: t, shininess: shin, specular: 0xd8ecff, emissive: 0x1b3656, emissiveIntensity: 0.24, fog: false
+  }));
   m.position.y = h / 2; return m;
 }
+
 function lmKAFD() {
   const g = new THREE.Group();
   // PIF tower: chamfered prism with diamond tracery and a tapering crown
