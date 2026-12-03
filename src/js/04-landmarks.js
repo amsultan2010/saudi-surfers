@@ -267,6 +267,34 @@ function getKafdLatticeTex() {
   });
 }
 
+function getLibraryTex() {
+  return lmTex('library', 512, 512, (g, W, H) => {
+    // deep sapphire glass interior with warm golden gallery glow
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#2a5684'); gr.addColorStop(0.6, '#396f9c'); gr.addColorStop(1, '#6f5f42');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 32) { g.fillStyle = 'rgba(255,222,150,0.22)'; g.fillRect(0, y + 18, W, 10); }
+    // iconic King Fahd National Library crisp white diamond tensile sails
+    const s = 128;
+    for (let r = -1; r <= 4; r++) {
+      for (let c = -1; c <= 4; c++) {
+        const cx = c * s + (r % 2 ? s / 2 : 0), cy = r * (s / 2);
+        // subtle shadow behind sail
+        g.fillStyle = 'rgba(12,26,44,0.35)';
+        g.beginPath(); g.moveTo(cx, cy - 42); g.lineTo(cx + 50, cy + 4); g.lineTo(cx, cy + 50); g.lineTo(cx - 50, cy + 4); g.closePath(); g.fill();
+        // upper sunlit half of diamond sail
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.moveTo(cx, cy - 46); g.lineTo(cx + 48, cy); g.lineTo(cx - 48, cy); g.closePath(); g.fill();
+        // lower warm-cream half of diamond sail
+        g.fillStyle = '#ece6da';
+        g.beginPath(); g.moveTo(cx - 48, cy); g.lineTo(cx + 48, cy); g.lineTo(cx, cy + 46); g.closePath(); g.fill();
+        // tensile cable tie-back node
+        g.fillStyle = '#b9c6d4'; g.beginPath(); g.arc(cx, cy, 4.5, 0, TAU); g.fill();
+      }
+    }
+  });
+}
+
 function lmKingdom() {
   const g = new THREE.Group();
   const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
