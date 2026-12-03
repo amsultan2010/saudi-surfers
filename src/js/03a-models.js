@@ -152,6 +152,33 @@ function carDetailGeo(L, y0, top, lc, ld) {
   }
   return merge(u);
 }
+
+/* ---------- NEW Open-top Freight / Cargo railcar builder (IDs 7, 8, 9) ---------- */
+function freightShellGeo(L, y0, top) {
+  const W = DIM.TRAIN_W, wallT = 0.18, h = top - y0;
+  const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], TOP = [0.25, 0.375, 0, 0.5];
+  const parts = [];
+  // Left & right corrugated walls
+  for (const sx of [-1, 1]) {
+    const wall = new THREE.BoxGeometry(wallT, h, L - 0.08);
+    remapUV(wall, [SIDE, SIDE, TOP, TOP, FRONT, FRONT]);
+    wall.translate(sx * (W / 2 - wallT / 2), y0 + h / 2, -L / 2);
+    parts.push(wall);
+  }
+  // Front & rear corrugated end walls
+  for (const sz of [-0.10, -L + 0.10]) {
+    const endW = new THREE.BoxGeometry(W - wallT * 1.9, h, 0.20);
+    remapUV(endW, [FRONT, FRONT, TOP, TOP, FRONT, FRONT]);
+    endW.translate(0, y0 + h / 2, sz);
+    parts.push(endW);
+  }
+  // Recessed inner cargo floor bed (visible if glimpsed through gaps)
+  const floor = new THREE.BoxGeometry(W - wallT * 2, 0.24, L - 0.4);
+  remapUV(floor, [TOP, TOP, TOP, TOP, TOP, TOP]);
+  floor.translate(0, top - 0.55, -L / 2);
+  parts.push(floor);
+  return merge(parts);
+}
 function buildSharedGeos() {
   const L = DIM.CAR_L, y0 = 0.45, top = 3.1;
   const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
