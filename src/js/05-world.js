@@ -353,15 +353,18 @@ function updateWorld(dt, ps, behind = 14) {
   for (const m of WORLD.marks) {
     if (!m.g.visible) continue;
     if (!m.announced && ps > m.s - 150) { m.announced = true; WS.landmarksPassed++; if (window.onLandmark) onLandmark(m.info); }
-    if (m.s < ps - 300) { m.g.visible = false; m.s = -1e9; }
+    if (m.s < ps - 320) { m.g.visible = false; m.s = -1e9; }
   }
   if (WORLD.kafdStation.visible && WORLD.kafdS < ps - 150) WORLD.kafdStation.visible = false;
-  if (WS.nextMark < ps + 1400) placeNextMark();
+  if (WS.nextMark < ps + 1500) placeNextMark();
+
+  updateParticles(dt);
+
   sky.position.copy(camera.position);
   for (const c of WORLD.clouds) c.c.position.set(camera.position.x + c.x, c.y, camera.position.z - c.d);
-  const fx = PL && PL.x || 0, fz = -(ps + 12);
+  const fx = PL && PL.x || 0, fz = -(ps + 14);
   sunLight.target.position.set(fx * 0.5, 0, fz);
-  sunLight.position.set(fx * 0.5 - ENV.sunDir.x * -100, ENV.sunDir.y * 100, fz - ENV.sunDir.z * -100);
+  sunLight.position.set(fx * 0.5 - ENV.sunDir.x * -95, ENV.sunDir.y * 95, fz - ENV.sunDir.z * -95);
 }
 function nextMarkInfo(ps) {
   let best = null;
