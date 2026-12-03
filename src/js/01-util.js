@@ -167,6 +167,11 @@ function noise(g, w, h, n, colors, a0 = 0.5, s0 = 1, s1 = 3) {
   }
   g.globalAlpha = 1;
 }
+function fillLinearGrad(g, x0, y0, x1, y1, stops) {
+  const gr = g.createLinearGradient(x0, y0, x1, y1);
+  for (const [p, col] of stops) gr.addColorStop(p, col);
+  return gr;
+}
 // Box with UVs scaled to real metres so a repeating facade texture keeps its window size.
 function boxScaledUV(w, h, d, unitX, unitY) {
   const g = new THREE.BoxGeometry(w, h, d);
