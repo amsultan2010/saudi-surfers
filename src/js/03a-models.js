@@ -564,6 +564,32 @@ function makeBarrier(type) {
   return g;
 }
 
+/* ---------- NEW Hoverboards ---------- */
+function makeHoverboard(boardId = 'sadu') {
+  const id = MAT.board[boardId] ? boardId : 'sadu';
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(GEO.boardDeck, MAT.board[id]));
+  g.add(new THREE.Mesh(GEO.boardTrim[id], MAT.toon));
+
+  // Glowing underside thruster cores + soft additive hover glow halos
+  const coreCol = id === 'falcon' ? 0x52ff9a : id === 'metro' ? 0x67e8f9 : 0xffd25a;
+  const glowMat = id === 'falcon' ? MAT.glowGreen : id === 'metro' ? MAT.glowCyan : MAT.glowAmber;
+  const coreMat = new THREE.MeshBasicMaterial({ color: coreCol });
+  g.add(new THREE.Mesh(GEO.thrusterCore, coreMat));
+
+  const thrusters = [];
+  for (const tz of [-0.40, 0.40]) {
+    const sp = new THREE.Sprite(glowMat);
+    sp.scale.set(0.68, 0.68, 1);
+    sp.position.set(0, -0.14, tz);
+    g.add(sp);
+    thrusters.push(sp);
+  }
+  g.userData.boardId = id;
+  g.userData.thrusters = thrusters;
+  return g;
+}
+
 /* pickups */
 function makePickupMesh(type) {
   const g = new THREE.Group();
