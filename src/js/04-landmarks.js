@@ -1001,6 +1001,22 @@ function lmKAFD() {
   );
   glowCyan.push(P.box(32.8, 1.2, 30.8, 0x4ef4ff, { x: -44, y: 235.6, z: 24 }));
 
+  // 4. SLOPED CRYSTALLINE WEDGE TOWER (teal-azure faceted glass with triangular sun-shade fins)
+  const wH1 = 215, wH2 = 158;
+  const wedge = new THREE.Shape();
+  wedge.moveTo(-16, 0); wedge.lineTo(16, 0); wedge.lineTo(16, wH1); wedge.lineTo(-16, wH2); wedge.closePath();
+  let wg = new THREE.ExtrudeGeometry(wedge, { depth: 28, bevelEnabled: false });
+  wg.translate(0, 0, -14);
+  wg = flatGeo(wg);
+  const wp = wg.attributes.position, wuv = wg.attributes.uv;
+  for (let i = 0; i < wp.count; i++) wuv.setXY(i, (wp.getX(i) + 16) / 16, wp.getY(i) / 36);
+  const wMesh = new THREE.Mesh(wg, lmGlassMat('kafdWedge', getKafdFacetTex('kafdTeal', '#1e8a9c', '#82e4ef', '#e8fcff'), { shininess: 100 }));
+  wMesh.position.set(42, 0, 42);
+  g.add(wMesh);
+  const wSlopeL = Math.hypot(33, wH1 - wH2), wAng = Math.atan2(wH1 - wH2, 32);
+  arch.push(P.box(wSlopeL, 2.8, 30, 0xf2f8fc, { x: 42, y: (wH1 + wH2) * 0.5 + 1.2, z: 42, rz: wAng }));
+  glowCyan.push(P.box(wSlopeL + 0.6, 1.3, 30.8, 0x52f2ff, { x: 42, y: (wH1 + wH2) * 0.5 + 2.7, z: 42, rz: wAng }));
+
   g.add(new THREE.Mesh(merge(arch), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowCyan), lmAccentMat(0x4ef4ff)));
   g.add(new THREE.Mesh(merge(glowGold), lmAccentMat(0xffd858)));
