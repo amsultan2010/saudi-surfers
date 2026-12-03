@@ -80,6 +80,60 @@ function pushBogies(u, L, springCol = 0xff9a1f, heavy = false) {
   }
 }
 
+/* ---------- Authentic Riyadh Metro sculpted aerodynamic body & nose helpers ---------- */
+function metroWidthScale(ny) {
+  let s = 1.0;
+  // Subtle lower aerodynamic skirt tuck
+  if (ny < 0.14) {
+    const t = (0.14 - ny) / 0.14;
+    s -= 0.045 * t * t;
+  }
+  // Smooth curved upper shoulders rounding into sleek Riyadh Metro roofline
+  if (ny > 0.72) {
+    const t = (ny - 0.72) / 0.28;
+    s -= 0.145 * Math.pow(t, 2.0);
+  }
+  return s;
+}
+
+function metroNoseRake(ny) {
+  // Raked curved bullet nose profile (ny=0 bottom skirt, ny=1 roof brow)
+  // Stays within +0.16 at lower bumper chin and rakes back to -0.50 at curved roof brow
+  if (ny <= 0.16) {
+    const t = (0.16 - ny) / 0.16;
+    return 0.16 - 0.10 * Math.pow(t, 1.8);
+  }
+  const t = (ny - 0.16) / 0.84;
+  return 0.16 - 0.50 * t - 0.16 * t * t * t;
+}
+
+function metroNosePoint(nx, ny, f, L, y0, top, zPush = 0) {
+  const H = top - y0;
+  const endTaper = 1 - 0.085 * (0.28 + 0.72 * ny);
+  const x = nx * (DIM.TRAIN_W * 0.5) * metroWidthScale(ny) * endTaper;
+  let y = y0 + ny * H;
+  if (ny > 0.85) y += 0.03 * (1 - nx * nx) * ((ny - 0.85) / 0.15);
+  const bulge = 0.055 * (1 - nx * nx) - 0.055;
+  const zOff = metroNoseRake(ny) + bulge + zPush;
+  const z = f > 0 ? zOff : -L - zOff;
+  return { x, y, z };
+}
+
+function metroOrientedBar(a, b, w, thick, col) {
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+  const len = Math.hypot(dx, dy, dz);
+  const g = tint(new THREE.BoxGeometry(w, len, thick), col);
+  const dir = new THREE.Vector3(dx, dy, dz).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, (a.z + b.z) * 0.5),
+    q,
+    new THREE.Vector3(1, 1, 1)
+  );
+  g.applyMatrix4(m);
+  return g;
+}
+
 /* ---------- Upgraded Riyadh Metro car details ---------- */
 function carDetailGeo(L, y0, top, lc, ld) {
   const u = [];
