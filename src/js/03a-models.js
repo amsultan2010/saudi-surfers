@@ -13,6 +13,12 @@ function buildBaseMaterials() {
   MAT.lamb = lambVC();
   MAT.train = {};
   for (const L of LINES) MAT.train[L.id] = new THREE.MeshToonMaterial({ map: TEX.train[L.id], gradientMap: TOON_GRAD });
+  MAT.freight = {};
+  for (const F of FREIGHT_STYLES) MAT.freight[F.id] = new THREE.MeshToonMaterial({ map: TEX.freight[F.id], gradientMap: TOON_GRAD });
+  MAT.crate = new THREE.MeshToonMaterial({ map: TEX.crate, gradientMap: TOON_GRAD });
+  MAT.rampDeck = new THREE.MeshToonMaterial({ map: TEX.rampDeck, gradientMap: TOON_GRAD });
+  MAT.board = {};
+  for (const B of HOVERBOARDS) MAT.board[B.id] = new THREE.MeshToonMaterial({ map: TEX.board[B.id], gradientMap: TOON_GRAD });
   MAT.coin = new THREE.MeshToonMaterial({ map: TEX.coin, gradientMap: TOON_GRAD, emissive: 0x6a3a00, emissiveIntensity: 0.6 });
   MAT.lowBoard = new THREE.MeshToonMaterial({ map: TEX.lowBoard, gradientMap: TOON_GRAD });
   MAT.stripeYK = new THREE.MeshToonMaterial({ map: TEX.stripeYK, gradientMap: TOON_GRAD });
