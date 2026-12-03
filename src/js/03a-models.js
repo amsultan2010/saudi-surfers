@@ -407,6 +407,13 @@ function buildSharedGeos() {
     P.cyl(0.055, 0.055, 0.04, 12, 0xffffff, { x: 0.95, y: 1.20, z: 0.055, rx: Math.PI / 2 })
   ]);
 
+  // Open-top freight railcar geometries (IDs 7, 8, 9 — same DIM.CAR_L x DIM.TRAIN_W x DIM.ROOF footprint)
+  const fTop = 3.28;
+  GEO.freightShell = freightShellGeo(L, 0.56, fTop);
+  GEO.freightUnder = {};
+  for (const F of FREIGHT_STYLES) GEO.freightUnder[F.id] = freightDetailGeo(L, 0.56, fTop, F);
+  GEO.freightCrates = freightCratesGeo(L, fTop);
+
   const ang = Math.atan2(DIM.ROOF, DIM.RAMP_L), hyp = Math.hypot(DIM.ROOF, DIM.RAMP_L);
   GEO.ramp = merge([
     P.box(2.4, 0.22, hyp, 0x9a6a3e, { y: DIM.ROOF / 2 - 0.08, z: -DIM.RAMP_L / 2, rx: ang }),
