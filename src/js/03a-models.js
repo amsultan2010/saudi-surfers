@@ -55,6 +55,29 @@ function roofDome(w, len, h, col, y, z) {
   g.rotateX(Math.PI / 2); g.scale(1, h / (w / 2), 1); g.translate(0, y, z);
   return tint(g, col);
 }
+
+/* ---------- Shared wheel bogie & underframe builder (used by both Metro and Freight cars) ---------- */
+function pushBogies(u, L, springCol = 0xff9a1f, heavy = false) {
+  u.push(P.box(2.08, 0.42, L - 0.9, 0x2a2d38, { y: 0.28, z: -L / 2 }));
+  for (const zb of [-2.15, -L + 2.15]) {
+    u.push(P.box(2.18, 0.30, 2.55, 0x383d4a, { y: 0.42, z: zb }));
+    if (heavy) {
+      u.push(P.box(2.32, 0.14, 2.75, 0x252933, { y: 0.44, z: zb }));
+    }
+    for (const x of [-0.98, 0.98]) {
+      for (const dz of [-0.55, 0.55]) u.push(P.cyl(0.085, 0.085, 0.28, 10, springCol, { x, y: 0.54, z: zb + dz }));
+    }
+    for (const dz of [-0.78, 0.78]) {
+      u.push(P.cyl(0.32, 0.32, 2.30, 20, 0x1e212a, { y: 0.32, z: zb + dz, rz: Math.PI / 2 }));
+      for (const x of [-1.16, 1.16]) {
+        u.push(
+          P.cyl(0.21, 0.21, 0.05, 18, 0xc3cbd6, { x, y: 0.32, z: zb + dz, rz: Math.PI / 2 }),
+          P.cyl(0.07, 0.07, 0.07, 10, 0x4b5160, { x: x * 1.02, y: 0.32, z: zb + dz, rz: Math.PI / 2 })
+        );
+      }
+    }
+  }
+}
 /* metro car details: rounded corners, headlights, wipers, couplers, bogies, roof units, gangway */
 function carDetailGeo(L, y0, top, lc, ld) {
   const u = [
