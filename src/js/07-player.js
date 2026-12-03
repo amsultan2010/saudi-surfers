@@ -138,6 +138,31 @@ function activateHoverboard() {
   if (typeof hudFlash === 'function') hudFlash('HOVERBOARD!');
   return true;
 }
+function clearObstaclesAhead(range = 26) {
+  OBJ.trains = OBJ.trains.filter((t) => {
+    if (t.s <= PL.s + range && t.s + t.len >= PL.s - 2) {
+      emitFX(LX(t.lane), DIM.ROOF * 0.5, -Math.max(t.s, PL.s + 2), 0x38bdf8, 12, 'shield');
+      for (const c of t.cars) releaseCar(t.line, c);
+      return false;
+    }
+    return true;
+  });
+  OBJ.ramps = OBJ.ramps.filter((r) => {
+    if (r.s <= PL.s + range && r.s + DIM.RAMP_L >= PL.s - 2) {
+      r.mesh.visible = false; POOL.ramps.push(r.mesh);
+      return false;
+    }
+    return true;
+  });
+  OBJ.barriers = OBJ.barriers.filter((b) => {
+    if (b.s >= PL.s - 3 && b.s <= PL.s + range) {
+      emitFX(LX(b.lane), 1.1, -b.s, 0xffd21f, 10, 'shield');
+      b.mesh.visible = false; (b.type === 'low' ? POOL.low : POOL.high).push(b.mesh);
+      return false;
+    }
+    return true;
+  });
+}
 
 /* actions */
 function act(a) {
