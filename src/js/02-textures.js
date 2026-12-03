@@ -831,11 +831,11 @@ function buildRoadTextures() {
   // Kingdom Centre: silver glass reflecting the sky, darker toward the base
   TEX.kingdom = canvasTex(512, 1024, (g, W, H) => {
     const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#dfe9f2'); gr.addColorStop(0.3, '#b9cbdc'); gr.addColorStop(0.55, '#f0d3b0'); gr.addColorStop(0.75, '#8fa6bd'); gr.addColorStop(1, '#4f6278');
+    gr.addColorStop(0, '#e3eef8'); gr.addColorStop(0.3, '#bdd1e4'); gr.addColorStop(0.55, '#f2d6b3'); gr.addColorStop(0.75, '#8fa6bd'); gr.addColorStop(1, '#4f6278');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    const gx = g.createLinearGradient(0, 0, W, 0); gx.addColorStop(0, 'rgba(40,60,90,.35)'); gx.addColorStop(0.45, 'rgba(255,255,255,.18)'); gx.addColorStop(0.55, 'rgba(255,255,255,.32)'); gx.addColorStop(1, 'rgba(40,60,90,.4)');
+    const gx = g.createLinearGradient(0, 0, W, 0); gx.addColorStop(0, 'rgba(40,60,90,.35)'); gx.addColorStop(0.45, 'rgba(255,255,255,.2)'); gx.addColorStop(0.55, 'rgba(255,255,255,.35)'); gx.addColorStop(1, 'rgba(40,60,90,.4)');
     g.fillStyle = gx; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,255,255,.22)'; for (let x = 0; x < W; x += 8) g.fillRect(x, 0, 1, H);
+    g.fillStyle = 'rgba(255,255,255,.24)'; for (let x = 0; x < W; x += 8) g.fillRect(x, 0, 1, H);
     g.fillStyle = 'rgba(30,40,60,.18)'; for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 1);
   });
   // Al Faisaliah: horizontal aluminium louvres with big X braces on each face (one face per quarter)
