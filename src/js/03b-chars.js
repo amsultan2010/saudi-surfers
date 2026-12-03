@@ -291,31 +291,98 @@ function eyeParts(x, y, z, iris, s = 1, side = 1) {
   ];
 }
 
+function sculptedHeadBase(skin, opts = {}) {
+  const rad = opts.rad || 0.285;
+  const chinTaper = opts.chinTaper == null ? 0.23 : opts.chinTaper;
+  const cheekFull = opts.cheekFull == null ? 0.015 : opts.cheekFull;
+  const jawSquare = opts.jawSquare || 0;
+  const sy = opts.sy || 1.07;
+  const g = new THREE.SphereGeometry(rad, 44, 34);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const nx = x / rad, ny = y / rad, nz = z / rad;
+    // Tapered appealing Subway Surfers chin (or stronger square jaw for guard)
+    if (ny < -0.1) {
+      const k = smooth(clamp((-ny - 0.1) / 0.9, 0, 1));
+      x *= 1 - chinTaper * k + jawSquare * Math.sin(k * Math.PI) * 0.12;
+      if (nz < 0) z -= 0.016 * k * Math.max(0, -nz);
+    }
+    // Rounded expressive cheeks on front-lower sides
+    if (nz < -0.15 && ny < 0.05 && ny > -0.62) {
+      const cx = Math.exp(-Math.pow((Math.abs(nx) - 0.56) / 0.28, 2));
+      const cy = Math.exp(-Math.pow((ny + 0.24) / 0.24, 2));
+      const bump = cheekFull * cx * cy * clamp(-nz, 0, 1);
+      x += Math.sign(x) * bump * 0.9;
+      z -= bump * 0.85;
+    }
+    // Subtle eye socket contour so large expressive eyes nest naturally
+    if (nz < -0.45 && ny > -0.06 && ny < 0.34) {
+      const ex = Math.exp(-Math.pow((Math.abs(nx) - 0.34) / 0.19, 2));
+      const ey = Math.exp(-Math.pow((ny - 0.12) / 0.17, 2));
+      z += 0.012 * ex * ey;
+    }
+    y *= sy;
+    pos.setXYZ(i, x, y + (opts.y || 0.245), z);
+  }
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+  const out = tint(g, skin);
+  const blushCol = new THREE.Color(opts.blush || 0xea8b68);
+  const chinSh = new THREE.Color(skin).multiplyScalar(0.86);
+  shadeVerts(out, (x, y, z, c) => {
+    const dy = (y - (opts.y || 0.245)) / (rad * sy);
+    const nx = x / rad, nz = z / rad;
+    // Soft rosy cheek blush baked seamlessly into vertices
+    if (opts.blush !== false && nz < -0.4) {
+      const bx = Math.exp(-Math.pow((Math.abs(nx) - 0.52) / 0.22, 2));
+      const by = Math.exp(-Math.pow((dy + 0.20) / 0.18, 2));
+      const w = bx * by * clamp(-nz - 0.35, 0, 1) * 0.42;
+      if (w > 0.01) c.lerp(blushCol, w);
+    }
+    // Gentle warm under-chin shading
+    if (dy < -0.62) {
+      const w = smooth(clamp((-dy - 0.62) / 0.38, 0, 1)) * 0.55;
+      c.lerp(chinSh, w);
+    }
+  });
+  return out;
+}
+
+function earParts(skin, xOff = 0.278, yOff = 0.232, s = 1) {
+  const inner = new THREE.Color(skin).multiplyScalar(0.80).getHex();
+  return [-1, 1].flatMap((side) => [
+    P.sph(0.064 * s, skin, { x: side * xOff, y: yOff, z: 0.01, sx: 0.48, sy: 1.15, sz: 0.85, rz: -side * 0.12 }, 18, 14),
+    P.tor(0.044 * s, 0.015 * s, 8, 18, Math.PI * 1.45, skin, { x: side * (xOff + 0.008 * s), y: yOff + 0.005 * s, z: 0.008, ry: side * Math.PI * 0.48, rz: -0.4 }),
+    P.sph(0.036 * s, inner, { x: side * (xOff + 0.012 * s), y: yOff - 0.004 * s, z: -0.005, sx: 0.36, sy: 0.95, sz: 0.72 }, 12, 10)
+  ]);
+}
+
 function runnerFaceParts(skin) {
+  const noseCol = new THREE.Color(skin).lerp(new THREE.Color(0xc47e52), 0.32).getHex();
   return [
-    P.cyl(0.082, 0.095, 0.14, 20, skin, { y: 0.03 }),
-    P.sph(0.285, skin, { y: 0.24, sy: 1.05 }, 40, 30),
-    // Ears with inner shadow
-    P.sph(0.064, skin, { x: -0.282, y: 0.225, sx: 0.54 }, 14, 10),
-    P.sph(0.064, skin, { x: 0.282, y: 0.225, sx: 0.54 }, 14, 10),
-    P.sph(0.036, 0xb6774d, { x: -0.296, y: 0.225, sx: 0.38 }, 10, 8),
-    P.sph(0.036, 0xb6774d, { x: 0.296, y: 0.225, sx: 0.38 }, 10, 8),
-    // Expressive eyes
-    ...eyeParts(-0.098, 0.268, -0.228, 0x52311a, 1.04),
-    ...eyeParts(0.098, 0.268, -0.228, 0x52311a, 1.04),
-    // Bold stylized eyebrows
-    P.box(0.115, 0.026, 0.024, 0x1e130d, { x: -0.102, y: 0.352, z: -0.256, rz: 0.14 }),
-    P.box(0.115, 0.026, 0.024, 0x1e130d, { x: 0.102, y: 0.352, z: -0.256, rz: -0.14 }),
-    // Sculpted nose
-    P.sph(0.044, 0xc38556, { y: 0.205, z: -0.282, sy: 1.18, sz: 0.88 }, 14, 12),
-    // Lively Subway Surfers smile with teeth flash
-    P.tor(0.065, 0.015, 8, 18, Math.PI, 0x7c2d20, { y: 0.142, z: -0.256, rz: Math.PI }),
-    P.box(0.095, 0.026, 0.016, 0xffffff, { y: 0.125, z: -0.26 }),
-    // Warm cheeks
-    P.sph(0.052, 0xe99d74, { x: -0.168, y: 0.185, z: -0.214, sz: 0.38 }, 10, 8),
-    P.sph(0.052, 0xe99d74, { x: 0.168, y: 0.185, z: -0.214, sz: 0.38 }, 10, 8)
+    // Smooth tapered neck blending cleanly into jaw & collar
+    sculptLathe([[0.095, -0.04], [0.082, 0.04], [0.092, 0.12]], skin, { y: 0 }, 24),
+    // High-poly sculpted cartoon head with tapered chin, soft cheeks & baked blush
+    sculptedHeadBase(skin, { rad: 0.286, y: 0.245, sy: 1.07, chinTaper: 0.23, cheekFull: 0.016 }),
+    // Sculpted ears with helix rim
+    ...earParts(skin, 0.276, 0.232, 1.0),
+    // Large glossy Subway Surfers eyes with twin catchlights & curved upper lash line
+    ...eyeParts(-0.095, 0.272, -0.228, 0x5c361c, 1.06, -1),
+    ...eyeParts(0.095, 0.272, -0.228, 0x5c361c, 1.06, 1),
+    // Expressive sculpted curved arched eyebrows (tapered tubes, not boxes)
+    tubeCurve([[-0.162, 0.342, -0.238], [-0.115, 0.364, -0.258], [-0.048, 0.354, -0.264]], 0.015, 0x1d120c, null, 14, 8, false, true),
+    tubeCurve([[0.162, 0.342, -0.238], [0.115, 0.364, -0.258], [0.048, 0.354, -0.264]], 0.015, 0x1d120c, null, 14, 8, false, true),
+    // Curved sculpted cartoon nose bridge & soft tip
+    tubeCurve([[0, 0.265, -0.262], [0, 0.224, -0.292], [0, 0.200, -0.285]], 0.022, noseCol, null, 12, 10, false, true),
+    P.sph(0.034, noseCol, { y: 0.206, z: -0.290, sx: 1.12, sy: 0.92, sz: 0.90 }, 16, 12),
+    // Confident lively Subway Surfers grin: curved mouth cavity, crisp upper teeth arc & lower lip
+    tubeCurve([[-0.072, 0.148, -0.250], [-0.032, 0.124, -0.268], [0.032, 0.124, -0.268], [0.072, 0.148, -0.250]], 0.013, 0x7a2b20, null, 16, 8, false, true),
+    tubeCurve([[-0.056, 0.140, -0.258], [0, 0.126, -0.273], [0.056, 0.140, -0.258]], 0.012, 0xffffff, null, 14, 8, false, true),
+    tubeCurve([[-0.044, 0.112, -0.260], [0, 0.106, -0.269], [0.044, 0.112, -0.260]], 0.0085, 0xb87650, null, 12, 6, false, true)
   ];
 }
+
 function buildRig(o) {
   const M = MAT.toon;
   const root = new THREE.Group();
