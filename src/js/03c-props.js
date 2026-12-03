@@ -457,6 +457,20 @@ function makeStreetBuilding(design) {
   }
   for (const sz of [-d * 0.32, d * 0.32]) det.push(P.box(0.75, 0.12, 0.14, wood, { x: fx - 0.3, y: h - 0.22, z: sz }));
 
+  // colorful striped shop awning with scalloped valance & iron struts
+  const aw = Math.min(d * 0.68, 9.2), na = 8;
+  const awCol = [0x0b9e4f, 0xe53935, 0x1d6fd1, 0xff8f00, 0x00897b][seed % 5];
+  for (let i = 0; i < na; i++) {
+    const az = -aw / 2 + (i + 0.5) * aw / na, segW = aw / na;
+    const b = new THREE.BoxGeometry(1.42, 0.09, segW);
+    xf(b, { rz: -0.38 }); xf(b, { x: fx - 0.64, y: 4.35, z: az });
+    det.push(tint(b, i % 2 ? 0xfffaf0 : awCol));
+    det.push(P.box(0.08, 0.24, segW * 0.96, i % 2 ? 0xfffaf0 : awCol, { x: fx - 1.3, y: 3.98, z: az }));
+  }
+  for (const sz of [-aw / 2 + 0.2, aw / 2 - 0.2]) {
+    det.push(P.box(1.15, 0.06, 0.06, iron, { x: fx - 0.58, y: 3.65, z: sz, rz: 0.45 }));
+  }
+
   g.add(new THREE.Mesh(merge(det), MAT.toon));
   g.userData = { len: d, w };
   return g;
