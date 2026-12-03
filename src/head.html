@@ -39,15 +39,15 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .o{color:#fff;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill}
 
-/* glossy buttons */
-.gbtn{border:0;border-radius:18px;padding:12px 28px 15px;font-size:26px;letter-spacing:.02em;text-transform:uppercase;position:relative;
-  box-shadow:0 6px 0 var(--edge),0 10px 18px rgba(0,0,0,.25);transition:transform .08s}
-.gbtn::after{content:"";position:absolute;left:8px;right:8px;top:5px;height:42%;border-radius:12px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.08));pointer-events:none}
-.gbtn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--edge)}
-.gbtn span{position:relative;z-index:1;color:#fff;-webkit-text-stroke:5px var(--edge);paint-order:stroke fill}
-.g-green{--edge:var(--green-edge);background:linear-gradient(var(--green),var(--green-deep))}
-.g-blue{--edge:var(--blue-edge);background:linear-gradient(var(--blue),var(--blue-deep))}
-.g-orange{--edge:#8a3d00;background:linear-gradient(#ffb43a,#f07800)}
+/* glossy chunky Subway Surfers buttons */
+.gbtn{border:2.5px solid var(--ink);border-radius:16px;padding:11px 28px 13px;font-size:25px;letter-spacing:.03em;text-transform:uppercase;position:relative;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.78),0 5px 0 var(--edge),0 9px 18px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s}
+.gbtn::after{content:"";position:absolute;left:7px;right:7px;top:4px;height:40%;border-radius:10px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.06));pointer-events:none}
+.gbtn:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.78),0 1px 0 var(--edge),0 3px 6px rgba(0,0,0,.25)}
+.gbtn span{position:relative;z-index:1;color:#fff;-webkit-text-stroke:4.5px var(--edge);paint-order:stroke fill}
+.g-green{--edge:var(--green-edge);background:linear-gradient(180deg,#7ee853 0%,var(--green) 48%,var(--green-deep) 100%)}
+.g-blue{--edge:var(--blue-edge);background:linear-gradient(180deg,var(--blue) 0%,var(--blue-mid) 52%,var(--blue-deep) 100%)}
+.g-orange{--edge:#7c3400;background:linear-gradient(180deg,#ffd15c 0%,#ff9e22 52%,#e86c00 100%)}
 
 /* HUD */
 #hud{position:absolute;inset:0;padding:inherit;box-sizing:border-box}
