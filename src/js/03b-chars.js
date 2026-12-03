@@ -962,8 +962,23 @@ function poseRig(r, phase, mode, t, k = 1) {
     set(r.torso, 0.03 + b * 0.02); set(r.head, 0, Math.sin(t * 0.8) * 0.28);
   }
 }
+
 function flapTails(r, t, speed) {
-  if (!r.tails) return;
-  const a = 0.4 + Math.min(1, speed / 25) * 0.7;
-  r.tails[0].rotation.set(-a + Math.sin(t * 17) * 0.2, 0, Math.sin(t * 11) * 0.15);
+  if (!r.tails || !r.tails.length) return;
+  const sp = Math.min(1, Math.max(0, speed) / 24);
+  for (let i = 0; i < r.tails.length; i++) {
+    const m = r.tails[i];
+    const u = m.userData || {};
+    const kind = u.kind || 'shemagh';
+    const ph = u.phase || i * 1.3;
+    const side = u.side || 0;
+    const baseY = u.baseY || 0;
+    if (kind === 'bisht') {
+      // Grand flowing Diriyah bisht cloak billow (negative rx streams backward toward +Z)
+      const lift = (u.baseX || 0.25) + sp * 0.62;
+      const wave = Math.sin(t * (9.5 + sp * 4.5) + ph) * (0.11 + sp * 0.14);
+      const sway = Math.sin(t * 6.5 + ph) * (0.06 + sp * 0.08) + side * (0.06 + sp * 0.12);
+      m.rotation.set(-lift + wave, baseY + side * sp * 0.14, sway);
+    }
+  }
 }
