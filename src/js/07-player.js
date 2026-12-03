@@ -193,12 +193,13 @@ function act(a) {
   } else if (a === 'down') {
     if (PL.pw.jetpack > 0) return;
     if (!PL.grounded) { PL.vy = Math.min(PL.vy, -34); PL.rollBuf = 0.35; SFX.roll(); }
-    else { PL.rolling = PHY.ROLL_T; SFX.roll(); }
+    else { PL.rolling = PHY.ROLL_T; SFX.roll(); emitFX(PL.x, PL.y + 0.15, -PL.s, 0xe8d0ad, 8, 'dust'); }
   }
 }
 function doJump() {
   PL.vy = PL.pw.sneakers > 0 ? PHY.SNEAK : PHY.JUMP; PL.grounded = false; PL.rolling = 0; PL.jumpBuf = 0;
   if (PL.pw.sneakers > 0) SFX.spring(); else SFX.jump();
+  emitFX(PL.x, PL.y + 0.08, -PL.s, PL.pw.sneakers > 0 ? 0x5fd23f : 0xf2dfc4, 8, 'dust');
 }
 function stumble(why) {
   if (PL.invulnT > 0) return;
