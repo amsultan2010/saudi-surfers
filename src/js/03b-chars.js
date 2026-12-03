@@ -121,6 +121,31 @@ function eyeParts(x, y, z, iris, s = 1) {
     P.tor(0.068 * s, 0.011 * s, 6, 16, Math.PI * 0.9, 0x1c120d, { x, y: y + 0.012 * s, z: z - 0.032 * s, rz: 0.15 })
   ];
 }
+function runnerFaceParts(skin) {
+  return [
+    P.cyl(0.082, 0.095, 0.14, 20, skin, { y: 0.03 }),
+    P.sph(0.285, skin, { y: 0.24, sy: 1.05 }, 40, 30),
+    // Ears with inner shadow
+    P.sph(0.064, skin, { x: -0.282, y: 0.225, sx: 0.54 }, 14, 10),
+    P.sph(0.064, skin, { x: 0.282, y: 0.225, sx: 0.54 }, 14, 10),
+    P.sph(0.036, 0xb6774d, { x: -0.296, y: 0.225, sx: 0.38 }, 10, 8),
+    P.sph(0.036, 0xb6774d, { x: 0.296, y: 0.225, sx: 0.38 }, 10, 8),
+    // Expressive eyes
+    ...eyeParts(-0.098, 0.268, -0.228, 0x52311a, 1.04),
+    ...eyeParts(0.098, 0.268, -0.228, 0x52311a, 1.04),
+    // Bold stylized eyebrows
+    P.box(0.115, 0.026, 0.024, 0x1e130d, { x: -0.102, y: 0.352, z: -0.256, rz: 0.14 }),
+    P.box(0.115, 0.026, 0.024, 0x1e130d, { x: 0.102, y: 0.352, z: -0.256, rz: -0.14 }),
+    // Sculpted nose
+    P.sph(0.044, 0xc38556, { y: 0.205, z: -0.282, sy: 1.18, sz: 0.88 }, 14, 12),
+    // Lively Subway Surfers smile with teeth flash
+    P.tor(0.065, 0.015, 8, 18, Math.PI, 0x7c2d20, { y: 0.142, z: -0.256, rz: Math.PI }),
+    P.box(0.095, 0.026, 0.016, 0xffffff, { y: 0.125, z: -0.26 }),
+    // Warm cheeks
+    P.sph(0.052, 0xe99d74, { x: -0.168, y: 0.185, z: -0.214, sz: 0.38 }, 10, 8),
+    P.sph(0.052, 0xe99d74, { x: 0.168, y: 0.185, z: -0.214, sz: 0.38 }, 10, 8)
+  ];
+}
 function buildRig(o) {
   const M = MAT.toon;
   const root = new THREE.Group();
