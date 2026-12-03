@@ -1042,6 +1042,11 @@ function lmKAFD() {
   );
   glowGold.push(P.tor(17.6, 0.8, 6, 28, TAU, 0xffe066, { x: -36, y: 178, z: -48, rx: Math.PI / 2 }));
 
+  // 7. SIGNATURE KAFD ELEVATED GLASS SKYWALKS linking the towers!
+  addSkywalk(0, 0, -44, 24, 92);
+  addSkywalk(0, 0, 66, -18, 118);
+  addSkywalk(66, -18, 42, 42, 78);
+
   g.add(new THREE.Mesh(merge(arch), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowCyan), lmAccentMat(0x4ef4ff)));
   g.add(new THREE.Mesh(merge(glowGold), lmAccentMat(0xffd858)));
