@@ -538,6 +538,30 @@ function makeRunnerStreet(CM) {
   return rig;
 }
 
+function makeRunnerBisht(CM) {
+  const skin = 0xd29a6a, ivory = 0xf7efe0, ivorySh = 0xdfd3be, cloak = 0x1f1a17, cloakHi = 0x2e2621;
+  const gold = 0xe5b324, goldHi = 0xffe074;
+  const rig = buildRig({
+    hipY: 1.0, pants: ivory, pantsLow: ivory, skin, sleeve: cloak, lowerArm: ivory, cuff: gold,
+    legX: 0.125, legR: 0.105, thLen: 0.43, shLen: 0.42,
+    shX: 0.35, shY: 0.52, armR: 0.094, upLen: 0.29, loLen: 0.26, neckY: 0.62,
+    foot: (y) => sandalFoot(y, ivory, 0x2b1910, 0x452818, gold, skin),
+    armUpperExtra: (side) => [
+      // Wide flowing Diriyah bisht draped upper-sleeve cape with gleaming gold zari cuff border
+      lathe([[0.095, 0.0], [0.135, -0.06], [0.155, -0.24], [0.135, -0.28], [0.09, -0.28]], cloak, { y: 0.02 }),
+      P.tor(0.145, 0.018, 8, 22, TAU, gold, { y: -0.25, rx: Math.PI / 2 }),
+      P.tor(0.146, 0.008, 6, 22, TAU, goldHi, { y: -0.23, rx: Math.PI / 2 })
+    ],
+    armLowerExtra: (side, y) => [
+      P.sph(0.015, gold, { x: side * 0.075, y: y + 0.032 }, 8, 6)
+    ],
+    hipParts: [P.box(0.1, 0.1, 0.1, ivory)],
+    torsoParts: [P.box(0.1, 0.1, 0.1, cloak)],
+    headParts: runnerFaceParts(skin)
+  });
+  return rig;
+}
+
 function makeRunner() {
   const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
   const rig = buildRig({
