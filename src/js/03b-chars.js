@@ -436,7 +436,19 @@ function makeRunnerStreet(CM) {
       // Turned-up cuffed denim hem above high-top sneakers
       P.tor(0.105, 0.026, 8, 22, TAU, denimDk, { y: y + 0.095, rx: Math.PI / 2 })
     ],
-    hipParts: [P.box(0.1, 0.1, 0.1, denim)],
+    hipParts: [
+      lathe([[0, 0.12], [0.30, 0.12], [0.315, 0.0], [0.295, -0.14], [0, -0.14]], denim, { sz: 0.82 }),
+      // Chunky black streetwear belt + gold buckle + hanging woven tail
+      P.cyl(0.31, 0.31, 0.078, 36, blk, { y: 0.10, sz: 0.84 }),
+      P.box(0.10, 0.07, 0.032, gold, { y: 0.10, z: -0.265 }),
+      P.box(0.055, 0.035, 0.036, blk, { y: 0.10, z: -0.272 }),
+      P.box(0.045, 0.18, 0.018, crim, { x: 0.14, y: -0.02, z: -0.255, rz: 0.12 }),
+      // Back denim pockets with gold stitching
+      P.box(0.13, 0.13, 0.022, denimDk, { x: -0.13, y: -0.02, z: 0.24 }),
+      P.box(0.13, 0.13, 0.022, denimDk, { x: 0.13, y: -0.02, z: 0.24 }),
+      P.box(0.10, 0.014, 0.026, gold, { x: -0.13, y: 0.01, z: 0.244 }),
+      P.box(0.10, 0.014, 0.026, gold, { x: 0.13, y: 0.01, z: 0.244 })
+    ],
     torsoParts: [P.box(0.1, 0.1, 0.1, green)],
     headParts: runnerFaceParts(skin)
   });
