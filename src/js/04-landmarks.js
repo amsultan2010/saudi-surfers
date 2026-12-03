@@ -1186,6 +1186,18 @@ function lmRafal() {
     P.sph(1.6, 0xff7aae, { x: W / 2 - 1.2, y: hRight + H * 0.12 + 33.5 }, 10, 8)
   );
 
+  // Grand luxury hotel podium (stepped Riyadh sandstone, sapphire atrium, champagne gold trim)
+  parts.push(
+    P.box(90, 4.5, 68, 0xd8c6a8, { y: 2.25 }),
+    P.box(82, 14.5, 58, 0xf2eadb, { y: 11.2 }),
+    P.box(84, 5.2, 60, 0x3b7ec2, { y: 11.2 }),
+    P.box(86, 2.2, 62, 0xfaf7f0, { y: 19.2 }),
+    // Grand arrival porte-cochère facing tracks (+Z)
+    P.box(32, 10, 14, 0x458cd1, { y: 9.2, z: 34 }),
+    P.box(36, 2.2, 18, 0xfaf7f0, { y: 15.2, z: 36 }),
+    P.box(34, 0.9, 16, 0xffcf4a, { y: 13.8, z: 36 })
+  );
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0xff3b82)));
 
