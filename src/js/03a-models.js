@@ -126,7 +126,15 @@ function carDetailGeo(L, y0, top, lc, ld) {
       P.box(0.035, 0.62, 0.03, 0x181c26, { x: -0.42, y: 2.04, z: z + f * 0.03, rz: 0.48 }),
       P.box(0.035, 0.62, 0.03, 0x181c26, { x: 0.48, y: 2.04, z: z + f * 0.03, rz: -0.48 })
     );
+    // Chunky sculpted front bumper & automatic coupler
+    u.push(
+      P.rbox(2.40, 0.22, 0.18, 0.06, ld, { y: 0.52, z: z + f * 0.06 }),
+      P.box(2.10, 0.08, 0.08, 0x252a36, { y: 0.42, z: z + f * 0.10 }),
+      P.cyl(0.09, 0.11, 0.36, 12, 0x262b36, { y: 0.48, z: z + f * 0.22, rx: Math.PI / 2 }),
+      P.rbox(0.36, 0.22, 0.14, 0.04, 0x3b4252, { y: 0.48, z: z + f * 0.40 })
+    );
   }
+
   return merge(u);
 }
 function buildSharedGeos() {
