@@ -18,6 +18,32 @@ function lmArchMat() {
   }
   return LM_MAT.arch;
 }
+function lmMetalMat(key, color, opts = {}) {
+  if (!LM_MAT[key]) {
+    LM_MAT[key] = new THREE.MeshPhongMaterial(Object.assign({
+      color,
+      shininess: 85,
+      specular: 0xe6f2ff,
+      emissive: color,
+      emissiveIntensity: 0.16,
+      fog: false
+    }, opts));
+  }
+  return LM_MAT[key];
+}
+function lmGlassMat(key, tex, opts = {}) {
+  if (!LM_MAT[key]) {
+    LM_MAT[key] = new THREE.MeshPhongMaterial(Object.assign({
+      map: tex,
+      shininess: 92,
+      specular: 0xd8f0ff,
+      emissive: 0x1a385c,
+      emissiveIntensity: 0.24,
+      fog: false
+    }, opts));
+  }
+  return LM_MAT[key];
+}
 function facadeTexMat(key, repX, repY, nightK = 0.9) {
   const t = TEX[key].clone(); t.needsUpdate = true; t.repeat.set(repX, repY);
   const n = TEX[key + 'N'].clone(); n.needsUpdate = true; n.repeat.set(repX * 0.5, repY * 0.5);
