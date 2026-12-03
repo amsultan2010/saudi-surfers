@@ -227,6 +227,14 @@ function cafeSet(x, z, y0, seed, solid) {
       P.cyl(0.04, 0.04, 0.46, 6, 0x2e343d, { x: x + 0.15, y: y0 + 0.23, z: z + dz + 0.14 })
     );
   }
+  // striped café umbrella
+  solid.push(P.cyl(0.04, 0.04, 2.35, 8, 0xb88246, { x, y: y0 + 1.2, z }));
+  const segs = 8;
+  for (let i = 0; i < segs; i++) {
+    const a = (i / segs) * TAU;
+    solid.push(P.cone(0.58, 0.5, 3, i % 2 ? 0xfff8eb : col, { x: x + Math.cos(a) * 0.56, y: y0 + 2.32, z: z + Math.sin(a) * 0.56, ry: -a, rx: 0.28 }));
+  }
+  solid.push(P.cone(1.18, 0.46, 8, col, { x, y: y0 + 2.48, z }));
 }
 
 function buildSegmentGeos() {
