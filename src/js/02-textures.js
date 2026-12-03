@@ -636,6 +636,32 @@ function facadeTexture(wM, hM, pal, shop, style) {
     // Lower stone wainscot along street base
     g.fillStyle = pal.trim; g.fillRect(0, AH - 0.65 * py, W, 0.65 * py);
 
+    const doorW = Math.min(W * 0.68, 9.5 * pm), dx = (W - doorW) / 2;
+    const shopTop = AH - gf + 1.05 * py;
+    const shopH = gf - 1.05 * py;
+    // Recessed dark storefront portal frame
+    g.fillStyle = '#2d2233'; roundRect(g, dx - 6, shopTop - 6, doorW + 12, shopH + 6, 10); g.fill();
+    // Warm sunlit glowing shop interior window
+    g.fillStyle = fillLinearGrad(g, dx, shopTop, dx, shopTop + shopH * 0.68, [
+      [0, '#fff2bd'], [0.55, '#ffd478'], [1, '#e89d42']
+    ]);
+    g.fillRect(dx + 14, shopTop + 14, doorW - 28, shopH * 0.62);
+    // Subtle interior pendant lamp & shelf silhouettes
+    g.fillStyle = 'rgba(130,65,20,.22)';
+    g.fillRect(dx + 22, shopTop + shopH * 0.44, doorW - 44, 10);
+    for (let k = 0; k < 3; k++) {
+      const lx = dx + (k + 0.5) * (doorW / 3);
+      g.fillRect(lx - 2, shopTop + 14, 4, 24);
+      g.beginPath(); g.arc(lx, shopTop + 42, 12, Math.PI, 0); g.fill();
+    }
+    // Crisp white diagonal shop window reflection
+    g.fillStyle = 'rgba(255,255,255,.32)';
+    g.beginPath(); g.moveTo(dx + 26, shopTop + shopH * 0.64); g.lineTo(dx + 96, shopTop + 14); g.lineTo(dx + 146, shopTop + 14); g.lineTo(dx + 76, shopTop + shopH * 0.64); g.fill();
+    // Wooden storefront mullions & kickplate
+    g.fillStyle = '#6c4228';
+    g.fillRect(dx + 10, shopTop + shopH * 0.65, doorW - 20, shopH * 0.35);
+    for (let k = 1; k < 4; k++) g.fillRect(dx + k * doorW / 4 - 4, shopTop + 12, 8, shopH - 12);
+
   }, false);
 }
 
