@@ -370,6 +370,13 @@ function hoverboardTrimGeo(boardId) {
       P.box(0.05, 0.12, 0.32, 0x0ea5e9, { y: -0.02, z: 0.56 })
     );
   }
+  // Underside twin hover thruster pods (shared across all 3 boards)
+  for (const tz of [-0.40, 0.40]) {
+    u.push(
+      P.cyl(0.16, 0.12, 0.09, 16, 0x222736, { y: -0.03, z: tz }),
+      P.tor(0.135, 0.022, 8, 18, TAU, 0xc8d2e0, { y: -0.065, z: tz, rx: Math.PI / 2 })
+    );
+  }
   return merge(u);
 }
 function buildSharedGeos() {
