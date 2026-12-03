@@ -593,8 +593,22 @@ function makeModernShop(seed) {
   // sleek cantilevered dark-bronze canopy over entrance
   solid.push(P.box(1.45, 0.22, gw + 0.5, dark, { x: fx - 0.72, y: 4.18 }), P.box(1.5, 0.08, gw + 0.56, bronze, { x: fx - 0.72, y: 4.3 }));
 
+  // potted olive planters flanking entrance
+  for (const pz of [-gw * 0.44, gw * 0.44]) {
+    solid.push(
+      P.box(0.62, 0.58, 0.62, trim, { x: fx - 0.52, y: 0.29, z: pz }),
+      P.sph(0.42, 0x3b9a42, { x: fx - 0.52, y: 0.88, z: pz, sy: 1.25 }, 8, 6)
+    );
+  }
+
   const g = new THREE.Group();
   g.add(new THREE.Mesh(merge(solid), MAT.toon));
+  g.add(new THREE.Mesh(merge(glow), MAT.emissiveVC));
+  // crisp bilingual modern fascia sign on the canopy
+  const signMat = new THREE.MeshToonMaterial({ map: modernSignTex(ar, en, accent), gradientMap: TOON_GRAD });
+  const signMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.38, Math.min(4.4, gw * 0.58)), [signMat, signMat, MAT.darkTrim, MAT.darkTrim, MAT.darkTrim, MAT.darkTrim]);
+  signMesh.position.set(fx - 1.38, 4.95, 0);
+  g.add(signMesh);
   g.userData = { len: d, w };
   return g;
 }
