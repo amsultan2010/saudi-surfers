@@ -120,6 +120,43 @@ function getKingdomTex() {
   });
 }
 
+function getFaisaliahTex() {
+  return lmTex('faisaliah', 1024, 1024, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#f2eee4'); gr.addColorStop(0.55, '#dcd6c8'); gr.addColorStop(1, '#c0b8a6');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // alternating azure vision glass and bright silver-champagne sun-shade louvers
+    for (let y = 0; y < H; y += 12) {
+      g.fillStyle = '#4776a6'; g.fillRect(0, y, W, 5);
+      g.fillStyle = 'rgba(190,232,255,0.38)'; g.fillRect(0, y, W, 2);
+      g.fillStyle = '#f5f1e6'; g.fillRect(0, y + 5, W, 4);
+      g.fillStyle = '#b9b2a2'; g.fillRect(0, y + 9, W, 3);
+    }
+    // vertical mullions + crisp sunlit sky diagonal gleam
+    g.fillStyle = 'rgba(255,252,240,0.22)';
+    g.beginPath(); g.moveTo(0, H * 0.45); g.lineTo(W, H * 0.05); g.lineTo(W, H * 0.22); g.lineTo(0, H * 0.62); g.closePath(); g.fill();
+    const fw = W / 4;
+    for (let f = 0; f < 4; f++) {
+      const x0 = f * fw;
+      // subtle vertical glass mullions inside each face
+      g.fillStyle = 'rgba(255,255,255,0.26)';
+      for (let m = 1; m < 8; m++) g.fillRect(x0 + m * fw / 8, 0, 2, H);
+      // iconic architectural X/A-frame structural bracing across 6 mega-tiers
+      g.strokeStyle = '#fbf8f1'; g.lineWidth = 10; g.lineJoin = 'round';
+      for (let k = 0; k < 6; k++) {
+        const y0 = H - (k + 1) * H / 6, y1 = H - k * H / 6;
+        g.beginPath(); g.moveTo(x0 + 8, y1); g.lineTo(x0 + fw / 2, y0); g.lineTo(x0 + fw - 8, y1); g.stroke();
+        g.beginPath(); g.moveTo(x0 + fw / 2, y0); g.lineTo(x0 + fw / 2, y1); g.stroke();
+        // horizontal mega-tier transfer beam
+        g.fillStyle = '#f8f4ea'; g.fillRect(x0, y0 - 4, fw, 8);
+        g.fillStyle = 'rgba(60,70,85,0.28)'; g.fillRect(x0, y0 + 4, fw, 3);
+      }
+      // strong ivory corner columns framing each face
+      g.fillStyle = '#faf7f0'; g.fillRect(x0, 0, 12, H); g.fillRect(x0 + fw - 12, 0, 12, H);
+    }
+  });
+}
+
 function lmKingdom() {
   const g = new THREE.Group();
   const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
