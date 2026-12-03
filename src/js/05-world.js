@@ -127,6 +127,22 @@ function spawnParticles(x, y, z, color, count = 10, kind = 'burst') {
       p.g = -0.8; p.drag = 0.94; p.life = rand(0.2, 0.38);
       p.s0 = rand(0.65, 1.15); p.s1 = 0.05;
       p.col = i % 3 === 0 ? 0xffffff : baseCol;
+    } else if (kind === 'shield') {
+      const ring = i < n * 0.6;
+      const a = ring ? (i / Math.max(1, Math.floor(n * 0.6))) * TAU : rand(0, TAU);
+      const sp = ring ? rand(11, 17) : rand(6, 13);
+      p.vx = Math.cos(a) * sp;
+      p.vy = ring ? rand(0.6, 2.4) : rand(3.5, 10.5);
+      p.vz = Math.sin(a) * sp;
+      p.g = ring ? -4 : -14; p.drag = 0.93; p.life = rand(0.45, 0.8);
+      p.s0 = ring ? rand(1.5, 2.3) : rand(1.1, 1.9); p.s1 = 0.08;
+      p.col = i % 3 === 0 ? 0xffffff : i % 3 === 1 ? baseCol : 0xffe066;
+    } else {
+      const a = rand(0, TAU), sp = rand(2.5, 6.8);
+      p.vx = Math.cos(a) * sp; p.vy = rand(2.5, 7.0); p.vz = Math.sin(a) * sp;
+      p.g = -16; p.drag = 0.96; p.life = rand(0.36, 0.66);
+      p.s0 = rand(0.9, 1.6); p.s1 = 0.05;
+      p.col = i % 4 === 0 ? 0xffffff : baseCol;
     }
   }
 }
