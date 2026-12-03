@@ -223,6 +223,24 @@ function drawFreightSide(g, W, H, F) {
   textBlock(g, F.label, W * 0.5, H * 0.325, `bold ${H * 0.11 | 0}px ${AR_FONT}`, '#fff5dc');
 }
 
+function drawFreightEnd(g, W, H, F) {
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, F.c], [0.8, F.dk], [1, F.rim]]);
+  g.fillRect(0, 0, W, H);
+  // Horizontal corrugated ribs
+  for (let y = H * 0.14; y < H * 0.86; y += H * 0.12) {
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(W * 0.06, y, W * 0.88, H * 0.035);
+    g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(W * 0.06, y + H * 0.035, W * 0.88, H * 0.02);
+  }
+  // Corner steel reinforcement posts
+  g.fillStyle = F.rim; g.fillRect(0, 0, W * 0.08, H); g.fillRect(W * 0.92, 0, W * 0.08, H);
+  g.fillRect(0, 0, W, H * 0.09); g.fillRect(0, H * 0.88, W, H * 0.12);
+  // Yellow/white reflective safety corner markers
+  g.fillStyle = '#ffd21f';
+  g.fillRect(W * 0.10, H * 0.78, W * 0.14, H * 0.06);
+  g.fillRect(W * 0.76, H * 0.78, W * 0.14, H * 0.06);
+  textBlock(g, String(F.id), W * 0.5, H * 0.45, `bold ${H * 0.24 | 0}px ${EN_FONT}`, 'rgba(255,245,220,.85)');
+}
+
 
 function buildTextures() {
   // Track bed: 8.6 m across (u) x 10 m along (v): warm gravel, chunky wooden sleepers
