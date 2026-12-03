@@ -124,6 +124,21 @@ function resetPlayer(s0) {
 }
 function mult() { return PL.baseMult * (PL.pw.x2 > 0 ? 2 : 1); }
 
+/* hoverboard activation + crash shield */
+function activateHoverboard() {
+  if (!PL.alive || PL.pw.hover > 0 || PL.hoverCd > 0 || PL.pw.jetpack > 0) return false;
+  PL.pw.hover = DUR.hover;
+  PL.rolling = 0;
+  PL.boardPop = 0.25;
+  PL.shake = Math.max(PL.shake, 0.14);
+  SFX.boardOn();
+  const col = hoverAccentHex();
+  emitFX(PL.x, PL.y + 0.35, -PL.s, col, 18, 'hover');
+  spark(PL.x, PL.y + 0.5, -PL.s, col);
+  if (typeof hudFlash === 'function') hudFlash('HOVERBOARD!');
+  return true;
+}
+
 /* actions */
 function act(a) {
   if (!PL.alive) return;
