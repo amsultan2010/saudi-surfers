@@ -5,6 +5,30 @@ const ENV = { t: 0, night: 0, sunDir: new THREE.Vector3(-0.56, 0.72, 0.41).norma
 const SKY = { top: '#1878e8', mid: '#56b4fa', hor: '#f5dcb8', fog: '#ecd7ba' };
 const castAll = (o, rec = true) => o.traverse((m) => { if (m.isMesh && m.material !== MAT.emissiveVC) { m.castShadow = true; if (rec) m.receiveShadow = true; } });
 
+const _sunUp = new THREE.Vector3(0, 0, -1), _sunX = new THREE.Vector3(), _sunY = new THREE.Vector3(), _sunT = new THREE.Vector3();
+function updateSunShadow(ps, isTitle) {
+  if (!sunLight) return;
+  const sc = sunLight.shadow.camera;
+  const sm = sunLight.shadow.mapSize.x || 2048;
+  const L = ENV.sunDir;
+  _sunX.crossVectors(_sunUp, L).normalize();
+  _sunY.crossVectors(L, _sunX).normalize();
+  const texelW = (sc.right - sc.left) / sm;
+  const texelH = (sc.top - sc.bottom) / sm;
+  // Title screen faces +Z (toward Souq Archway & Metro Bridge); gameplay runs down -Z
+  const runT = (typeof PL !== 'undefined' && PL && PL.runT) ? PL.runT : 0;
+  const ahead = isTitle ? lerp(-42, 58, clamp(runT / 0.6, 0, 1)) : 58;
+  _sunT.set(0, 0, -ps - ahead);
+  // Snap target in light space to integer shadow-map texels so shadows stay 100% locked to the world
+  const u = Math.round(_sunT.dot(_sunX) / texelW) * texelW;
+  const v = Math.round(_sunT.dot(_sunY) / texelH) * texelH;
+  const w = _sunT.dot(L);
+  _sunT.set(0, 0, 0).addScaledVector(_sunX, u).addScaledVector(_sunY, v).addScaledVector(L, w);
+  sunLight.target.position.copy(_sunT);
+  sunLight.position.copy(_sunT).addScaledVector(L, 160);
+  sunLight.target.updateMatrixWorld();
+}
+
 function initRenderer(container) {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -26,6 +50,7 @@ function initRenderer(container) {
   const sc = sunLight.shadow.camera; sc.left = -22; sc.right = 22; sc.top = 38; sc.bottom = -18; sc.near = 1; sc.far = 190;
   const sm = matchMedia('(pointer: coarse)').matches ? 1024 : 2048; sunLight.shadow.mapSize.set(sm, sm); sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.025;
   scene.add(sunLight); scene.add(sunLight.target);
+  updateSunShadow(0, true);
 
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
@@ -269,6 +294,7 @@ function resetWorld(s0) {
   placeNextMark(); placeNextMark(); placeNextMark(); placeNextMark();
   clearParticles();
   for (let i = 0; i < 65; i++) updateWorld(0, s0, 260);
+  updateSunShadow(s0, true);
 }
 function placeNextMark() {
   const m = WORLD.marks[WS.markIdx % WORLD.marks.length];
@@ -362,9 +388,7 @@ function updateWorld(dt, ps, behind = 14) {
 
   sky.position.copy(camera.position);
   for (const c of WORLD.clouds) c.c.position.set(camera.position.x + c.x, c.y, camera.position.z - c.d);
-  const fx = PL && PL.x || 0, fz = -(ps + 14);
-  sunLight.target.position.set(fx * 0.5, 0, fz);
-  sunLight.position.set(fx * 0.5 - ENV.sunDir.x * -95, ENV.sunDir.y * 95, fz - ENV.sunDir.z * -95);
+  updateSunShadow(ps, showTitleSky);
 }
 function nextMarkInfo(ps) {
   let best = null;
