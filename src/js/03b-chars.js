@@ -524,6 +524,17 @@ function makeRunnerStreet(CM) {
   rig.torso.add(tL, tR);
   rig.tails = [tL, tR];
 
+  // Crossbody Street Sling Bag on back (automatically hidden while jetpack is active)
+  const pack = new THREE.Group();
+  pack.add(new THREE.Mesh(merge([
+    P.box(0.23, 0.36, 0.13, blk, { x: 0.04, y: 0.31, z: 0.29, rz: -0.45 }),
+    P.box(0.19, 0.032, 0.14, gold, { x: 0.05, y: 0.36, z: 0.295, rz: -0.45 }),
+    P.box(0.15, 0.12, 0.04, 0x282d3a, { x: 0.08, y: 0.24, z: 0.36, rz: -0.45 }),
+    P.box(0.045, 0.08, 0.02, green, { x: 0.15, y: 0.20, z: 0.37, rz: -0.45 }),
+    P.box(0.06, 0.56, 0.03, blk, { x: -0.02, y: 0.37, z: 0.255, rz: -0.58 })
+  ]), MAT.toon));
+  rig.torso.add(pack);
+  rig.pack = pack;
   return rig;
 }
 
