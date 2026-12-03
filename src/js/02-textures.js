@@ -557,19 +557,25 @@ function buildTextures() {
     textBlock(g, '▼  DUCK  ▼', W * 0.5, H * 0.76, `bold 54px ${EN_FONT}`, '#ffe359', 'center', '#6b0a08', 7);
   }, false);
 
-  TEX.shemagh = canvasTex(64, 64, (g, W, H) => {
+  // 10. Crisp Saudi Shemagh weave
+  TEX.shemagh = canvasTex(128, 128, (g, W, H) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#e0162b'; for (let i = 0; i < 8; i++) { g.fillRect(i * 8 + 3, 0, 2, H); g.fillRect(0, i * 8 + 3, W, 2); }
-    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) g.fillRect(i * 8 + 2, j * 8 + 2, 4, 4);
+    g.fillStyle = '#d9162b';
+    for (let i = 0; i < 8; i++) { g.fillRect(i * 16 + 6, 0, 4, H); g.fillRect(0, i * 16 + 6, W, 4); }
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+      g.fillRect(i * 16 + 4, j * 16 + 4, 8, 8);
+      if ((i + j) % 2 === 0) g.fillRect(i * 16 + 1, j * 16 + 7, 14, 2);
+    }
   });
   TEX.shadow = canvasTex(64, 64, (g) => {
-    const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(60,20,10,.5)'); gr.addColorStop(1, 'rgba(60,20,10,0)');
+    const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(45,18,10,.55)'); gr.addColorStop(1, 'rgba(45,18,10,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   }, false);
   TEX.glow = canvasTex(128, 128, (g) => {
-    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 63); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,245,210,.8)'); gr.addColorStop(1, 'rgba(255,220,150,0)');
+    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 63); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.28, 'rgba(255,245,210,.82)'); gr.addColorStop(1, 'rgba(255,220,150,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   }, false);
+
   // Tower glass (shared by background towers)
   const glass = (key, base, hi, frame) => {
     TEX[key] = canvasTex(256, 256, (g, W, H) => {
