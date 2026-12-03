@@ -1,8 +1,23 @@
-/* ---------- runner physics, collisions, power-ups, guard, camera ---------- */
+/* ---------- runner physics, collisions, power-ups, hoverboard, guard, camera ---------- */
 const PHY = { G: 50, JUMP: Math.sqrt(2 * 50 * 2.3), SNEAK: Math.sqrt(2 * 50 * 5.0), ROLL_T: 0.62, LAT: 23, HW: 0.32, JET_Y: 8.3 };
-const DUR = { magnet: 12, sneakers: 12, jetpack: 9, x2: 15 };
+const DUR = { magnet: 12, sneakers: 12, jetpack: 9, x2: 15, hover: 20 };
+const HOVER_CD = 5;
+const FALLBACK_OUTFITS = [
+  { id: 'thobe', name: 'Classic Thobe', ar: 'ثوب وشماغ', accent: '#c82032' },
+  { id: 'street', name: 'Riyadh Street', ar: 'ستايل الرياض', accent: '#008c45' },
+  { id: 'bisht', name: 'Diriyah Bisht', ar: 'بشت الدرعية', accent: '#d4a017' }
+];
+const FALLBACK_BOARDS = [
+  { id: 'sadu', name: 'Sadu Weaver', ar: 'سدو', accent: '#d62828' },
+  { id: 'falcon', name: 'Royal Falcon', ar: 'صقر', accent: '#008c45' },
+  { id: 'metro', name: 'Riyadh Metro', ar: 'مترو', accent: '#0ea5e9' }
+];
+function getOutfits() { return typeof OUTFITS !== 'undefined' ? OUTFITS : FALLBACK_OUTFITS; }
+function getHoverboards() { return typeof HOVERBOARDS !== 'undefined' ? HOVERBOARDS : FALLBACK_BOARDS; }
+const WARDROBE = { outfit: LS.get('outfit', 'thobe'), board: LS.get('board', 'sadu') };
 const PL = {};
-let RIG, GUARD, FALCON;
+let RIG, GUARD, FALCON, BOARD_MESH;
+
 
 function initActors() {
   RIG = makeRunner(); scene.add(RIG.root); castAll(RIG.root, false);
