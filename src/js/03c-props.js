@@ -371,6 +371,23 @@ function buildSegmentGeos() {
       // bougainvillea planters
       bougainvilleaPlanter(s * 5.8, variant === 1 ? -11 : -42, 0.36, solid);
 
+      // rich Riyadh sidewalk street life: café tables/umbrellas, tea/qahwa carts, date crates, bicycles
+      if (variant === 0) {
+        cafeSet(s * 7.05, s > 0 ? -12 : -33, 0.36, s > 0 ? 0 : 1, solid);
+        dateCrates(s * 7.75, s > 0 ? -49 : -18, 0.36, s > 0 ? 1 : 2, solid);
+        bicycle(s * 6.3, s > 0 ? -40 : -9, 0.36, s, s > 0 ? 0xe0322b : 0x169e8c, solid);
+      } else if (variant === 1) {
+        if (s > 0) qahwaCart(s * 6.95, -33, 0.36, s, solid, glow);
+        else cafeSet(s * 7.05, -24, 0.36, 2, solid);
+        dateCrates(s * 7.75, -5, 0.36, 3, solid);
+        bicycle(s * 6.25, -43, 0.36, s, 0xf2a616, solid);
+      } else {
+        if (s < 0) qahwaCart(s * 6.95, -49, 0.36, s, solid, glow);
+        else cafeSet(s * 7.05, -48, 0.36, 3, solid);
+        bougainvilleaPlanter(s * 5.8, -19, 0.36, solid);
+        dateCrates(s * 7.75, -27, 0.36, 0, solid);
+        bicycle(s * 6.3, -11, 0.36, s, 0x267ce0, solid);
+      }
     }
     return { solid: merge(solid), leaves: merge(leaves), glow: merge(glow) };
   };
