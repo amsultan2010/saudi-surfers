@@ -809,19 +809,28 @@ function lmMajdoul() {
 }
 
 function lmMOI() {
-  // Ministry of Interior: inverted truncated pyramid with a dome on top
+  // Ministry of Interior: iconic inverted truncated pyramid with flaring sandstone buttresses & grand ribbed dome
   const g = new THREE.Group();
-  const H = 50;
-  const body = new THREE.CylinderGeometry(70, 38, H, 4, 6, false); body.rotateY(Math.PI / 4); body.translate(0, H / 2 + 10, 0);
-  g.add(new THREE.Mesh(flatGeo(body), facadeTexMat('fGlassBronze', 10, 4, 0.9)));
-  g.add(new THREE.Mesh(merge([
-    P.box(56, 10, 56, 0xcdbf9f, { y: 5 }),
-    P.box(102, 2, 102, 0xe0d4bb, { y: H + 11 }),
-    P.sph(26, 0xf1ece0, { y: H + 12 }, 20, 10),
-    P.cyl(4, 4, 6, 12, 0xd9cdb5, { y: H + 39 }),
-    P.cone(2.4, 8, 12, 0xffc23d, { y: H + 46 })
-  ]), MAT.lamb));
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(27, 1.1, 6, 40), glowMat(0x9fd6ff, 0.9)); ring.rotation.x = Math.PI / 2; ring.position.y = H + 12.5; g.add(ring);
+  const H = 54, baseY = 12, rBot = 36, rTop = 68;
+  const body = new THREE.CylinderGeometry(rTop, rBot, H, 4, 8, false);
+  body.rotateY(Math.PI / 4);
+  body.translate(0, baseY + H / 2, 0);
+  const tex = getMOITex().clone(); tex.needsUpdate = true; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 4);
+  const bodyMat = lmGlassMat('moiBronze', tex, { shininess: 95, specular: 0xffecc0, emissive: 0x4a3014, emissiveIntensity: 0.25 });
+  g.add(new THREE.Mesh(flatGeo(body), bodyMat));
+
+  const parts = [];
+  const glow = [];
+
+  // Monumental stepped sandstone base & colonnade podium
+  parts.push(
+    P.box(74, 3.2, 74, 0xd6c3a4, { y: 1.6 }),
+    P.box(62, 9.2, 62, 0xeadec7, { y: 7.6 }),
+    P.box(64, 3.2, 64, 0x3b6e9e, { y: 7.6 }),
+    P.box(66, 1.4, 66, 0xfaf5ea, { y: 12.6 })
+  );
+
+  g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.position.y = DIM.STREET;
   g.userData = { ar: 'وزارة الداخلية', en: 'Ministry of Interior', short: 'Ministry of Interior', x: -105, color: '#8f4fa3', near: true };
   return g;
