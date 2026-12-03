@@ -1131,12 +1131,12 @@ function buildRoadTextures() {
   });
   TEX.road = TEX.asphalt;
   TEX.sand = canvasTex(512, 512, (g, W, H) => {
-    g.fillStyle = '#d7b07b'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 12000, ['#c89e68', '#e3c292', '#bd925c', '#ebd0a4'], 0.6, 1.5, 4);
+    g.fillStyle = '#e8b974'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 12000, ['#d9a258', '#f5ce8e', '#cc9248', '#ffdfa6'], 0.6, 1.5, 4);
   });
   TEX.median = canvasTex(256, 256, (g, W, H) => {
-    g.fillStyle = '#479c38'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 6000, ['#38892c', '#5eb548', '#2a7524', '#78cc58'], 0.72, 1, 4);
+    g.fillStyle = '#38b030'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 6000, ['#289924', '#54cc43', '#1d821c', '#74e058'], 0.72, 1, 4);
   });
   // Kingdom Centre: silver glass reflecting the sky, darker toward the base
   TEX.kingdom = canvasTex(512, 1024, (g, W, H) => {
