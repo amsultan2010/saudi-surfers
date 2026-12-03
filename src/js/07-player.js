@@ -260,11 +260,19 @@ function updatePlayer(dt) {
   P_.x = moveTo(P_.x, LX(P_.lane), PHY.LAT * dt);
   // timers
   for (const k in P_.pw) if (P_.pw[k] > 0) { P_.pw[k] -= dt; if (P_.pw[k] <= 0) { P_.pw[k] = 0; powerEnded(k); } }
+  if (P_.hoverCd > 0) P_.hoverCd = Math.max(0, P_.hoverCd - dt);
   if (P_.stumbleT > 0) P_.stumbleT -= dt;
   if (P_.invulnT > 0) P_.invulnT -= dt;
   if (P_.rolling > 0) P_.rolling -= dt;
   if (P_.jumpBuf > 0) P_.jumpBuf -= dt;
   if (P_.rollBuf > 0) P_.rollBuf -= dt;
+  if (P_.pw.hover > 0 && P_.pw.jetpack <= 0) {
+    P_.hoverTrailT -= dt;
+    if (P_.hoverTrailT <= 0) {
+      P_.hoverTrailT = 0.045;
+      emitFX(P_.x, P_.y + 0.14, -(P_.s - 0.65), hoverAccentHex(), 2, 'hover');
+    }
+  }
   // vertical
   const sup = supportAt(P_.s, P_.x);
   P_.support = sup;
