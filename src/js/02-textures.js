@@ -133,6 +133,26 @@ function drawTrainFront(g, W, H, L) {
   g.fillStyle = L.c; g.fillRect(0, 0, W, H * 0.085);
   g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, W, H * 0.03);
 
+  // Curved dark panoramic windscreen surround (Subway Surfers + Riyadh Metro sleek look)
+  g.fillStyle = '#151c2b';
+  roundRect(g, W * 0.08, H * 0.11, W * 0.84, H * 0.45, 36);
+  g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.stroke();
+
+  // Bright sky-reflective panoramic glass
+  g.fillStyle = fillLinearGrad(g, 0, H * 0.14, 0, H * 0.52, [
+    [0, '#8ad8ff'], [0.38, '#3897ed'], [0.76, '#1a57a3'], [1, '#103160']
+  ]);
+  roundRect(g, W * 0.12, H * 0.14, W * 0.76, H * 0.37, 26);
+  g.fill();
+  // Diagonal white glass gloss slashes
+  g.save(); roundRect(g, W * 0.12, H * 0.14, W * 0.76, H * 0.37, 26); g.clip();
+  g.fillStyle = 'rgba(255,255,255,.48)';
+  g.beginPath(); g.moveTo(W * 0.16, H * 0.52); g.lineTo(W * 0.40, H * 0.13); g.lineTo(W * 0.54, H * 0.13); g.lineTo(W * 0.30, H * 0.52); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.22)';
+  g.beginPath(); g.moveTo(W * 0.60, H * 0.52); g.lineTo(W * 0.78, H * 0.13); g.lineTo(W * 0.85, H * 0.13); g.lineTo(W * 0.67, H * 0.52); g.fill();
+  g.restore();
+
 }
 function drawTrainRoof(g, W, H) {
   g.fillStyle = '#8e95a3'; g.fillRect(0, 0, W, H);
