@@ -195,19 +195,35 @@ function emitRow(s0, ps, speed, d, runT) {
     const n = Math.min(free.length, kind === 'combo' ? 3 : randi(1, 2) + (chance(0.25 + d * 0.3) ? 1 : 0));
     const lanes = shuffle(free).slice(0, n);
     let maxEnd = 0;
-    const rampLane = n === 3 || chance(0.4) ? pick(lanes) : -1;
+    const rampLane = n === 3 || chance(0.5) ? pick(lanes) : -1;
+    const spawned = [];
     for (const l of lanes) {
       const cars = randi(1, 3), off = l === rampLane ? 0 : rand(0, 10), ramp = l === rampLane;
       const st = s0 + off + (ramp ? DIM.RAMP_L : 0);
-      addTrain(l, st, cars, { ramp }); usedLanes.add(l);
-      if (ramp) coinLine(l, st - DIM.RAMP_L + 1, Math.floor(trainLen(cars) / 3) + 2, 3, DIM.ROOF + 1.0);
-      maxEnd = Math.max(maxEnd, st + trainLen(cars) - s0);
+      const t = addTrain(l, st, cars, { ramp }); usedLanes.add(l);
+      spawned.push({ l, t, ramp });
+      if (ramp) coinRamp(l, st - DIM.RAMP_L, t.len);
+      maxEnd = Math.max(maxEnd, st + t.len - s0);
+    }
+    // invite a roof-to-roof lane switch when an adjacent train overlaps the ramped train
+    if (rampLane !== -1) {
+      const base = spawned.find((x) => x.l === rampLane);
+      const adj = spawned.find((x) => Math.abs(x.l - rampLane) === 1 && x.t.s + x.t.len > base.t.s + 10);
+      if (adj && chance(0.55)) {
+        const sCross = Math.max(base.t.s + 3, adj.t.s + 2);
+        const sEnd = Math.min(base.t.s + base.t.len, adj.t.s + adj.t.len) - 2;
+        if (sEnd - sCross >= 10) coinLaneArc(rampLane, adj.l, sCross, Math.min(14, sEnd - sCross), DIM.ROOF + 1.0, 0.75);
+      }
     }
     const rest = free.filter((l) => !lanes.includes(l));
     if (rest.length) {
       const l = rest[0];
-      if (kind === 'combo' && maxEnd > 24) { const bs = s0 + rand(10, maxEnd - 8); const tp = chance(0.5) ? 'low' : 'high'; addBarrier(l, bs, tp); usedLanes.add(l); if (tp === 'low') coinArc(l, bs, 0, 1.4); }
-      else coinLine(l, s0, Math.max(4, Math.floor(maxEnd / 3)), 3);
+      if (kind === 'combo' && maxEnd > 24) {
+        const bs = s0 + rand(10, maxEnd - 8);
+        const tp = chance(0.5) ? 'low' : 'high';
+        addBarrier(l, bs, tp); usedLanes.add(l);
+        if (tp === 'low') coinArc(l, bs, 0, 1.5); else coinDuckLine(l, bs);
+      } else coinLine(l, s0, Math.max(4, Math.floor(maxEnd / 3)), 3);
     }
     len = Math.max(10, maxEnd);
   } else if (kind === 'run') {
