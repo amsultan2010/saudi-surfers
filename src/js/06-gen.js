@@ -86,8 +86,8 @@ function addPickup(lane, s, y, type) {
   OBJ.pickups.push({ lane, s, y, type, mesh: m, taken: false });
 }
 function coinLine(lane, s0, n, step, y = 1.0) { for (let i = 0; i < n; i++) addCoin(LX(lane), y, s0 + i * step); }
-function coinArc(lane, sc, base, peak) {
-  for (let i = -3; i <= 3; i++) { const u = i / 3.4; addCoin(LX(lane), base + 0.9 + (peak) * (1 - u * u), sc + i * 2.1); }
+function coinArc(lane, sc, base, peak, step = 2.1) {
+  for (let i = -3; i <= 3; i++) { const u = i / 3.4; addCoin(LX(lane), base + 0.9 + peak * (1 - u * u), sc + i * step); }
 }
 
 function clearObjects() {
