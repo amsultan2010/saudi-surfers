@@ -121,6 +121,12 @@ function spawnParticles(x, y, z, color, count = 10, kind = 'burst') {
       p.g = -3.2; p.drag = 0.9; p.life = rand(0.28, 0.5);
       p.s0 = rand(0.95, 1.85); p.s1 = 0.1;
       p.col = i % 2 ? baseCol : 0xf9ebd2;
+    } else if (kind === 'hover') {
+      p.x += rand(-0.32, 0.32); p.y += rand(-0.04, 0.14); p.z += rand(0.1, 0.55);
+      p.vx = rand(-0.9, 0.9); p.vy = rand(0.1, 0.9); p.vz = rand(3.5, 7.5);
+      p.g = -0.8; p.drag = 0.94; p.life = rand(0.2, 0.38);
+      p.s0 = rand(0.65, 1.15); p.s1 = 0.05;
+      p.col = i % 3 === 0 ? 0xffffff : baseCol;
     }
   }
 }
