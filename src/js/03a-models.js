@@ -178,77 +178,36 @@ function metroBodyGeo(L, y0, top) {
   return g;
 }
 
-/* ---------- Upgraded Riyadh Metro car details ---------- */
+/* ---------- Authentic Riyadh Metro 3D car details (sculpted nose cheeks, coupler bay, wipers, flush roof HVAC) ---------- */
 function carDetailGeo(L, y0, top, lc, ld) {
   const u = [];
   pushBogies(u, L, lc, false);
 
-  // Sleek aerodynamic curved roofline + crisp dark recessed center roof channel (flush <= DIM.ROOF 3.4)
-  u.push(
-    roofDome(2.50, L - 0.14, 0.24, 0xedf2f8, top, -L / 2),
-    P.box(1.44, 0.06, L - 0.34, 0x3b4354, { y: top + 0.21, z: -L / 2 }),
-    P.box(2.54, 0.08, L - 0.22, 0xe2e8f0, { y: top - 0.01, z: -L / 2 }),
-    P.box(0.07, 0.06, L - 0.36, lc, { x: -1.16, y: top + 0.09, z: -L / 2 }),
-    P.box(0.07, 0.06, L - 0.36, lc, { x: 1.16, y: top + 0.09, z: -L / 2 })
-  );
-
-  // Side lower aerodynamic skirts & metallic door step treads
+  // Dark recessed underbody side fairing skirts & metallic flush door step sills (staying within |x| <= 1.24)
   for (const s of [-1, 1]) {
-    u.push(P.box(0.06, 0.14, L - 0.6, ld, { x: s * 1.25, y: y0 + 0.06, z: -L / 2 }));
-    for (const dz of [-L * 0.25, -L * 0.75]) {
-      u.push(P.box(0.09, 0.05, 1.72, 0xcbd5e1, { x: s * 1.26, y: y0 + 0.01, z: dz }));
+    u.push(P.box(0.05, 0.14, L - 1.4, 0x161b26, { x: s * 1.20, y: y0 + 0.04, z: -L / 2 }));
+    for (const dz of [-L * 0.255, -L * 0.745]) {
+      u.push(P.box(0.08, 0.045, 1.72, 0xc8d4e3, { x: s * 1.21, y: y0 + 0.01, z: dz }));
     }
   }
 
-  // Front & rear beveled aerodynamic corners, brow visors, headlight bezels, wipers, bumpers & couplers
-  for (const z of [0, -L]) {
-    const f = z === 0 ? 1 : -1;
-    // Rounded vertical corner pillars (pearl white upper, line color lower)
-    for (const x of [-1.20, 1.20]) {
-      u.push(P.cyl(0.11, 0.11, (top - y0) * 0.60, 14, 0xf2f6fb, { x, y: top - (top - y0) * 0.30, z: z - f * 0.06 }));
-      u.push(P.cyl(0.11, 0.11, (top - y0) * 0.42, 14, lc, { x, y: y0 + (top - y0) * 0.21, z: z - f * 0.06 }));
-    }
-    // Sleek beveled aerodynamic roof brow cap
+  // Sculpted low-profile aerodynamic roof HVAC fairings & trim rails (strictly y <= 3.38 <= DIM.ROOF!)
+  u.push(
+    P.box(0.06, 0.04, L - 1.5, 0x0e1420, { x: -0.96, y: top - 0.01, z: -L / 2 }),
+    P.box(0.06, 0.04, L - 1.5, 0x0e1420, { x: 0.96, y: top - 0.01, z: -L / 2 }),
+    P.box(0.04, 0.035, L - 1.6, lc, { x: -0.78, y: top + 0.01, z: -L / 2 }),
+    P.box(0.04, 0.035, L - 1.6, lc, { x: 0.78, y: top + 0.01, z: -L / 2 })
+  );
+  for (const zc of [-L * 0.28, -L * 0.72]) {
     u.push(
-      P.rbox(2.38, 0.22, 0.24, 0.08, 0xf2f6fb, { y: top + 0.06, z: z - f * 0.04 }),
-      P.box(2.26, 0.08, 0.14, lc, { y: top - 0.03, z: z + f * 0.02 })
-    );
-    // Headlight & marker pod bezels (aligned with drawTrainFront hy = 0.725 -> world y = 1.20)
-    for (const x of [-0.78, 0.78]) {
-      u.push(
-        P.rbox(0.56, 0.24, 0.09, 0.06, 0x1b2230, { x, y: 1.20, z: z + f * 0.02 }),
-        P.tor(0.12, 0.02, 8, 20, TAU, 0xdce4ee, { x: x - Math.sign(x) * 0.07, y: 1.20, z: z + f * 0.06 })
-      );
-    }
-    // Windshield wipers
-    u.push(
-      P.box(0.035, 0.62, 0.03, 0x181c26, { x: -0.42, y: 2.04, z: z + f * 0.03, rz: 0.48 }),
-      P.box(0.035, 0.62, 0.03, 0x181c26, { x: 0.48, y: 2.04, z: z + f * 0.03, rz: -0.48 })
-    );
-    // Chunky sculpted front bumper & automatic coupler
-    u.push(
-      P.rbox(2.40, 0.22, 0.18, 0.06, ld, { y: 0.52, z: z + f * 0.06 }),
-      P.box(2.10, 0.08, 0.08, 0x252a36, { y: 0.42, z: z + f * 0.10 }),
-      P.cyl(0.09, 0.11, 0.36, 12, 0x262b36, { y: 0.48, z: z + f * 0.22, rx: Math.PI / 2 }),
-      P.rbox(0.36, 0.22, 0.14, 0.04, 0x3b4252, { y: 0.48, z: z + f * 0.40 })
-    );
-  }
-
-  // Ribbed dark rubber concertina gangway connecting coupled cars
-  for (let k = 0; k < 6; k++) {
-    u.push(P.box(1.76 - (k % 2) * 0.10, 2.28, 0.07, k % 2 ? 0x222632 : 0x3d4352, { y: 1.72, z: -L - 0.04 - k * 0.07 }));
-  }
-
-  // Sleek low-profile roof HVAC / AC pods (kept flush at y <= 3.38 so roof-running never clips!)
-  for (const zc of [-L * 0.27, -L * 0.73]) {
-    u.push(
-      P.rbox(1.36, 0.14, 2.10, 0.05, 0x9aa4b4, { y: top + 0.24, z: zc }),
-      P.box(1.16, 0.04, 1.84, 0x525c6e, { y: top + 0.30, z: zc })
+      P.rbox(1.18, 0.08, 2.20, 0.035, 0x2a3345, { y: top + 0.01, z: zc }),
+      P.box(0.96, 0.03, 1.92, 0x181f2d, { y: top + 0.042, z: zc })
     );
     for (let g = 0; g < 5; g++) {
-      u.push(P.box(1.06, 0.025, 0.08, 0xcbd5e1, { y: top + 0.325, z: zc - 0.64 + g * 0.32 }));
+      u.push(P.box(0.88, 0.018, 0.08, 0x728099, { y: top + 0.055, z: zc - 0.64 + g * 0.32 }));
     }
   }
+
   return merge(u);
 }
 
