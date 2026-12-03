@@ -163,6 +163,22 @@ function clearObstaclesAhead(range = 26) {
     return true;
   });
 }
+function triggerHoverShield() {
+  PL.pw.hover = 0;
+  PL.hoverCd = HOVER_CD;
+  PL.invulnT = 1.2;
+  PL.stumbleT = 0;
+  PL.rolling = 0;
+  PL.shake = 0.65;
+  clearObstaclesAhead(26);
+  if (PL.y > 0.05) { PL.grounded = false; PL.vy = Math.max(PL.vy, 5); }
+  SFX.boardBreak();
+  if (window.buzz) buzz([60, 30, 80]);
+  emitFX(PL.x, PL.y + 0.9, -PL.s, 0x38bdf8, 28, 'shield');
+  emitFX(PL.x, PL.y + 0.9, -PL.s, 0xffd21f, 16, 'burst');
+  spark(PL.x, PL.y + 1.0, -PL.s, 0x5ce1ff);
+  if (typeof hudFlash === 'function') hudFlash('SHIELD SAVED!');
+}
 
 /* actions */
 function act(a) {
