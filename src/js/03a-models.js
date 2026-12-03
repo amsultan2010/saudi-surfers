@@ -512,12 +512,26 @@ function buildSharedGeos() {
     P.cyl(0.09, 0.07, 0.04, 14, 0xffffff, { y: -0.075, z: 0.40 })
   ]);
 }
+
+/* ---------- Model factory functions ---------- */
 function makeCar(lineId) {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(GEO.carBody, MAT.train[lineId]));
-  g.add(new THREE.Mesh(GEO.carUnder[lineId], MAT.toon));
+  // Open-top freight / cargo railcars (IDs 7, 8, 9)
+  if (lineId >= FREIGHT_START && MAT.freight[lineId]) {
+    g.add(new THREE.Mesh(GEO.freightShell, MAT.freight[lineId]));
+    g.add(new THREE.Mesh(GEO.freightUnder[lineId], MAT.toon));
+    if (lineId === FREIGHT_START + 1) g.add(new THREE.Mesh(GEO.freightCrates, MAT.crate));
+    return g;
+  }
+  // Riyadh Metro trains (IDs 1..6, safe fallback to 1 if invalid)
+  const id = MAT.train[lineId] ? lineId : 1;
+  g.add(new THREE.Mesh(GEO.carBody, MAT.train[id]));
+  g.add(new THREE.Mesh(GEO.carUnder[id], MAT.toon));
+  g.add(new THREE.Mesh(GEO.carLightsF, MAT.headlight));
+  g.add(new THREE.Mesh(GEO.carLightsR, MAT.taillight));
   return g;
 }
+
 function makeRamp() { return new THREE.Mesh(GEO.ramp, MAT.toon); }
 function makeBarrier(type) {
   const g = new THREE.Group();
