@@ -16,13 +16,15 @@ function initRenderer(container) {
   scene.fog = new THREE.Fog(SKY.fog, 380, 1320);
   renderer.setClearColor(SKY.fog);
   camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.3, 3400);
-  hemi = new THREE.HemisphereLight(0x9cc4f0, 0xd99a6a, 0.46); scene.add(hemi);
-  const fill = new THREE.DirectionalLight(0xffc4e0, 0.1); fill.position.set(0.8, 0.35, 0.3); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0x9fd8ff, 0.14); rim.position.set(0.2, 0.5, -1); scene.add(rim);
-  sunLight = new THREE.DirectionalLight(0xffd8a8, 0.74);
+
+  // Vibrant Subway Surfers daylight lighting: crisp toon shading contrast without blowing out whites
+  hemi = new THREE.HemisphereLight(0x90d0ff, 0xe8b07a, 0.56); scene.add(hemi);
+  const fill = new THREE.DirectionalLight(0xbce4ff, 0.16); fill.position.set(0.75, 0.45, 0.35); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffe4b8, 0.14); rim.position.set(0.2, 0.55, -1); scene.add(rim);
+  sunLight = new THREE.DirectionalLight(0xfff0d0, 0.72);
   sunLight.castShadow = true;
-  const sc = sunLight.shadow.camera; sc.left = -30; sc.right = 30; sc.top = 34; sc.bottom = -26; sc.near = 1; sc.far = 220;
-  const sm = matchMedia('(pointer: coarse)').matches ? 1024 : 2048; sunLight.shadow.mapSize.set(sm, sm); sunLight.shadow.bias = -0.0006; sunLight.shadow.normalBias = 0.03;
+  const sc = sunLight.shadow.camera; sc.left = -22; sc.right = 22; sc.top = 38; sc.bottom = -18; sc.near = 1; sc.far = 190;
+  const sm = matchMedia('(pointer: coarse)').matches ? 1024 : 2048; sunLight.shadow.mapSize.set(sm, sm); sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.025;
   scene.add(sunLight); scene.add(sunLight.target);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
