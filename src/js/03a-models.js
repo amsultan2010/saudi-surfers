@@ -607,11 +607,22 @@ function x2BadgeTex() {
 
 function makePickupMesh(type) {
   const g = new THREE.Group();
-  const inner = new THREE.Group(); g.add(inner);
-  let parts = [];
+  const inner = new THREE.Group();
+  g.add(inner);
+
   if (type === 'magnet') {
-    parts = [P.tor(0.42, 0.15, 8, 16, Math.PI, 0xff2d2d, { rz: Math.PI }), P.box(0.3, 0.32, 0.3, 0xff2d2d, { x: -0.42, y: 0.12 }), P.box(0.3, 0.32, 0.3, 0xff2d2d, { x: 0.42, y: 0.12 }),
-      P.box(0.31, 0.18, 0.31, 0xeef2f6, { x: -0.42, y: 0.36 }), P.box(0.31, 0.18, 0.31, 0xeef2f6, { x: 0.42, y: 0.36 })];
+    const parts = [
+      P.tor(0.42, 0.15, 10, 20, Math.PI, 0xf02b28, { rz: Math.PI }),
+      P.rbox(0.30, 0.34, 0.30, 0.05, 0xf02b28, { x: -0.42, y: 0.14 }),
+      P.rbox(0.30, 0.34, 0.30, 0.05, 0xf02b28, { x: 0.42, y: 0.14 }),
+      P.rbox(0.32, 0.20, 0.32, 0.04, 0xeef3f8, { x: -0.42, y: 0.38 }),
+      P.rbox(0.32, 0.20, 0.32, 0.04, 0xeef3f8, { x: 0.42, y: 0.38 }),
+      P.box(0.33, 0.05, 0.33, 0x262b38, { x: -0.42, y: 0.27 }),
+      P.box(0.33, 0.05, 0.33, 0x262b38, { x: 0.42, y: 0.27 })
+    ];
+    inner.add(new THREE.Mesh(merge(parts), MAT.toon));
+    const arc = new THREE.Mesh(P.tor(0.38, 0.025, 6, 20, Math.PI * 0.85, 0x67e8f9, { y: 0.44, rz: 0.24 }), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+    inner.add(arc);
   } else if (type === 'sneakers') {
     parts = [P.box(0.42, 0.14, 0.86, 0xffffff, { y: -0.2 }), P.box(0.4, 0.32, 0.6, 0x3cc45a, { y: 0.02, z: 0.1 }), P.box(0.4, 0.22, 0.32, 0x3cc45a, { y: -0.04, z: -0.26 }),
       P.box(0.42, 0.07, 0.3, 0xffd21f, { y: 0.2, z: 0.2 }), P.tor(0.15, 0.045, 6, 12, TAU, 0xc0c6cf, { y: -0.36, rx: Math.PI / 2 }), P.tor(0.15, 0.045, 6, 12, TAU, 0xc0c6cf, { y: -0.47, rx: Math.PI / 2 })];
