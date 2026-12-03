@@ -1064,7 +1064,23 @@ function makeRunnerBisht(CM) {
   // Crisp snowy-white Ghutra + royal gold-banded Agal
   const ghutraTails = addHeadscarf(rig, CM.ghutra, true);
 
-  rig.tails = [...ghutraTails];
+  // Flowing multi-segment sculpted curved Bisht ceremonial cloak tails with gold zari trim
+  const cGeoC = sculptClothPanel(0.58, 0.90, 6, 9, 0.052, 0.048, 0.88, 1.14);
+  const cGeoS = sculptClothPanel(0.30, 0.84, 4, 8, 0.038, 0.042, 0.85, 1.15);
+  const cloakTails = [];
+  for (const cfg of [
+    { geo: cGeoC, x: 0, y: 0.36, z: 0.298, ry: 0, baseX: 0.26, amp: 0.20, phase: 0.4, side: 0 },
+    { geo: cGeoS, x: -0.265, y: 0.34, z: 0.232, ry: -0.46, baseX: 0.24, amp: 0.24, phase: 1.5, side: -1 },
+    { geo: cGeoS, x: 0.265, y: 0.34, z: 0.232, ry: 0.46, baseX: 0.24, amp: 0.24, phase: 2.9, side: 1 }
+  ]) {
+    const m = new THREE.Mesh(cfg.geo, CM.bishtTail);
+    m.position.set(cfg.x, cfg.y, cfg.z);
+    m.rotation.y = cfg.ry;
+    m.userData = { kind: 'bisht', baseX: cfg.baseX, amp: cfg.amp, phase: cfg.phase, side: cfg.side, baseY: cfg.ry };
+    rig.torso.add(m);
+    cloakTails.push(m);
+  }
+  rig.tails = [...ghutraTails, ...cloakTails];
   return rig;
 }
 
