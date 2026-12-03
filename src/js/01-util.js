@@ -146,14 +146,16 @@ function lambVC(opts = {}) { return new THREE.MeshLambertMaterial(Object.assign(
 function nightGlow(m, strength = 1) { NIGHT_MATS.push({ m, s: strength }); return m; }
 
 /* ---------- canvas textures ---------- */
-function canvasTex(w, h, draw, repeat = true) {
+function canvasTex(w, h, draw, repeat = true, opts = null) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const g = c.getContext('2d');
   draw(g, w, h);
   const t = new THREE.CanvasTexture(c);
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 4;
+  t.anisotropy = (opts && opts.anisotropy) || 8;
+  if (opts && opts.linear) { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; }
+  t.needsUpdate = true;
   return t;
 }
 function noise(g, w, h, n, colors, a0 = 0.5, s0 = 1, s1 = 3) {
