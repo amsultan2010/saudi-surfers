@@ -102,6 +102,22 @@ function drainGrate(x, z, solid) {
   );
   for (let k = -2; k <= 2; k++) solid.push(P.box(0.38, 0.055, 0.07, 0x687280, { x, y: 0.04, z: z + k * 0.2 }));
 }
+function electricBox(x, z, y0, side, solid, glow) {
+  const f = -side;
+  solid.push(
+    P.box(0.84, 0.16, 1.12, 0x9aa0a8, { x, y: y0 + 0.08, z }),
+    P.box(0.72, 1.32, 0.96, 0xbec5cf, { x, y: y0 + 0.82, z }),
+    P.box(0.8, 0.12, 1.04, 0x87909e, { x, y: y0 + 1.52, z, rz: f * 0.08 }),
+    P.box(0.05, 0.26, 0.26, 0xffcc1a, { x: x + f * 0.37, y: y0 + 1.14, z: z + 0.18 }),
+    P.box(0.06, 0.1, 0.1, 0x1e222b, { x: x + f * 0.38, y: y0 + 1.14, z: z + 0.18 }),
+    P.cyl(0.04, 0.04, 0.95, 8, 0x5c6470, { x: x - f * 0.22, y: y0 + 0.55, z: z - 0.54 })
+  );
+  for (let k = 0; k < 4; k++) solid.push(P.box(0.04, 0.05, 0.58, 0x626b78, { x: x + f * 0.37, y: y0 + 0.42 + k * 0.12, z }));
+  glow.push(
+    P.sph(0.045, 0x22f06a, { x: x + f * 0.38, y: y0 + 1.28, z: z - 0.2 }, 6, 5),
+    P.sph(0.04, 0xffaa1a, { x: x + f * 0.38, y: y0 + 1.12, z: z - 0.2 }, 6, 5)
+  );
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
