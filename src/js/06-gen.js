@@ -171,11 +171,26 @@ function emitRow(s0, ps, speed, d, runT) {
   } else if (kind === 'barriers') {
     const n = d > 0.5 ? randi(2, 3) : randi(1, 3);
     const lanes = shuffle(free).slice(0, n);
-    for (const l of lanes) { const tp = chance(0.5) ? 'low' : 'high'; addBarrier(l, s0, tp); usedLanes.add(l);
-      if (chance(0.5)) { if (tp === 'low') coinArc(l, s0, 0, 1.4); else coinLine(l, s0 - 6, 5, 3, 0.6); } }
+    let extraLen = 0;
+    for (const l of lanes) {
+      const tp = chance(0.5) ? 'low' : 'high';
+      addBarrier(l, s0, tp); usedLanes.add(l);
+      if (chance(0.6)) {
+        if (tp === 'low') coinArc(l, s0, 0, 1.5);
+        else coinDuckLine(l, s0);
+      }
+      // occasional jump-then-duck rhythm combo on a single lane
+      if (!early && n <= 2 && extraLen === 0 && chance(0.28)) {
+        const tp2 = tp === 'low' ? 'high' : 'low';
+        const s2 = s0 + 16;
+        addBarrier(l, s2, tp2);
+        if (tp2 === 'low') coinArc(l, s2, 0, 1.5); else coinDuckLine(l, s2);
+        extraLen = 16;
+      }
+    }
     const rest = free.filter((l) => !lanes.includes(l));
     if (rest.length) coinLine(pick(rest), s0 - 9, 6, 3);
-    len = 6;
+    len = 6 + extraLen;
   } else if (kind === 'trains' || kind === 'combo') {
     const n = Math.min(free.length, kind === 'combo' ? 3 : randi(1, 2) + (chance(0.25 + d * 0.3) ? 1 : 0));
     const lanes = shuffle(free).slice(0, n);
