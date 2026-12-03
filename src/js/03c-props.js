@@ -95,6 +95,13 @@ function bougainvilleaPlanter(x, z, y0, solid) {
   );
   solid.push(...bougainvillea(x, z, y0 + 0.54, 0.56));
 }
+function drainGrate(x, z, solid) {
+  solid.push(
+    P.box(0.52, 0.04, 1.16, 0x2c323c, { x, y: 0.03, z }),
+    P.box(0.38, 0.05, 1.0, 0x181c22, { x, y: 0.035, z })
+  );
+  for (let k = -2; k <= 2; k++) solid.push(P.box(0.38, 0.055, 0.07, 0x687280, { x, y: 0.04, z: z + k * 0.2 }));
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
