@@ -230,18 +230,40 @@ function sculptClothPanel(w, h, segX = 5, segY = 8, cup = 0.035, arch = 0.04, ta
   return g;
 }
 
+/* ---------- sculpted multi-finger hands ---------- */
 function handParts(r, skin, side, y, glove) {
-  const c = glove || skin, p = [P.sph(r * 1.05, c, { y: y - 0.055, sx: 0.88, sz: 0.68 }, 18, 14)];
+  const c = glove || skin;
+  const cShade = new THREE.Color(c).multiplyScalar(0.88).getHex();
+  const palmY = y - 0.052;
+  const p = [
+    // Tapered wrist transition
+    P.cyl(r * 0.72, r * 0.80, 0.045, 18, c, { y: y - 0.018 }),
+    // Sculpted palm cushion (contoured metacarpals & knuckle ridge)
+    P.sph(r * 1.02, c, { y: palmY, sx: 0.92, sy: 0.98, sz: 0.64 }, 22, 16),
+    P.sph(r * 0.56, cShade, { x: -side * r * 0.25, y: palmY - r * 0.1, z: -r * 0.28, sx: 1.1, sy: 0.9, sz: 0.65 }, 12, 10)
+  ];
+  // 4 distinct tapered, gently curled fingers with knuckle + fingertip pads
+  const fLens = [0.84, 0.96, 0.90, 0.74];
   for (let i = 0; i < 4; i++) {
-    const fx = (i - 1.5) * r * 0.43;
+    const fx = (i - 1.5) * r * 0.42;
+    const fl = r * fLens[i];
+    const fy = palmY - r * 0.62 - (1 - Math.abs(i - 1.5) * 0.14) * r * 0.15;
     p.push(
-      P.cyl(r * 0.21, r * 0.23, r * 0.82, 10, c, { x: fx, y: y - 0.055 - r * 1.05, z: -r * 0.12, rx: 0.48 }),
-      P.sph(r * 0.22, c, { x: fx, y: y - 0.055 - r * 1.44, z: -r * 0.34 }, 10, 8)
+      P.sph(r * 0.22, c, { x: fx, y: fy, z: -r * 0.04 }, 10, 8),
+      P.cyl(r * 0.175, r * 0.215, fl * 0.62, 12, c, { x: fx, y: fy - fl * 0.30, z: -r * 0.12, rx: 0.34 }),
+      P.cyl(r * 0.145, r * 0.175, fl * 0.52, 12, c, { x: fx, y: fy - fl * 0.76, z: -r * 0.34, rx: 0.78 }),
+      P.sph(r * 0.15, c, { x: fx, y: fy - fl * 0.98, z: -r * 0.50 }, 10, 8)
     );
   }
-  p.push(P.cyl(r * 0.23, r * 0.26, r * 0.72, 10, c, { x: -side * r * 0.78, y: y - 0.075, z: -r * 0.36, rz: side * 0.72, rx: 0.42 }));
+  // Opposable sculpted thumb with base pad & curved tip
+  p.push(
+    P.sph(r * 0.30, c, { x: -side * r * 0.58, y: palmY - r * 0.12, z: -r * 0.22 }, 12, 10),
+    P.cyl(r * 0.19, r * 0.24, r * 0.62, 12, c, { x: -side * r * 0.80, y: palmY - r * 0.38, z: -r * 0.36, rz: side * 0.58, rx: 0.46 }),
+    P.sph(r * 0.195, c, { x: -side * r * 0.96, y: palmY - r * 0.64, z: -r * 0.48 }, 10, 8)
+  );
   return p;
 }
+
 function eyeParts(x, y, z, iris, s = 1) {
   return [
     P.sph(0.076 * s, 0xffffff, { x, y, z, sz: 0.54 }, 20, 16),
