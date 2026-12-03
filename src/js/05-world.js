@@ -197,21 +197,21 @@ function buildWorld() {
     scene.add(g); WORLD.segs.push({ g, s: 0 });
   }
 
-  const designs = streetDesigns();
-  const add = (g, kind, w) => { g.visible = false; castAll(g); scene.add(g); WORLD.side.push({ g, s: -1e9, len: g.userData.len || 20, w, kind }); };
-  for (let i = 0; i < 10; i++) add(makeVilla(i), 'villa', 11);
-  for (let i = 0; i < 3; i++) add(makeMosque(i), 'mosque', 13);
-  for (let i = 0; i < 6; i++) add(makeBillboard(i), 'billboard', 7);
-  // low Saudi shopfront rows lining the road
-  const lows = lowDesigns().map((d) => ({ d, mesh: makeStreetBuilding(d) }));
-  for (let i = 0; i < 44; i++) {
-    const p = lows[i % lows.length];
-    const m = i < lows.length ? p.mesh : new THREE.Mesh(p.mesh.geometry, p.mesh.material);
-    m.castShadow = true; m.receiveShadow = true; m.visible = false; scene.add(m);
-    WORLD.shops.push({ g: m, s: -1e9, len: p.d.d, w: p.d.w });
+  // close-up flanking Riyadh buildings lining both corridor sidewalks (Najdi shops, modern boutiques, neighborhood mosques)
+  const prototypes = [];
+  for (const d of lowDesigns()) prototypes.push({ g: makeStreetBuilding(d), len: d.d, w: d.w });
+  for (let i = 0; i < 6; i++) { const m = makeModernShop(i); prototypes.push({ g: m, len: m.userData.len, w: m.userData.w }); }
+  for (let i = 0; i < 3; i++) { const m = makeCorridorMosque(i); prototypes.push({ g: m, len: m.userData.len, w: m.userData.w }); }
+  const totalShops = 92;
+  for (let i = 0; i < totalShops; i++) {
+    const p = prototypes[i % prototypes.length];
+    const obj = i < prototypes.length ? p.g : p.g.clone();
+    castAll(obj);
+    obj.visible = false;
+    scene.add(obj);
+    WORLD.shops.push({ g: obj, s: -1e9, len: p.len, w: p.w });
   }
   shuffleInPlace(WORLD.shops);
-  shuffleInPlace(WORLD.side);
   const keys = ['fGlassBlue', 'fGlassTeal', 'fGlassSky', 'fGlassSilver', 'fGlassBronze', 'fGlassDark'];
   for (let i = 0; i < 30; i++) {
     const w = rand(18, 32), d = rand(18, 32), h = rand(40, 105);
