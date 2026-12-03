@@ -101,6 +101,20 @@ function carDetailGeo(L, y0, top, lc, ld) {
     }
   }
 
+  // Front & rear beveled aerodynamic corners, brow visors, headlight bezels, wipers, bumpers & couplers
+  for (const z of [0, -L]) {
+    const f = z === 0 ? 1 : -1;
+    // Rounded vertical corner pillars (pearl white upper, line color lower)
+    for (const x of [-1.20, 1.20]) {
+      u.push(P.cyl(0.11, 0.11, (top - y0) * 0.60, 14, 0xf2f6fb, { x, y: top - (top - y0) * 0.30, z: z - f * 0.06 }));
+      u.push(P.cyl(0.11, 0.11, (top - y0) * 0.42, 14, lc, { x, y: y0 + (top - y0) * 0.21, z: z - f * 0.06 }));
+    }
+    // Sleek beveled aerodynamic roof brow cap
+    u.push(
+      P.rbox(2.38, 0.22, 0.24, 0.08, 0xf2f6fb, { y: top + 0.06, z: z - f * 0.04 }),
+      P.box(2.26, 0.08, 0.14, lc, { y: top - 0.03, z: z + f * 0.02 })
+    );
+  }
   return merge(u);
 }
 function buildSharedGeos() {
