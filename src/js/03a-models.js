@@ -346,6 +346,19 @@ function hoverboardTrimGeo(boardId) {
       P.box(0.34, 0.016, 0.24, 0x1e1b24, { y: 0.082, z: -0.26 }),
       P.box(0.34, 0.016, 0.24, 0x1e1b24, { y: 0.082, z: 0.28 })
     );
+  } else if (boardId === 'falcon') {
+    // Swept-back metallic gold falcon tail winglets + nose crest beak + emerald-gold hull rails
+    const wingR = new THREE.Shape();
+    wingR.moveTo(0, 0); wingR.lineTo(0.24, -0.14); wingR.lineTo(0.18, -0.26); wingR.lineTo(-0.04, -0.08); wingR.closePath();
+    const wingL = new THREE.Shape();
+    wingL.moveTo(0, 0); wingL.lineTo(-0.04, -0.08); wingL.lineTo(-0.18, -0.26); wingL.lineTo(-0.24, -0.14); wingL.closePath();
+    u.push(
+      P.extrude(wingR, 0.035, 0.008, 0xf5c542, { x: 0.25, y: 0.055, z: 0.36, rx: -Math.PI / 2, rz: 0.14 }),
+      P.extrude(wingL, 0.035, 0.008, 0xf5c542, { x: -0.25, y: 0.055, z: 0.36, rx: -Math.PI / 2, rz: -0.14 }),
+      P.cone(0.09, 0.22, 4, 0xf5c542, { y: 0.05, z: -0.80, rx: -Math.PI / 2, rz: Math.PI / 4 }),
+      P.box(0.045, 0.05, 1.08, 0xf5c542, { x: -0.295, y: 0.045 }),
+      P.box(0.045, 0.05, 1.08, 0xf5c542, { x: 0.295, y: 0.045 })
+    );
   }
   return merge(u);
 }
