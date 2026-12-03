@@ -179,6 +179,36 @@ function freightShellGeo(L, y0, top) {
   parts.push(floor);
   return merge(parts);
 }
+
+function freightDetailGeo(L, y0, top, F) {
+  const u = [];
+  const cMain = new THREE.Color(F.c).getHex();
+  const cDark = new THREE.Color(F.dk).getHex();
+  const cRim = new THREE.Color(F.rim).getHex();
+  const W = DIM.TRAIN_W, h = top - y0;
+
+  pushBogies(u, L, 0xd48b28, true);
+
+  // Heavy top steel rim flange capping all 4 open-top gondola walls (y = top + 0.04)
+  for (const sx of [-1, 1]) {
+    u.push(P.box(0.24, 0.12, L + 0.04, cRim, { x: sx * (W / 2 - 0.08), y: top + 0.04, z: -L / 2 }));
+    u.push(P.box(0.08, 0.16, L - 0.08, cDark, { x: sx * (W / 2 + 0.01), y: y0 + 0.12, z: -L / 2 }));
+  }
+  for (const sz of [-0.08, -L + 0.08]) {
+    u.push(P.box(W + 0.06, 0.12, 0.24, cRim, { y: top + 0.04, z: sz }));
+  }
+
+  // Sculpted 3D exterior corrugated vertical structural I-beam ribs along both sides
+  const ribCount = 8;
+  for (let i = 0; i <= ribCount; i++) {
+    const rz = -0.35 - (i / ribCount) * (L - 0.70);
+    for (const sx of [-1, 1]) {
+      u.push(P.box(0.07, h + 0.04, 0.14, cDark, { x: sx * (W / 2 + 0.02), y: y0 + h / 2, z: rz }));
+    }
+  }
+
+  return merge(u);
+}
 function buildSharedGeos() {
   const L = DIM.CAR_L, y0 = 0.45, top = 3.1;
   const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
