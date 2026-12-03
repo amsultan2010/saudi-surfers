@@ -519,6 +519,11 @@ function buildTextures() {
         g.fillStyle = LINES[i].c;
         g.fillRect(startX + i * sw + 3, 120, sw - 6, H - 240);
       }
+      // Crisp futuristic center visor badge
+      g.fillStyle = '#151f33'; roundRect(g, 92, H * 0.41, W - 184, 152, 34); g.fill();
+      g.strokeStyle = '#38bdf8'; g.lineWidth = 10; g.stroke();
+      textBlock(g, 'مترو', W / 2, H * 0.465, `bold 74px ${AR_FONT}`, '#ffffff');
+      textBlock(g, 'RIYADH METRO', W / 2, H * 0.52, `bold 32px ${EN_FONT}`, '#7dd3fc');
     }, false)
   };
 
