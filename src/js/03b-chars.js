@@ -90,15 +90,25 @@ function charMats() {
   return CHAR_MAT;
 }
 
-const limb = (r0, r1, len, col, seg = 20) => [P.cyl(r1, r0, len, seg, col, { y: -len / 2 }), P.sph(r0, col, { y: 0 }, seg, 14), P.sph(r1, col, { y: -len }, seg, 14)];
-const lathe = (pts, col, t, seg = 36) => { if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse(); return P.geo(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), col, t); };
+const limb = (r0, r1, len, col, seg = 20) => [
+  P.cyl(r1, r0, len, seg, col, { y: -len / 2 }),
+  P.sph(r0, col, { y: 0 }, seg, 14),
+  P.sph(r1, col, { y: -len }, seg, 14)
+];
+const lathe = (pts, col, t, seg = 36) => {
+  if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse();
+  return P.geo(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), col, t);
+};
 function handParts(r, skin, side, y, glove) {
-  const c = glove || skin, p = [P.sph(r * 1.0, c, { y: y - 0.06, sx: 0.85, sz: 0.62 }, 18, 14)];
+  const c = glove || skin, p = [P.sph(r * 1.05, c, { y: y - 0.055, sx: 0.88, sz: 0.68 }, 18, 14)];
   for (let i = 0; i < 4; i++) {
-    const fx = (i - 1.5) * r * 0.42;
-    p.push(P.cyl(r * 0.2, r * 0.22, r * 0.8, 10, c, { x: fx, y: y - 0.06 - r * 1.05, z: -r * 0.12, rx: 0.45 }), P.sph(r * 0.21, c, { x: fx, y: y - 0.06 - r * 1.42, z: -r * 0.32 }, 10, 8));
+    const fx = (i - 1.5) * r * 0.43;
+    p.push(
+      P.cyl(r * 0.21, r * 0.23, r * 0.82, 10, c, { x: fx, y: y - 0.055 - r * 1.05, z: -r * 0.12, rx: 0.48 }),
+      P.sph(r * 0.22, c, { x: fx, y: y - 0.055 - r * 1.44, z: -r * 0.34 }, 10, 8)
+    );
   }
-  p.push(P.cyl(r * 0.22, r * 0.25, r * 0.7, 10, c, { x: -side * r * 0.75, y: y - 0.08, z: -r * 0.35, rz: side * 0.7, rx: 0.4 }));
+  p.push(P.cyl(r * 0.23, r * 0.26, r * 0.72, 10, c, { x: -side * r * 0.78, y: y - 0.075, z: -r * 0.36, rz: side * 0.72, rx: 0.42 }));
   return p;
 }
 function eyeParts(x, y, z, iris, s = 1) {
