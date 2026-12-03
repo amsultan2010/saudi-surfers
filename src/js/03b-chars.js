@@ -1,27 +1,156 @@
-/* ---------- characters: the runner in a thobe, the Saudi police officer, his falcon ---------- */
-const limb = (r0, r1, len, col, seg = 20) => [P.cyl(r1, r0, len, seg, col, { y: -len / 2 }), P.sph(r0, col, { y: 0 }, seg, 14), P.sph(r1, col, { y: -len }, seg, 14)];
-const lathe = (pts, col, t, seg = 36) => { if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse(); return P.geo(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), col, t); };
+/* ---------- characters: Riyadh runner outfits, Saudi police officer, royal falcon ---------- */
+const OUTFITS = [
+  { id: 'thobe', name: 'Classic Thobe', ar: 'ثوب وشماغ', accent: '#c82032' },
+  { id: 'street', name: 'Riyadh Street', ar: 'ستايل الرياض', accent: '#008c45' },
+  { id: 'bisht', name: 'Diriyah Bisht', ar: 'بشت الدرعية', accent: '#d4a017' }
+];
+
+const CHAR_MAT = {};
+function charMats() {
+  if (CHAR_MAT.ready) return CHAR_MAT;
+  CHAR_MAT.ready = true;
+  // Crisp high-res traditional Saudi red-and-white checkered shemagh weave
+  const shemTex = canvasTex(256, 256, (g, W, H) => {
+    g.fillStyle = '#fdfcf9';
+    g.fillRect(0, 0, W, H);
+    // Fine cotton twill background
+    g.fillStyle = 'rgba(200,32,50,0.08)';
+    for (let i = 0; i < W; i += 4) g.fillRect(i, 0, 1, H);
+    const step = 32;
+    for (let y = 0; y < H; y += step) {
+      for (let x = 0; x < W; x += step) {
+        // Woven crimson grid bands
+        g.fillStyle = '#cf182c';
+        g.fillRect(x + 12, y, 8, step);
+        g.fillRect(x, y + 12, step, 8);
+        // Inner white thread cross-checks for authentic shemagh houndstooth look
+        g.fillStyle = '#ffffff';
+        g.fillRect(x + 14, y + 4, 4, 4);
+        g.fillRect(x + 14, y + 24, 4, 4);
+        g.fillRect(x + 4, y + 14, 4, 4);
+        g.fillRect(x + 24, y + 14, 4, 4);
+        // Deep red intersection knots
+        g.fillStyle = '#a81022';
+        g.fillRect(x + 11, y + 11, 10, 10);
+        g.fillStyle = '#e02438';
+        g.fillRect(x + 13, y + 13, 6, 6);
+        // Subtle corner red flecks
+        g.fillStyle = '#cf182c';
+        g.fillRect(x + 3, y + 3, 4, 4);
+        g.fillRect(x + 25, y + 25, 4, 4);
+      }
+    }
+  });
+  shemTex.repeat.set(2.5, 2.5);
+  CHAR_MAT.shemagh = new THREE.MeshToonMaterial({ map: shemTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
+
+  // Crisp snowy-white Diriyah ghutra weave
+  const ghutTex = canvasTex(256, 256, (g, W, H) => {
+    g.fillStyle = '#fbfaf5';
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(218,210,192,0.22)';
+    for (let i = 0; i < W; i += 8) {
+      g.fillRect(i, 0, 2, H);
+      g.fillRect(0, i, W, 2);
+    }
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    for (let i = 4; i < W; i += 16) g.fillRect(i, 0, 2, H);
+  });
+  ghutTex.repeat.set(2, 2);
+  CHAR_MAT.ghutra = new THREE.MeshToonMaterial({ map: ghutTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
+
+  // Gleaming gold zari embroidery & royal brass accents
+  CHAR_MAT.gold = new THREE.MeshToonMaterial({
+    color: 0xe8ba30, emissive: 0x452b00, emissiveIntensity: 0.28, gradientMap: TOON_GRAD, side: THREE.DoubleSide
+  });
+
+  // Flowing Diriyah bisht espresso-charcoal wool cloth with gold zari bottom/edge trim
+  const bishtTex = canvasTex(256, 256, (g, W, H) => {
+    g.fillStyle = '#201b18';
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2);
+    // Gleaming gold zari embroidered edge bands
+    g.fillStyle = '#d9a41a';
+    g.fillRect(0, 0, 22, H);
+    g.fillRect(W - 22, 0, 22, H);
+    g.fillRect(0, H - 22, W, 22);
+    g.fillStyle = '#ffe078';
+    g.fillRect(6, 0, 6, H);
+    g.fillRect(W - 12, 0, 6, H);
+    g.fillRect(0, H - 14, W, 6);
+    // Intricate dark diamond stitch along zari border
+    g.fillStyle = '#6c4906';
+    for (let y = 8; y < H - 18; y += 16) {
+      g.fillRect(15, y, 4, 6);
+      g.fillRect(W - 19, y, 4, 6);
+    }
+  }, false);
+  CHAR_MAT.bishtTail = new THREE.MeshToonMaterial({ map: bishtTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
+  return CHAR_MAT;
+}
+
+const limb = (r0, r1, len, col, seg = 20) => [
+  P.cyl(r1, r0, len, seg, col, { y: -len / 2 }),
+  P.sph(r0, col, { y: 0 }, seg, 14),
+  P.sph(r1, col, { y: -len }, seg, 14)
+];
+const lathe = (pts, col, t, seg = 36) => {
+  if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse();
+  return P.geo(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), col, t);
+};
 function handParts(r, skin, side, y, glove) {
-  const c = glove || skin, p = [P.sph(r * 1.0, c, { y: y - 0.06, sx: 0.85, sz: 0.62 }, 18, 14)];
+  const c = glove || skin, p = [P.sph(r * 1.05, c, { y: y - 0.055, sx: 0.88, sz: 0.68 }, 18, 14)];
   for (let i = 0; i < 4; i++) {
-    const fx = (i - 1.5) * r * 0.42;
-    p.push(P.cyl(r * 0.2, r * 0.22, r * 0.8, 10, c, { x: fx, y: y - 0.06 - r * 1.05, z: -r * 0.12, rx: 0.45 }), P.sph(r * 0.21, c, { x: fx, y: y - 0.06 - r * 1.42, z: -r * 0.32 }, 10, 8));
+    const fx = (i - 1.5) * r * 0.43;
+    p.push(
+      P.cyl(r * 0.21, r * 0.23, r * 0.82, 10, c, { x: fx, y: y - 0.055 - r * 1.05, z: -r * 0.12, rx: 0.48 }),
+      P.sph(r * 0.22, c, { x: fx, y: y - 0.055 - r * 1.44, z: -r * 0.34 }, 10, 8)
+    );
   }
-  p.push(P.cyl(r * 0.22, r * 0.25, r * 0.7, 10, c, { x: -side * r * 0.75, y: y - 0.08, z: -r * 0.35, rz: side * 0.7, rx: 0.4 }));
+  p.push(P.cyl(r * 0.23, r * 0.26, r * 0.72, 10, c, { x: -side * r * 0.78, y: y - 0.075, z: -r * 0.36, rz: side * 0.72, rx: 0.42 }));
   return p;
 }
 function eyeParts(x, y, z, iris, s = 1) {
   return [
-    P.sph(0.07 * s, 0xffffff, { x, y, z, sz: 0.55 }, 20, 16),
-    P.sph(0.042 * s, iris, { x, y: y - 0.004, z: z - 0.03 * s, sz: 0.5 }, 16, 12),
-    P.sph(0.024 * s, 0x0a0606, { x, y: y - 0.004, z: z - 0.042 * s, sz: 0.5 }, 12, 10),
-    P.sph(0.011 * s, 0xffffff, { x: x + 0.014, y: y + 0.016, z: z - 0.05 * s }, 8, 6)
+    P.sph(0.076 * s, 0xffffff, { x, y, z, sz: 0.54 }, 20, 16),
+    P.sph(0.047 * s, iris, { x, y: y - 0.004, z: z - 0.032 * s, sz: 0.5 }, 16, 12),
+    P.sph(0.027 * s, 0x0a0606, { x, y: y - 0.004, z: z - 0.044 * s, sz: 0.5 }, 12, 10),
+    P.sph(0.014 * s, 0xffffff, { x: x + 0.015 * s, y: y + 0.018 * s, z: z - 0.054 * s }, 8, 6),
+    P.sph(0.008 * s, 0xffffff, { x: x - 0.014 * s, y: y - 0.014 * s, z: z - 0.05 * s }, 6, 4),
+    P.tor(0.068 * s, 0.011 * s, 6, 16, Math.PI * 0.9, 0x1c120d, { x, y: y + 0.012 * s, z: z - 0.032 * s, rz: 0.15 })
+  ];
+}
+function runnerFaceParts(skin) {
+  return [
+    P.cyl(0.082, 0.095, 0.14, 20, skin, { y: 0.03 }),
+    P.sph(0.285, skin, { y: 0.24, sy: 1.05 }, 40, 30),
+    // Ears with inner shadow
+    P.sph(0.064, skin, { x: -0.282, y: 0.225, sx: 0.54 }, 14, 10),
+    P.sph(0.064, skin, { x: 0.282, y: 0.225, sx: 0.54 }, 14, 10),
+    P.sph(0.036, 0xb6774d, { x: -0.296, y: 0.225, sx: 0.38 }, 10, 8),
+    P.sph(0.036, 0xb6774d, { x: 0.296, y: 0.225, sx: 0.38 }, 10, 8),
+    // Expressive eyes
+    ...eyeParts(-0.098, 0.268, -0.228, 0x52311a, 1.04),
+    ...eyeParts(0.098, 0.268, -0.228, 0x52311a, 1.04),
+    // Bold stylized eyebrows
+    P.box(0.115, 0.026, 0.024, 0x1e130d, { x: -0.102, y: 0.352, z: -0.256, rz: 0.14 }),
+    P.box(0.115, 0.026, 0.024, 0x1e130d, { x: 0.102, y: 0.352, z: -0.256, rz: -0.14 }),
+    // Sculpted nose
+    P.sph(0.044, 0xc38556, { y: 0.205, z: -0.282, sy: 1.18, sz: 0.88 }, 14, 12),
+    // Lively Subway Surfers smile with teeth flash
+    P.tor(0.065, 0.015, 8, 18, Math.PI, 0x7c2d20, { y: 0.142, z: -0.256, rz: Math.PI }),
+    P.box(0.095, 0.026, 0.016, 0xffffff, { y: 0.125, z: -0.26 }),
+    // Warm cheeks
+    P.sph(0.052, 0xe99d74, { x: -0.168, y: 0.185, z: -0.214, sz: 0.38 }, 10, 8),
+    P.sph(0.052, 0xe99d74, { x: 0.168, y: 0.185, z: -0.214, sz: 0.38 }, 10, 8)
   ];
 }
 function buildRig(o) {
   const M = MAT.toon;
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
+  const boardAnchor = new THREE.Group(); root.add(boardAnchor);
   const hips = new THREE.Group(); hips.position.y = o.hipY; body.add(hips);
   hips.add(new THREE.Mesh(merge(o.hipParts), M));
   const torso = new THREE.Group(); torso.position.y = 0.1; hips.add(torso);
@@ -30,152 +159,597 @@ function buildRig(o) {
   head.add(new THREE.Mesh(merge(o.headParts), M));
   const arm = (side) => {
     const sh = new THREE.Group(); sh.position.set(side * o.shX, o.shY, 0); torso.add(sh);
-    sh.add(new THREE.Mesh(merge(limb(o.armR, o.armR * 0.9, o.upLen, o.sleeve)), M));
+    const upParts = [...limb(o.armR, o.armR * 0.9, o.upLen, o.sleeve)];
+    if (o.armUpperExtra) upParts.push(...o.armUpperExtra(side));
+    sh.add(new THREE.Mesh(merge(upParts), M));
     const el = new THREE.Group(); el.position.y = -o.upLen; sh.add(el);
-    el.add(new THREE.Mesh(merge([...limb(o.armR * 0.9, o.armR * 0.82, o.loLen, o.lowerArm),
-      P.tor(o.armR * 0.85, o.armR * 0.16, 8, 24, TAU, o.cuff || o.lowerArm, { y: -o.loLen + 0.02, rx: Math.PI / 2 }),
-      ...handParts(o.armR * 0.95, o.skin, side, -o.loLen - 0.02)]), M));
+    const loParts = [
+      ...limb(o.armR * 0.9, o.armR * 0.8, o.loLen, o.lowerArm),
+      P.tor(o.armR * 0.86, o.armR * 0.18, 8, 24, TAU, o.cuff || o.lowerArm, { y: -o.loLen + 0.025, rx: Math.PI / 2 }),
+      ...handParts(o.armR * 0.96, o.skin, side, -o.loLen - 0.015, o.glove)
+    ];
+    if (o.armLowerExtra) loParts.push(...o.armLowerExtra(side, -o.loLen));
+    el.add(new THREE.Mesh(merge(loParts), M));
     return { sh, el };
   };
   const leg = (side) => {
     const hp = new THREE.Group(); hp.position.set(side * o.legX, -0.04, 0); hips.add(hp);
-    hp.add(new THREE.Mesh(merge(limb(o.legR, o.legR * 0.92, o.thLen, o.pants)), M));
+    const thParts = [...limb(o.legR, o.legR * 0.92, o.thLen, o.pants)];
+    if (o.legUpperExtra) thParts.push(...o.legUpperExtra(side, -o.thLen));
+    hp.add(new THREE.Mesh(merge(thParts), M));
     const kn = new THREE.Group(); kn.position.y = -o.thLen; hp.add(kn);
-    kn.add(new THREE.Mesh(merge([...limb(o.legR * 0.92, o.legR * 0.82, o.shLen, o.pantsLow), ...o.foot(-o.shLen)]), M));
+    const shParts = [...limb(o.legR * 0.92, o.legR * 0.82, o.shLen, o.pantsLow), ...o.foot(-o.shLen, side)];
+    if (o.legLowerExtra) shParts.push(...o.legLowerExtra(side, -o.shLen));
+    kn.add(new THREE.Mesh(merge(shParts), M));
     return { hp, kn };
   };
-  return { root, body, hips, torso, head, aL: arm(-1), aR: arm(1), lL: leg(-1), lR: leg(1), o };
+  return { root, body, boardAnchor, hips, torso, head, aL: arm(-1), aR: arm(1), lL: leg(-1), lR: leg(1), o };
 }
-
-function makeRunner() {
-  const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
-  const rig = buildRig({
-    hipY: 1.0, pants: white, pantsLow: white, skin, sleeve: white, lowerArm: white, cuff: 0xeef0f3,
-    legX: 0.12, legR: 0.105, thLen: 0.44, shLen: 0.44,
-    shX: 0.33, shY: 0.52, armR: 0.085, upLen: 0.3, loLen: 0.27, neckY: 0.62,
-    foot: (y) => [
-      lathe([[0.0, -0.02], [0.1, -0.02], [0.11, 0.06], [0.0, 0.07]], white, { y: y + 0.0, sz: 0.85 }),
-      P.sph(0.085, skin, { y: y - 0.05, z: -0.06, sx: 1.05, sy: 0.55, sz: 1.9 }, 20, 14),
-      ...[-0.045, -0.015, 0.015, 0.045].map((tx, i) => P.sph(0.022, skin, { x: tx, y: y - 0.065, z: -0.21 + Math.abs(i - 1.5) * 0.012 }, 8, 6)),
-      P.cyl(0.13, 0.13, 0.045, 28, sandal, { y: y - 0.1, z: -0.07, sz: 1.8, sx: 0.85 }),
-      P.cyl(0.125, 0.125, 0.02, 28, 0x4a2610, { y: y - 0.125, z: -0.07, sz: 1.8, sx: 0.85 }),
-      P.tor(0.085, 0.024, 8, 20, Math.PI, strap, { y: y - 0.08, z: -0.12, sx: 1.12 }),
-      P.tor(0.085, 0.024, 8, 20, Math.PI, strap, { y: y - 0.08, z: 0.0, sx: 1.12 }),
-      P.tor(0.03, 0.01, 6, 12, TAU, 0xc89b5a, { y: y - 0.05, z: -0.12 })
-    ],
-    hipParts: [
-      lathe([[0, 0.12], [0.27, 0.12], [0.29, 0.02], [0.32, -0.2], [0.355, -0.44], [0.38, -0.56], [0.0, -0.56]], white, { sz: 0.78 }),
-      P.box(0.012, 0.6, 0.012, shade, { x: 0.3, y: -0.24, rz: -0.08 }), P.box(0.012, 0.6, 0.012, shade, { x: -0.3, y: -0.24, rz: 0.08 })
-    ],
-    torsoParts: [
-      lathe([[0, 0], [0.28, 0], [0.3, 0.2], [0.32, 0.44], [0.29, 0.56], [0.16, 0.65], [0.11, 0.72], [0, 0.72]], white, { sz: 0.7 }),
-      P.box(0.04, 0.32, 0.015, shade, { y: 0.48, z: -0.222 }),
-      ...[0.6, 0.53, 0.46, 0.39].map((y) => P.sph(0.014, 0xbfc4cc, { y, z: -0.232 }, 8, 6)),
-      P.cyl(0.118, 0.12, 0.07, 28, white, { y: 0.73 }), P.tor(0.118, 0.012, 6, 28, TAU, shade, { y: 0.765, rx: Math.PI / 2 }),
-      P.box(0.12, 0.11, 0.015, shade, { x: -0.15, y: 0.44, z: -0.214 }), P.box(0.12, 0.015, 0.02, 0xc9ccd2, { x: -0.15, y: 0.495, z: -0.218 })
-    ],
-    headParts: [
-      P.cyl(0.08, 0.09, 0.14, 20, skin, { y: 0.02 }),
-      P.sph(0.27, skin, { y: 0.23, sy: 1.04 }, 40, 30),
-      P.sph(0.062, skin, { x: -0.27, y: 0.22, sx: 0.55 }, 14, 10), P.sph(0.062, skin, { x: 0.27, y: 0.22, sx: 0.55 }, 14, 10),
-      P.sph(0.035, 0xb8794f, { x: -0.285, y: 0.22, sx: 0.4 }, 10, 8), P.sph(0.035, 0xb8794f, { x: 0.285, y: 0.22, sx: 0.4 }, 10, 8),
-      ...eyeParts(-0.095, 0.26, -0.215, 0x5a3a22), ...eyeParts(0.095, 0.26, -0.215, 0x5a3a22),
-      P.tor(0.06, 0.012, 6, 16, Math.PI * 0.8, 0x2a1a12, { x: -0.098, y: 0.315, z: -0.24, rz: 0.3 }), P.tor(0.06, 0.012, 6, 16, Math.PI * 0.8, 0x2a1a12, { x: 0.098, y: 0.315, z: -0.24, rz: 0.3 }),
-      P.sph(0.042, 0xc58a5c, { y: 0.2, z: -0.265, sy: 1.15, sz: 0.9 }, 14, 12),
-      P.tor(0.058, 0.013, 8, 18, Math.PI, 0x8a3a2a, { y: 0.14, z: -0.245, rz: Math.PI }),
-      P.sph(0.05, 0xe8a07a, { x: -0.16, y: 0.18, z: -0.2, sz: 0.4 }, 10, 8), P.sph(0.05, 0xe8a07a, { x: 0.16, y: 0.18, z: -0.2, sz: 0.4 }, 10, 8)
-    ]
-  });
-  // shemagh: crown, folded brim over the forehead, drape down the back and shoulders; double igal with cords
-  const sh = merge([
-    P.geo(new THREE.SphereGeometry(0.292, 40, 20, 0, TAU, 0, Math.PI * 0.5), 0xffffff, { y: 0.26, sy: 1.06 }),
-    P.geo(new THREE.CylinderGeometry(0.297, 0.33, 0.46, 40, 3, true, -Math.PI * 0.6, Math.PI * 1.2), 0xffffff, { y: 0.04 }),
-    P.geo(new THREE.TorusGeometry(0.29, 0.03, 8, 40, Math.PI * 1.3), 0xffffff, { y: 0.34, rx: Math.PI / 2, rz: -Math.PI * 0.15 + Math.PI }),
-    P.geo(new THREE.CylinderGeometry(0.31, 0.36, 0.2, 40, 1, true, -Math.PI * 0.75, Math.PI * 1.5), 0xffffff, { y: -0.24 })
-  ]);
-  rig.head.add(new THREE.Mesh(sh, MAT.shemagh));
-  rig.head.add(new THREE.Mesh(merge([
-    P.tor(0.228, 0.032, 14, 48, TAU, 0x141418, { y: 0.43, rx: Math.PI / 2 }), P.tor(0.228, 0.032, 14, 48, TAU, 0x141418, { y: 0.485, rx: Math.PI / 2 }),
-    P.cyl(0.012, 0.012, 0.4, 8, 0x141418, { x: -0.04, y: 0.25, z: 0.25, rx: 0.15 }), P.cyl(0.012, 0.012, 0.4, 8, 0x141418, { x: 0.04, y: 0.25, z: 0.25, rx: 0.15 }),
-    P.sph(0.03, 0x141418, { x: -0.04, y: 0.05, z: 0.28 }, 10, 8), P.sph(0.03, 0x141418, { x: 0.04, y: 0.05, z: 0.28 }, 10, 8)
-  ]), MAT.toon));
-  const tails = new THREE.Group(); tails.position.set(0, -0.3, 0.3); rig.head.add(tails);
-  const tailGeo = new THREE.PlaneGeometry(0.42, 0.24, 4, 6); tailGeo.translate(0, -0.12, 0);
-  const t1 = new THREE.Mesh(tailGeo, MAT.shemagh); tails.add(t1); rig.tails = [t1];
-  // jetpack
+function setRunnerBoard(rig, boardMesh) {
+  if (!rig || !rig.boardAnchor) return;
+  while (rig.boardAnchor.children.length) rig.boardAnchor.remove(rig.boardAnchor.children[0]);
+  if (boardMesh) {
+    boardMesh.position.set(0, 0, 0);
+    boardMesh.rotation.set(0, 0, 0);
+    rig.boardAnchor.add(boardMesh);
+  }
+  rig.boardMesh = boardMesh || null;
+}
+function attachRunnerGear(rig) {
+  // Upgraded Riyadh twin-thruster jetpack
   const jp = new THREE.Group();
   jp.add(new THREE.Mesh(merge([
-    P.cyl(0.14, 0.14, 0.62, 24, 0xff9a1f, { x: -0.15 }), P.cyl(0.14, 0.14, 0.62, 24, 0xff9a1f, { x: 0.15 }),
-    P.sph(0.14, 0xff9a1f, { x: -0.15, y: 0.31 }, 24, 14), P.sph(0.14, 0xff9a1f, { x: 0.15, y: 0.31 }, 24, 14),
-    P.tor(0.142, 0.02, 6, 24, TAU, 0xffffff, { x: -0.15, y: 0.1, rx: Math.PI / 2 }), P.tor(0.142, 0.02, 6, 24, TAU, 0xffffff, { x: 0.15, y: 0.1, rx: Math.PI / 2 }),
-    P.cone(0.11, 0.17, 20, 0x55555f, { x: -0.15, y: -0.38, rx: Math.PI }), P.cone(0.11, 0.17, 20, 0x55555f, { x: 0.15, y: -0.38, rx: Math.PI })
+    // Central chassis & Riyadh green/gold badge plate
+    P.box(0.24, 0.44, 0.14, 0x262936, { y: 0.04, z: -0.04 }),
+    P.box(0.16, 0.12, 0.05, 0x008c45, { y: 0.14, z: 0.04 }),
+    P.box(0.08, 0.04, 0.06, 0xffd21f, { y: 0.14, z: 0.05 }),
+    // Twin pressurized fuel canisters
+    P.cyl(0.135, 0.14, 0.62, 24, 0xff7b1c, { x: -0.155 }),
+    P.cyl(0.135, 0.14, 0.62, 24, 0xff7b1c, { x: 0.155 }),
+    P.sph(0.136, 0xff9a1f, { x: -0.155, y: 0.31 }, 24, 14),
+    P.sph(0.136, 0xff9a1f, { x: 0.155, y: 0.31 }, 24, 14),
+    // Crisp white & gold racing bands
+    P.tor(0.14, 0.022, 6, 24, TAU, 0xffffff, { x: -0.155, y: 0.15, rx: Math.PI / 2 }),
+    P.tor(0.14, 0.022, 6, 24, TAU, 0xffffff, { x: 0.155, y: 0.15, rx: Math.PI / 2 }),
+    P.tor(0.14, 0.018, 6, 24, TAU, 0xffd21f, { x: -0.155, y: -0.12, rx: Math.PI / 2 }),
+    P.tor(0.14, 0.018, 6, 24, TAU, 0xffd21f, { x: 0.155, y: -0.12, rx: Math.PI / 2 }),
+    // Metallic exhaust bells
+    P.cone(0.115, 0.19, 20, 0x454954, { x: -0.155, y: -0.39, rx: Math.PI }),
+    P.cone(0.115, 0.19, 20, 0x454954, { x: 0.155, y: -0.39, rx: Math.PI }),
+    P.tor(0.11, 0.02, 8, 20, TAU, 0x9aa3b2, { x: -0.155, y: -0.47, rx: Math.PI / 2 }),
+    P.tor(0.11, 0.02, 8, 20, TAU, 0x9aa3b2, { x: 0.155, y: -0.47, rx: Math.PI / 2 })
   ]), MAT.toon));
   const flames = [];
-  for (const fx of [-0.15, 0.15]) {
-    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xff8a1e, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    f.position.set(fx, -0.62, 0); f.scale.set(0.5, 0.9, 1); jp.add(f); flames.push(f);
+  for (const fx of [-0.155, 0.155]) {
+    const f = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: TEX.glow, color: 0xff8a1e, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    f.position.set(fx, -0.66, 0); f.scale.set(0.52, 0.96, 1); jp.add(f); flames.push(f);
   }
-  jp.position.set(0, 0.32, 0.27); jp.visible = false; rig.torso.add(jp);
+  jp.position.set(0, 0.34, 0.28); jp.visible = false; rig.torso.add(jp);
   rig.jetpack = jp; rig.flames = flames;
+  // Super Sneakers spring coils
   rig.springs = [];
   for (const L of [rig.lL, rig.lR]) {
-    const s = new THREE.Mesh(merge([0, 1, 2].map((k) => P.tor(0.1, 0.028, 10, 20, TAU, 0xc0c6cf, { y: -0.6 - k * 0.05, rx: Math.PI / 2 }))), MAT.toon);
+    const s = new THREE.Mesh(merge([
+      ...[0, 1, 2].map((k) => P.tor(0.11, 0.028, 10, 20, TAU, k === 1 ? 0xffd21f : 0x22c55e, { y: -0.56 - k * 0.055, rx: Math.PI / 2 })),
+      P.cyl(0.125, 0.125, 0.035, 18, 0x16a34a, { y: -0.71, z: -0.04, sz: 1.5 })
+    ]), MAT.toon);
     s.visible = false; L.kn.add(s); rig.springs.push(s);
   }
-  const shd = new THREE.Mesh(GEO.shadow, MAT.shadow); shd.scale.set(1.2, 1, 1.4); shd.renderOrder = 1; rig.shadow = shd;
-  rig.body.scale.setScalar(1.15);
+  const shd = new THREE.Mesh(GEO.shadow, MAT.shadow); shd.scale.set(1.25, 1, 1.45); shd.renderOrder = 1; rig.shadow = shd;
+}
+
+/* ---------- footwear builders (sole bottom aligned cleanly at y - 0.11 -> ground y = 0) ---------- */
+function sandalFoot(y, cuffCol, soleCol, strapCol, buckleCol, skin) {
+  return [
+    lathe([[0.0, -0.01], [0.102, -0.01], [0.112, 0.08], [0.0, 0.09]], cuffCol, { y: y + 0.01, sz: 0.88 }),
+    P.sph(0.086, skin, { y: y - 0.04, z: -0.06, sx: 1.05, sy: 0.56, sz: 1.85 }, 18, 12),
+    ...[-0.044, -0.015, 0.015, 0.044].map((tx, i) => P.sph(0.022, skin, { x: tx, y: y - 0.055, z: -0.205 + Math.abs(i - 1.5) * 0.012 }, 8, 6)),
+    // Sporty cushioned midsole + stitched leather outsole
+    P.cyl(0.128, 0.132, 0.036, 26, 0xf2eee6, { y: y - 0.075, z: -0.068, sz: 1.82, sx: 0.88 }),
+    P.cyl(0.13, 0.13, 0.024, 26, soleCol, { y: y - 0.10, z: -0.068, sz: 1.84, sx: 0.89 }),
+    // Double traditional cross-straps + metallic clasp
+    P.tor(0.088, 0.025, 8, 20, Math.PI, strapCol, { y: y - 0.068, z: -0.118, sx: 1.12 }),
+    P.tor(0.088, 0.025, 8, 20, Math.PI, strapCol, { y: y - 0.068, z: -0.008, sx: 1.12 }),
+    P.box(0.055, 0.02, 0.045, buckleCol, { y: y - 0.036, z: -0.118 })
+  ];
+}
+function sneakerFoot(y, upperCol, accentCol) {
+  return [
+    // Striped athletic sock peeking above high-top collar
+    P.cyl(0.09, 0.092, 0.07, 18, 0xfbfaf6, { y: y + 0.055 }),
+    P.tor(0.092, 0.012, 6, 18, TAU, accentCol, { y: y + 0.065, rx: Math.PI / 2 }),
+    // Padded high-top ankle collar
+    P.tor(0.105, 0.032, 10, 22, TAU, 0xffffff, { y: y + 0.015, rx: Math.PI / 2 }),
+    P.cyl(0.102, 0.11, 0.095, 22, upperCol, { y: y - 0.02 }),
+    // Chunky sculpted sneaker upper & toe box
+    P.sph(0.118, upperCol, { y: y - 0.042, z: -0.065, sx: 1.0, sy: 0.66, sz: 1.88 }, 20, 14),
+    P.sph(0.102, 0xffffff, { y: y - 0.052, z: -0.185, sx: 1.0, sy: 0.56, sz: 1.05 }, 16, 12),
+    // Side stripe swoosh accents
+    P.box(0.018, 0.042, 0.16, accentCol, { x: -0.11, y: y - 0.048, z: -0.055, rx: -0.14 }),
+    P.box(0.018, 0.042, 0.16, accentCol, { x: 0.11, y: y - 0.048, z: -0.055, rx: -0.14 }),
+    // Crisp laces across tongue
+    ...[0, 1, 2].map((k) => P.box(0.095, 0.014, 0.018, 0xffffff, { y: y - 0.002 - k * 0.02, z: -0.115 - k * 0.025 })),
+    // Thick vulcanized white midsole + dark rubber tread
+    P.cyl(0.138, 0.142, 0.044, 28, 0xfafaf8, { y: y - 0.08, z: -0.072, sz: 1.85, sx: 0.92 }),
+    P.cyl(0.139, 0.139, 0.018, 28, 0x222530, { y: y - 0.105, z: -0.072, sz: 1.86, sx: 0.93 })
+  ];
+}
+
+/* ---------- headwear & tail builders ---------- */
+function addHeadscarf(rig, clothMat, goldAgal) {
+  const sh = merge([
+    // Crown raised & tilted gently back so front brim sits cleanly above eyebrows (y >= 0.40)
+    P.geo(new THREE.SphereGeometry(0.308, 40, 20, 0, TAU, 0, Math.PI * 0.40), 0xffffff, { y: 0.315, rx: 0.14, sy: 1.02 }),
+    // Folded cobra brim framing the forehead well above eyebrows
+    P.geo(new THREE.TorusGeometry(0.296, 0.028, 8, 40, Math.PI * 1.24), 0xffffff, { y: 0.40, rx: Math.PI / 2 + 0.14, rz: -Math.PI * 0.12 + Math.PI }),
+    // Side & back drape framing jaw and shoulders (open across face)
+    P.geo(new THREE.CylinderGeometry(0.308, 0.345, 0.48, 40, 3, true, -Math.PI * 0.56, Math.PI * 1.12), 0xffffff, { y: 0.14 }),
+    P.geo(new THREE.CylinderGeometry(0.33, 0.385, 0.22, 40, 1, true, -Math.PI * 0.68, Math.PI * 1.36), 0xffffff, { y: -0.20 })
+  ]);
+  rig.head.add(new THREE.Mesh(sh, clothMat));
+  // Peeking crisp white taqiyah skullcap trim cleanly above eyebrows
+  rig.head.add(new THREE.Mesh(merge([
+    P.tor(0.282, 0.014, 6, 32, Math.PI * 0.65, 0xffffff, { y: 0.375, z: -0.01, rx: Math.PI / 2 + 0.14, rz: Math.PI * 1.175 })
+  ]), MAT.toon));
+  // Thick braided double black Agal + compact trailing cords & tassels tucked cleanly above daypack
+  const agalParts = [
+    P.tor(0.236, 0.035, 14, 48, TAU, 0x131318, { y: 0.475, rx: Math.PI / 2 + 0.10 }),
+    P.tor(0.236, 0.035, 14, 48, TAU, 0x131318, { y: 0.532, rx: Math.PI / 2 + 0.10 }),
+    P.cyl(0.012, 0.012, 0.30, 8, 0x131318, { x: -0.04, y: 0.32, z: 0.258, rx: 0.10 }),
+    P.cyl(0.012, 0.012, 0.30, 8, 0x131318, { x: 0.04, y: 0.32, z: 0.258, rx: 0.10 }),
+    P.sph(0.028, goldAgal ? 0xe5b324 : 0x131318, { x: -0.04, y: 0.16, z: 0.275 }, 10, 8),
+    P.sph(0.028, goldAgal ? 0xe5b324 : 0x131318, { x: 0.04, y: 0.16, z: 0.275 }, 10, 8)
+  ];
+  if (goldAgal) {
+    // Royal gold metallic thread bands wrapped around the black Agal
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * TAU;
+      const cx = Math.cos(a) * 0.236, cz = Math.sin(a) * 0.236;
+      const dy = -cz * Math.sin(0.10);
+      agalParts.push(
+        P.tor(0.039, 0.011, 6, 14, TAU, 0xf2c53d, { x: cx, y: 0.475 + dy, z: cz, ry: -a }),
+        P.tor(0.039, 0.011, 6, 14, TAU, 0xf2c53d, { x: cx, y: 0.532 + dy, z: cz, ry: -a })
+      );
+    }
+  }
+  rig.head.add(new THREE.Mesh(merge(agalParts), MAT.toon));
+  // Animated twin shemagh/ghutra tails + center flow fold
+  const tailGeoL = new THREE.PlaneGeometry(0.24, 0.34, 3, 5); tailGeoL.translate(0, -0.17, 0);
+  const tailGeoC = new THREE.PlaneGeometry(0.32, 0.26, 4, 4); tailGeoC.translate(0, -0.13, 0);
+  const tails = [];
+  for (const cfg of [
+    { geo: tailGeoL, x: -0.14, y: -0.25, z: 0.30, baseX: 0.38, amp: 0.22, phase: 0.0, side: -1 },
+    { geo: tailGeoL, x: 0.14, y: -0.25, z: 0.30, baseX: 0.38, amp: 0.22, phase: 1.9, side: 1 },
+    { geo: tailGeoC, x: 0, y: -0.29, z: 0.32, baseX: 0.45, amp: 0.18, phase: 0.9, side: 0 }
+  ]) {
+    const m = new THREE.Mesh(cfg.geo, clothMat);
+    m.position.set(cfg.x, cfg.y, cfg.z);
+    m.userData = { kind: 'shemagh', baseX: cfg.baseX, amp: cfg.amp, phase: cfg.phase, side: cfg.side };
+    rig.head.add(m);
+    tails.push(m);
+  }
+  return tails;
+}
+
+/* ---------- 3 selectable Riyadh runner outfits ---------- */
+function makeRunnerThobe(CM) {
+  const skin = 0xd29a6a, white = 0xfcfcf8, shade = 0xdce2ea, sand = 0xd99b56, crim = 0xc82032, gold = 0xe5b324;
+  const rig = buildRig({
+    hipY: 1.0, pants: white, pantsLow: white, skin, sleeve: white, lowerArm: white, cuff: 0xeef1f6,
+    legX: 0.125, legR: 0.105, thLen: 0.43, shLen: 0.42,
+    shX: 0.34, shY: 0.52, armR: 0.088, upLen: 0.29, loLen: 0.26, neckY: 0.62,
+    foot: (y) => sandalFoot(y, white, 0x5c2f14, 0x945024, gold, skin),
+    armLowerExtra: (side, y) => {
+      const ex = [P.sph(0.014, 0xc9d0dc, { x: side * 0.075, y: y + 0.032 }, 8, 6)];
+      // Sleek silver wristwatch on left wrist
+      if (side === -1) {
+        ex.push(
+          P.tor(0.076, 0.012, 6, 20, TAU, 0x22252e, { y: y + 0.055, rx: Math.PI / 2 }),
+          P.cyl(0.036, 0.036, 0.016, 16, 0xdce2ec, { x: -0.076, y: y + 0.055, rz: Math.PI / 2 }),
+          P.cyl(0.026, 0.026, 0.018, 16, 0x162030, { x: -0.078, y: y + 0.055, rz: Math.PI / 2 })
+        );
+      }
+      return ex;
+    },
+    hipParts: [
+      lathe([[0, 0.12], [0.275, 0.12], [0.295, 0.02], [0.33, -0.2], [0.365, -0.44], [0.39, -0.56], [0.0, -0.56]], white, { sz: 0.78 }),
+      P.box(0.014, 0.6, 0.014, shade, { x: 0.31, y: -0.24, rz: -0.08 }),
+      P.box(0.014, 0.6, 0.014, shade, { x: -0.31, y: -0.24, rz: 0.08 }),
+      // Subtle crisp hem stitch
+      P.tor(0.36, 0.009, 6, 36, TAU, shade, { y: -0.52, rx: Math.PI / 2, sy: 0.78 })
+    ],
+    torsoParts: [
+      lathe([[0, 0], [0.285, 0], [0.305, 0.2], [0.325, 0.44], [0.295, 0.56], [0.165, 0.65], [0.115, 0.72], [0, 0.72]], white, { sz: 0.72 }),
+      // Crisp stitched placket + 4 pearlescent buttons
+      P.box(0.048, 0.34, 0.016, shade, { y: 0.48, z: -0.228 }),
+      ...[0.61, 0.535, 0.46, 0.385].map((by) => P.sph(0.015, 0xc2c8d2, { y: by, z: -0.239 }, 8, 6)),
+      // Mandarin stand collar with twin buttons
+      P.cyl(0.122, 0.124, 0.075, 28, white, { y: 0.735 }),
+      P.tor(0.123, 0.012, 6, 28, TAU, shade, { y: 0.77, rx: Math.PI / 2 }),
+      P.sph(0.014, 0xc2c8d2, { x: -0.024, y: 0.73, z: -0.125 }, 8, 6),
+      P.sph(0.014, 0xc2c8d2, { x: 0.024, y: 0.73, z: -0.125 }, 8, 6),
+      // Tailored chest pocket + sleek metallic pen clip
+      P.box(0.125, 0.115, 0.016, shade, { x: -0.15, y: 0.44, z: -0.222 }),
+      P.box(0.125, 0.016, 0.02, 0xc6ccd6, { x: -0.15, y: 0.498, z: -0.226 }),
+      P.cyl(0.008, 0.008, 0.065, 8, gold, { x: -0.11, y: 0.51, z: -0.232 }),
+      // Neat leather daypack shoulder straps contoured snugly over shoulders
+      P.box(0.045, 0.34, 0.022, 0x6b3f24, { x: -0.205, y: 0.44, z: -0.192, rz: 0.08 }),
+      P.box(0.045, 0.34, 0.022, 0x6b3f24, { x: 0.205, y: 0.44, z: -0.192, rz: -0.08 }),
+      P.box(0.050, 0.05, 0.24, 0x6b3f24, { x: -0.205, y: 0.59, z: 0.0 }),
+      P.box(0.050, 0.05, 0.24, 0x6b3f24, { x: 0.205, y: 0.59, z: 0.0 })
+    ],
+    headParts: runnerFaceParts(skin)
+  });
+  // Sporty Riyadh Desert Daypack (vibrant back-view silhouette; hides automatically when jetpack is active)
+  const pack = new THREE.Group();
+  pack.add(new THREE.Mesh(merge([
+    P.box(0.36, 0.42, 0.19, sand, { y: 0.35, z: 0.28 }),
+    P.sph(0.175, crim, { y: 0.53, z: 0.275, sx: 1.04, sy: 0.52, sz: 0.58 }, 20, 14),
+    // Sadu accent stripe across pack pocket
+    P.box(0.30, 0.17, 0.05, 0xfbf7ee, { y: 0.28, z: 0.38 }),
+    P.box(0.305, 0.045, 0.055, crim, { y: 0.31, z: 0.384 }),
+    P.box(0.305, 0.022, 0.056, 0x1b1a1f, { y: 0.265, z: 0.385 }),
+    // Brass flap buckles & top carry handle
+    P.box(0.04, 0.09, 0.03, 0x4a2c18, { x: -0.10, y: 0.45, z: 0.385 }),
+    P.box(0.04, 0.09, 0.03, 0x4a2c18, { x: 0.10, y: 0.45, z: 0.385 }),
+    P.box(0.05, 0.032, 0.036, gold, { x: -0.10, y: 0.41, z: 0.39 }),
+    P.box(0.05, 0.032, 0.036, gold, { x: 0.10, y: 0.41, z: 0.39 }),
+    P.tor(0.055, 0.014, 6, 16, Math.PI, 0x3b2a22, { y: 0.59, z: 0.27 }),
+    // Turquoise side desert flask tucked in mesh pocket
+    P.cyl(0.045, 0.045, 0.16, 14, 0x19a8a0, { x: 0.21, y: 0.30, z: 0.28 }),
+    P.cyl(0.025, 0.028, 0.03, 12, 0x22252e, { x: 0.21, y: 0.39, z: 0.28 })
+  ]), MAT.toon));
+  rig.torso.add(pack);
+  rig.pack = pack;
+  rig.tails = addHeadscarf(rig, CM.shemagh, false);
+  return rig;
+}
+
+function makeRunnerStreet(CM) {
+  const skin = 0xd29a6a, green = 0x008c45, greenDk = 0x006532, gold = 0xf0be26, cream = 0xf6f3ea;
+  const denim = 0x2c4263, denimDk = 0x1f304a, crim = 0xd62032, blk = 0x191c24;
+  const rig = buildRig({
+    hipY: 1.0, pants: denim, pantsLow: denim, skin, sleeve: cream, lowerArm: cream, cuff: green,
+    legX: 0.135, legR: 0.122, thLen: 0.43, shLen: 0.42,
+    shX: 0.355, shY: 0.52, armR: 0.095, upLen: 0.29, loLen: 0.26, neckY: 0.62,
+    foot: (y) => sneakerFoot(y, crim, green),
+    armUpperExtra: (side) => [
+      // Varsity shoulder patch & sleeve racing bands
+      P.tor(0.095, 0.015, 6, 20, TAU, green, { y: -0.14, rx: Math.PI / 2 }),
+      P.tor(0.093, 0.011, 6, 20, TAU, gold, { y: -0.18, rx: Math.PI / 2 }),
+      P.box(0.024, 0.075, 0.075, gold, { x: side * 0.088, y: -0.055 })
+    ],
+    armLowerExtra: (side, y) => [
+      // Ribbed green/gold bomber cuff
+      P.tor(0.082, 0.014, 6, 20, TAU, gold, { y: y + 0.048, rx: Math.PI / 2 }),
+      P.tor(0.081, 0.015, 6, 20, TAU, green, { y: y + 0.072, rx: Math.PI / 2 })
+    ],
+    legUpperExtra: (side, y) => [
+      // Baggy streetwear cargo side pockets with flaps
+      P.box(0.05, 0.17, 0.15, denimDk, { x: side * 0.115, y: y + 0.18, z: 0.01 }),
+      P.box(0.055, 0.045, 0.155, denim, { x: side * 0.118, y: y + 0.25, z: 0.01 }),
+      P.sph(0.013, gold, { x: side * 0.145, y: y + 0.235, z: 0.01 }, 6, 4)
+    ],
+    legLowerExtra: (side, y) => [
+      // Turned-up cuffed denim hem above high-top sneakers
+      P.tor(0.105, 0.026, 8, 22, TAU, denimDk, { y: y + 0.095, rx: Math.PI / 2 })
+    ],
+    hipParts: [
+      lathe([[0, 0.12], [0.30, 0.12], [0.315, 0.0], [0.295, -0.14], [0, -0.14]], denim, { sz: 0.82 }),
+      // Chunky black streetwear belt + gold buckle + hanging woven tail
+      P.cyl(0.31, 0.31, 0.078, 36, blk, { y: 0.10, sz: 0.84 }),
+      P.box(0.10, 0.07, 0.032, gold, { y: 0.10, z: -0.265 }),
+      P.box(0.055, 0.035, 0.036, blk, { y: 0.10, z: -0.272 }),
+      P.box(0.045, 0.18, 0.018, crim, { x: 0.14, y: -0.02, z: -0.255, rz: 0.12 }),
+      // Back denim pockets with gold stitching
+      P.box(0.13, 0.13, 0.022, denimDk, { x: -0.13, y: -0.02, z: 0.24 }),
+      P.box(0.13, 0.13, 0.022, denimDk, { x: 0.13, y: -0.02, z: 0.24 }),
+      P.box(0.10, 0.014, 0.026, gold, { x: -0.13, y: 0.01, z: 0.244 }),
+      P.box(0.10, 0.014, 0.026, gold, { x: 0.13, y: 0.01, z: 0.244 })
+    ],
+    torsoParts: [
+      // Emerald-green varsity/bomber jacket body
+      lathe([[0, 0], [0.305, 0], [0.33, 0.22], [0.345, 0.45], [0.315, 0.58], [0.17, 0.67], [0.125, 0.72], [0, 0.72]], green, { sz: 0.76 }),
+      // Ribbed striped waistband (emerald / gold / cream)
+      P.cyl(0.312, 0.308, 0.075, 36, greenDk, { y: 0.035, sz: 0.77 }),
+      P.tor(0.314, 0.013, 6, 36, TAU, gold, { y: 0.045, rx: Math.PI / 2, sy: 0.77 }),
+      P.tor(0.314, 0.011, 6, 36, TAU, cream, { y: 0.015, rx: Math.PI / 2, sy: 0.77 }),
+      // Ribbed varsity collar
+      P.tor(0.145, 0.032, 8, 28, TAU, greenDk, { y: 0.68, rx: Math.PI / 2 }),
+      P.tor(0.148, 0.012, 6, 28, TAU, gold, { y: 0.695, rx: Math.PI / 2 }),
+      // Open front crisp white graphic tee + bold Riyadh green/gold geometric emblem
+      P.box(0.18, 0.54, 0.055, 0xffffff, { y: 0.34, z: -0.232 }),
+      P.box(0.11, 0.11, 0.06, gold, { y: 0.41, z: -0.236, rz: Math.PI / 4 }),
+      P.box(0.065, 0.065, 0.064, green, { y: 0.41, z: -0.238, rz: Math.PI / 4 }),
+      P.box(0.12, 0.022, 0.06, crim, { y: 0.29, z: -0.236 }),
+      // Jacket front lapel trim + gold snap buttons
+      P.box(0.032, 0.54, 0.032, cream, { x: -0.105, y: 0.34, z: -0.244 }),
+      P.box(0.032, 0.54, 0.032, cream, { x: 0.105, y: 0.34, z: -0.244 }),
+      ...[0.52, 0.41, 0.30, 0.19].flatMap((by) => [
+        P.sph(0.014, gold, { x: -0.105, y: by, z: -0.26 }, 8, 6),
+        P.sph(0.014, gold, { x: 0.105, y: by, z: -0.26 }, 8, 6)
+      ]),
+      // Slanted varsity side pocket welts
+      P.box(0.11, 0.024, 0.024, cream, { x: -0.21, y: 0.19, z: -0.22, rz: -0.55 }),
+      P.box(0.11, 0.024, 0.024, cream, { x: 0.21, y: 0.19, z: -0.22, rz: 0.55 }),
+      // Heroic back-of-jacket varsity crest (pops clearly in gameplay!)
+      P.box(0.24, 0.24, 0.024, gold, { y: 0.40, z: 0.252, rz: Math.PI / 4 }),
+      P.box(0.17, 0.17, 0.028, cream, { y: 0.40, z: 0.256, rz: Math.PI / 4 }),
+      P.box(0.10, 0.10, 0.032, green, { y: 0.40, z: 0.26, rz: Math.PI / 4 }),
+      P.box(0.32, 0.032, 0.024, cream, { y: 0.18, z: 0.245 }),
+      // Diagonal front strap for crossbody sling bag
+      P.box(0.062, 0.62, 0.032, blk, { x: 0.0, y: 0.36, z: -0.258, rz: -0.58 }),
+      P.box(0.072, 0.055, 0.04, gold, { x: -0.09, y: 0.42, z: -0.264, rz: -0.58 })
+    ],
+    headParts: [
+      ...runnerFaceParts(skin),
+      // Stylized dark wavy Saudi youth hair tucked cleanly underneath cap rim (zero crown poke-through)
+      P.sph(0.282, 0x1a1412, { y: 0.275, z: 0.015, sy: 0.94 }, 28, 20),
+      P.sph(0.055, 0x1a1412, { x: -0.115, y: 0.378, z: -0.228, sx: 1.25, sy: 0.58 }, 12, 10),
+      P.sph(0.058, 0x1a1412, { x: 0.0, y: 0.385, z: -0.238, sx: 1.35, sy: 0.58 }, 12, 10),
+      P.sph(0.055, 0x1a1412, { x: 0.115, y: 0.378, z: -0.228, sx: 1.25, sy: 0.58 }, 12, 10),
+      P.sph(0.058, 0x1a1412, { x: -0.252, y: 0.285, z: -0.09, sy: 1.35 }, 10, 8),
+      P.sph(0.058, 0x1a1412, { x: 0.252, y: 0.285, z: -0.09, sy: 1.35 }, 10, 8),
+      // Iconic backwards Subway Surfers crimson & emerald street cap tilted cleanly UP in front (rx > 0)
+      P.geo(new THREE.SphereGeometry(0.318, 36, 18, 0, TAU, 0, Math.PI * 0.47), crim, { y: 0.34, rx: 0.18, sy: 0.96 }),
+      P.tor(0.312, 0.024, 8, 36, TAU, green, { y: 0.365, rx: Math.PI / 2 + 0.18 }),
+      // Front cap patch (gold/white emblem)
+      P.box(0.11, 0.072, 0.026, cream, { y: 0.495, z: -0.262, rx: -0.18 }),
+      P.box(0.065, 0.038, 0.03, gold, { y: 0.495, z: -0.268, rx: -0.18 }),
+      // Cap top button
+      P.sph(0.032, gold, { y: 0.635, z: 0.06 }, 10, 8),
+      // Bold curved backwards visor pointing cleanly to +Z (super readable from behind!)
+      P.cyl(0.24, 0.26, 0.026, 26, green, { y: 0.31, z: 0.34, rx: 0.22, sx: 1.05, sz: 0.92 }),
+      P.cyl(0.22, 0.23, 0.012, 24, gold, { y: 0.298, z: 0.345, rx: 0.22, sx: 1.0, sz: 0.88 })
+    ]
+  });
+  // Shemagh street bandana wrapped snugly around collar + animated flutter tails
+  const band = new THREE.Mesh(
+    merge([
+      P.geo(new THREE.TorusGeometry(0.155, 0.046, 10, 28, TAU), 0xffffff, { y: 0.67, rx: Math.PI / 2 }),
+      P.geo(new THREE.ConeGeometry(0.14, 0.19, 4), 0xffffff, { y: 0.58, z: -0.16, rx: Math.PI, ry: Math.PI / 4 })
+    ]),
+    CM.shemagh
+  );
+  rig.torso.add(band);
+  const bTailGeo = new THREE.PlaneGeometry(0.11, 0.26, 2, 4); bTailGeo.translate(0, -0.13, 0);
+  const tL = new THREE.Mesh(bTailGeo, CM.shemagh);
+  tL.position.set(-0.07, 0.65, 0.19);
+  tL.userData = { kind: 'bandana', baseX: 0.55, amp: 0.28, phase: 0.2, side: -1 };
+  const tR = new THREE.Mesh(bTailGeo, CM.shemagh);
+  tR.position.set(0.07, 0.65, 0.19);
+  tR.userData = { kind: 'bandana', baseX: 0.55, amp: 0.28, phase: 2.3, side: 1 };
+  rig.torso.add(tL, tR);
+  rig.tails = [tL, tR];
+
+  // Crossbody Street Sling Bag on back (automatically hidden while jetpack is active)
+  const pack = new THREE.Group();
+  pack.add(new THREE.Mesh(merge([
+    P.box(0.23, 0.36, 0.13, blk, { x: 0.04, y: 0.31, z: 0.29, rz: -0.45 }),
+    P.box(0.19, 0.032, 0.14, gold, { x: 0.05, y: 0.36, z: 0.295, rz: -0.45 }),
+    P.box(0.15, 0.12, 0.04, 0x282d3a, { x: 0.08, y: 0.24, z: 0.36, rz: -0.45 }),
+    P.box(0.045, 0.08, 0.02, green, { x: 0.15, y: 0.20, z: 0.37, rz: -0.45 }),
+    P.box(0.06, 0.56, 0.03, blk, { x: -0.02, y: 0.37, z: 0.255, rz: -0.58 })
+  ]), MAT.toon));
+  rig.torso.add(pack);
+  rig.pack = pack;
+  return rig;
+}
+
+function makeRunnerBisht(CM) {
+  const skin = 0xd29a6a, ivory = 0xf7efe0, ivorySh = 0xdfd3be, cloak = 0x1f1a17, cloakHi = 0x2e2621;
+  const gold = 0xe5b324, goldHi = 0xffe074;
+  const rig = buildRig({
+    hipY: 1.0, pants: ivory, pantsLow: ivory, skin, sleeve: cloak, lowerArm: ivory, cuff: gold,
+    legX: 0.125, legR: 0.105, thLen: 0.43, shLen: 0.42,
+    shX: 0.35, shY: 0.52, armR: 0.094, upLen: 0.29, loLen: 0.26, neckY: 0.62,
+    foot: (y) => sandalFoot(y, ivory, 0x2b1910, 0x452818, gold, skin),
+    armUpperExtra: (side) => [
+      // Wide flowing Diriyah bisht draped upper-sleeve cape with gleaming gold zari cuff border
+      lathe([[0.095, 0.0], [0.135, -0.06], [0.155, -0.24], [0.135, -0.28], [0.09, -0.28]], cloak, { y: 0.02 }),
+      P.tor(0.145, 0.018, 8, 22, TAU, gold, { y: -0.25, rx: Math.PI / 2 }),
+      P.tor(0.146, 0.008, 6, 22, TAU, goldHi, { y: -0.23, rx: Math.PI / 2 })
+    ],
+    armLowerExtra: (side, y) => [
+      P.sph(0.015, gold, { x: side * 0.075, y: y + 0.032 }, 8, 6)
+    ],
+    hipParts: [
+      // Warm ivory inner thobe skirt
+      lathe([[0, 0.12], [0.275, 0.12], [0.295, 0.02], [0.33, -0.2], [0.365, -0.44], [0.39, -0.56], [0.0, -0.56]], ivory, { sz: 0.78 }),
+      // Open-front ceremonial bisht lower drape wrapping sides & back
+      P.geo(new THREE.CylinderGeometry(0.325, 0.44, 0.70, 32, 2, true, -Math.PI * 0.68, Math.PI * 1.36), cloak, { y: -0.22, sz: 0.84 }),
+      // Gleaming gold zari vertical front-lapel borders down the open skirt
+      P.box(0.048, 0.69, 0.026, gold, { x: -0.20, y: -0.22, z: -0.255, rz: -0.10 }),
+      P.box(0.048, 0.69, 0.026, gold, { x: 0.20, y: -0.22, z: -0.255, rz: 0.10 }),
+      P.box(0.016, 0.69, 0.03, goldHi, { x: -0.195, y: -0.22, z: -0.26, rz: -0.10 }),
+      P.box(0.016, 0.69, 0.03, goldHi, { x: 0.195, y: -0.22, z: -0.26, rz: 0.10 })
+    ],
+    torsoParts: [
+      // Inner warm ivory thobe torso
+      lathe([[0, 0], [0.28, 0], [0.30, 0.2], [0.32, 0.44], [0.29, 0.56], [0.16, 0.65], [0.115, 0.72], [0, 0.72]], ivory, { sz: 0.72 }),
+      P.box(0.044, 0.34, 0.016, ivorySh, { y: 0.48, z: -0.228 }),
+      ...[0.60, 0.52, 0.44, 0.36].map((by) => P.sph(0.015, gold, { y: by, z: -0.238 }, 8, 6)),
+      P.cyl(0.12, 0.122, 0.074, 28, ivory, { y: 0.73 }),
+      P.tor(0.122, 0.014, 6, 28, TAU, gold, { y: 0.768, rx: Math.PI / 2 }),
+      // Ceremonial deep charcoal-espresso Bisht upper cloak shell (open in front!)
+      P.geo(new THREE.CylinderGeometry(0.355, 0.335, 0.60, 32, 2, true, -Math.PI * 0.68, Math.PI * 1.36), cloak, { y: 0.31, sz: 0.82 }),
+      P.geo(new THREE.SphereGeometry(0.36, 28, 12, -Math.PI * 0.18, Math.PI * 1.36, 0, Math.PI * 0.48), cloakHi, { y: 0.53, sy: 0.42, sz: 0.80 }),
+      // Rich wide gleaming gold zari front lapels & collar embroidery
+      P.box(0.056, 0.62, 0.034, gold, { x: -0.155, y: 0.33, z: -0.245, rz: 0.04 }),
+      P.box(0.056, 0.62, 0.034, gold, { x: 0.155, y: 0.33, z: -0.245, rz: -0.04 }),
+      P.box(0.018, 0.62, 0.038, goldHi, { x: -0.152, y: 0.33, z: -0.25, rz: 0.04 }),
+      P.box(0.018, 0.62, 0.038, goldHi, { x: 0.152, y: 0.33, z: -0.25, rz: -0.04 }),
+      // Gold zari collar horseshoe + royal front braided clasp cord
+      P.tor(0.175, 0.026, 8, 28, Math.PI * 1.5, gold, { y: 0.655, rx: Math.PI / 2, rz: Math.PI * 0.75 }),
+      P.box(0.16, 0.018, 0.024, goldHi, { y: 0.57, z: -0.252 }),
+      P.sph(0.022, gold, { x: -0.09, y: 0.57, z: -0.256 }, 8, 6),
+      P.sph(0.022, gold, { x: 0.09, y: 0.57, z: -0.256 }, 8, 6),
+      // Ornate Diriyah gold zari chevron yoke across back shoulders (dramatic gameplay back view!)
+      P.box(0.50, 0.055, 0.03, gold, { y: 0.56, z: 0.258 }),
+      P.box(0.46, 0.02, 0.034, goldHi, { y: 0.56, z: 0.262 }),
+      P.box(0.32, 0.045, 0.028, gold, { x: -0.11, y: 0.45, z: 0.265, rz: -0.62 }),
+      P.box(0.32, 0.045, 0.028, gold, { x: 0.11, y: 0.45, z: 0.265, rz: 0.62 }),
+      P.box(0.09, 0.09, 0.032, goldHi, { y: 0.36, z: 0.27, rz: Math.PI / 4 })
+    ],
+    headParts: runnerFaceParts(skin)
+  });
+  // Crisp snowy-white Ghutra + royal gold-accented Agal
+  const ghutraTails = addHeadscarf(rig, CM.ghutra, true);
+  // Flowing gold-trimmed Bisht ceremonial cloak tails attached to back torso
+  const cGeoC = new THREE.PlaneGeometry(0.56, 0.88, 4, 7); cGeoC.translate(0, -0.44, 0);
+  const cGeoS = new THREE.PlaneGeometry(0.28, 0.82, 3, 6); cGeoS.translate(0, -0.41, 0);
+  const cloakTails = [];
+  for (const cfg of [
+    { geo: cGeoC, x: 0, y: 0.36, z: 0.295, ry: 0, baseX: 0.26, amp: 0.20, phase: 0.4, side: 0 },
+    { geo: cGeoS, x: -0.26, y: 0.34, z: 0.23, ry: -0.45, baseX: 0.24, amp: 0.24, phase: 1.5, side: -1 },
+    { geo: cGeoS, x: 0.26, y: 0.34, z: 0.23, ry: 0.45, baseX: 0.24, amp: 0.24, phase: 2.9, side: 1 }
+  ]) {
+    const m = new THREE.Mesh(cfg.geo, CM.bishtTail);
+    m.position.set(cfg.x, cfg.y, cfg.z);
+    m.rotation.y = cfg.ry;
+    m.userData = { kind: 'bisht', baseX: cfg.baseX, amp: cfg.amp, phase: cfg.phase, side: cfg.side, baseY: cfg.ry };
+    rig.torso.add(m);
+    cloakTails.push(m);
+  }
+  rig.tails = [...ghutraTails, ...cloakTails];
+  return rig;
+}
+
+function makeRunner(outfitId = 'thobe') {
+  const CM = charMats();
+  const id = outfitId === 'street' || outfitId === 'bisht' ? outfitId : 'thobe';
+  const rig = id === 'street' ? makeRunnerStreet(CM) : id === 'bisht' ? makeRunnerBisht(CM) : makeRunnerThobe(CM);
+  rig.outfitId = id;
+  attachRunnerGear(rig);
+  rig.body.scale.setScalar(1.14);
   return rig;
 }
 
 function makeGuard() {
-  // Saudi police: khaki uniform, black beret with gold badge, sunglasses, black duty belt, green rank slides
-  const skin = 0xb37c52, khaki = 0xc8b27f, khakiDk = 0xa6905c, beret = 0x1b1b20, gold = 0xe0b84a, blk = 0x141418;
+  // Upgraded Saudi Police Officer: crisp olive-navy uniform, gold epaulettes, chest badge,
+  // shoulder radio mic, peaked cap with emblem, heavy duty belt, expressive mustache/brows, sturdy boots
+  const skin = 0xb87f54, shirt = 0x5c6d4a, shirtDk = 0x455336, pants = 0x2c362c;
+  const capCol = 0x263228, em = 0x0e7c3e, gold = 0xebb928, goldHi = 0xffe27a, blk = 0x15171e;
   const rig = buildRig({
-    hipY: 1.02, pants: khakiDk, pantsLow: khakiDk, skin, sleeve: khaki, lowerArm: khaki, cuff: khakiDk,
-    legX: 0.15, legR: 0.12, thLen: 0.44, shLen: 0.44,
-    shX: 0.42, shY: 0.54, armR: 0.1, upLen: 0.32, loLen: 0.3, neckY: 0.66,
+    hipY: 1.0, pants, pantsLow: pants, skin, sleeve: shirt, lowerArm: shirt, cuff: shirtDk,
+    legX: 0.155, legR: 0.125, thLen: 0.43, shLen: 0.42,
+    shX: 0.43, shY: 0.54, armR: 0.105, upLen: 0.31, loLen: 0.29, neckY: 0.65,
+    armUpperExtra: (side) => [
+      // Saudi police emerald-and-gold sleeve shield patch + rank chevrons
+      P.box(0.024, 0.095, 0.08, em, { x: side * 0.102, y: -0.07 }),
+      P.box(0.028, 0.055, 0.048, gold, { x: side * 0.104, y: -0.07 }),
+      P.box(0.024, 0.016, 0.068, gold, { x: side * 0.10, y: -0.155 }),
+      P.box(0.024, 0.016, 0.068, gold, { x: side * 0.10, y: -0.18 })
+    ],
     foot: (y) => [
-      lathe([[0, -0.02], [0.12, -0.02], [0.125, 0.1], [0, 0.11]], blk, { y: y - 0.02 }),
-      P.sph(0.12, blk, { y: y - 0.06, z: -0.08, sx: 1.0, sy: 0.65, sz: 1.75 }, 20, 14),
-      P.cyl(0.13, 0.13, 0.05, 28, 0x070709, { y: y - 0.12, z: -0.07, sz: 1.65 }),
-      ...[0, 1, 2].map((k) => P.box(0.1, 0.012, 0.012, 0x3a3a44, { y: y + 0.0 - k * 0.025, z: -0.17 + k * 0.035 }))
+      // Sturdy polished tactical combat boots (sole flush at y - 0.11 -> ground y = 0)
+      lathe([[0, 0.0], [0.122, 0.0], [0.132, 0.11], [0, 0.12]], blk, { y: y - 0.01 }),
+      P.tor(0.128, 0.02, 8, 22, TAU, 0x252834, { y: y + 0.095, rx: Math.PI / 2 }),
+      P.sph(0.122, blk, { y: y - 0.042, z: -0.08, sx: 1.02, sy: 0.68, sz: 1.82 }, 20, 14),
+      // Reinforced glossy toe cap
+      P.sph(0.098, 0x1f232e, { y: y - 0.05, z: -0.20, sx: 0.96, sy: 0.56, sz: 0.95 }, 16, 12),
+      // Chunky gripped boot outsole
+      P.cyl(0.138, 0.142, 0.04, 26, 0x0a0b0e, { y: y - 0.09, z: -0.075, sz: 1.78, sx: 0.96 }),
+      ...[0, 1, 2].map((k) => P.box(0.105, 0.013, 0.014, 0x45495a, { y: y + 0.015 - k * 0.024, z: -0.175 + k * 0.032 }))
     ],
     hipParts: [
-      lathe([[0, 0.12], [0.33, 0.12], [0.34, 0.0], [0.3, -0.12], [0, -0.12]], khakiDk, { sz: 0.8 }),
-      P.cyl(0.345, 0.345, 0.1, 40, blk, { y: 0.13, sz: 0.82 }),
-      P.box(0.11, 0.08, 0.03, gold, { y: 0.13, z: -0.29 }), P.box(0.06, 0.04, 0.035, blk, { y: 0.13, z: -0.3 }),
-      P.box(0.13, 0.24, 0.16, blk, { x: 0.33, y: -0.02, z: 0.03 }), P.box(0.14, 0.06, 0.17, 0x22222a, { x: 0.33, y: 0.09, z: 0.03 }),
-      P.box(0.1, 0.12, 0.08, blk, { x: -0.3, y: 0.06, z: 0.12 }), P.box(0.09, 0.1, 0.06, blk, { x: 0.12, y: 0.06, z: 0.28 })
+      lathe([[0, 0.12], [0.34, 0.12], [0.355, 0.0], [0.315, -0.13], [0, -0.13]], pants, { sz: 0.82 }),
+      // Heavy black tactical duty belt + gleaming gold buckle
+      P.cyl(0.355, 0.355, 0.105, 40, blk, { y: 0.12, sz: 0.84 }),
+      P.box(0.125, 0.088, 0.034, gold, { y: 0.12, z: -0.302 }),
+      P.box(0.072, 0.048, 0.038, blk, { y: 0.12, z: -0.308 }),
+      P.box(0.024, 0.06, 0.042, goldHi, { x: -0.01, y: 0.12, z: -0.31 }),
+      // Right hip holster + tactical flap
+      P.box(0.135, 0.25, 0.165, blk, { x: 0.345, y: -0.03, z: 0.03 }),
+      P.box(0.145, 0.065, 0.175, 0x242834, { x: 0.345, y: 0.085, z: 0.03 }),
+      P.sph(0.016, gold, { x: 0.415, y: 0.07, z: 0.03 }, 8, 6),
+      // Left hip radio pack with tall whip antenna + rear handcuff pouch
+      P.box(0.105, 0.15, 0.095, blk, { x: -0.325, y: 0.06, z: 0.08 }),
+      P.cyl(0.008, 0.01, 0.24, 6, 0x252834, { x: -0.34, y: 0.24, z: 0.08, rz: 0.08 }),
+      P.box(0.12, 0.11, 0.075, blk, { x: 0.13, y: 0.06, z: 0.29 }),
+      P.box(0.11, 0.10, 0.07, 0x232632, { x: -0.14, y: 0.06, z: 0.29 })
     ],
     torsoParts: [
-      lathe([[0, 0], [0.33, 0], [0.37, 0.22], [0.37, 0.46], [0.33, 0.58], [0.16, 0.68], [0.12, 0.74], [0, 0.74]], khaki, { sz: 0.78 }),
-      P.sph(0.3, khaki, { y: 0.16, z: -0.1, sz: 0.85 }, 28, 20),
-      P.box(0.035, 0.5, 0.02, khakiDk, { y: 0.35, z: -0.29 }),
-      ...[0.58, 0.48, 0.38, 0.28, 0.18].map((y) => P.sph(0.016, 0x8a7646, { y, z: -0.3 }, 8, 6)),
-      P.box(0.15, 0.13, 0.025, khakiDk, { x: -0.17, y: 0.44, z: -0.272 }), P.box(0.15, 0.13, 0.025, khakiDk, { x: 0.17, y: 0.44, z: -0.272 }),
-      P.box(0.155, 0.05, 0.03, khaki, { x: -0.17, y: 0.5, z: -0.278 }), P.box(0.155, 0.05, 0.03, khaki, { x: 0.17, y: 0.5, z: -0.278 }),
-      P.sph(0.013, 0x8a7646, { x: -0.17, y: 0.49, z: -0.296 }, 6, 4), P.sph(0.013, 0x8a7646, { x: 0.17, y: 0.49, z: -0.296 }, 6, 4),
-      P.box(0.13, 0.035, 0.02, blk, { x: 0.18, y: 0.56, z: -0.285 }), P.box(0.1, 0.06, 0.02, gold, { x: -0.18, y: 0.57, z: -0.285 }),
-      P.box(0.12, 0.04, 0.22, 0x1f7a3c, { x: -0.31, y: 0.63 }), P.box(0.12, 0.04, 0.22, 0x1f7a3c, { x: 0.31, y: 0.63 }),
-      ...[-0.31, 0.31].flatMap((x) => [P.sph(0.022, gold, { x, y: 0.66, z: -0.05, sy: 0.5 }, 8, 6), P.sph(0.022, gold, { x, y: 0.66, z: 0.04, sy: 0.5 }, 8, 6)]),
-      P.cone(0.07, 0.12, 4, khaki, { x: -0.07, y: 0.68, z: -0.15, rx: -2.4, ry: 0.4 }), P.cone(0.07, 0.12, 4, khaki, { x: 0.07, y: 0.68, z: -0.15, rx: -2.4, ry: -0.4 }),
-      P.tor(0.13, 0.035, 10, 28, TAU, khaki, { y: 0.72, rx: Math.PI / 2 }),
-      P.box(0.07, 0.13, 0.05, blk, { x: -0.25, y: 0.6, z: -0.2 }), P.cyl(0.008, 0.008, 0.1, 6, blk, { x: -0.23, y: 0.71, z: -0.2 })
+      // Broad authoritative police torso
+      lathe([[0, 0], [0.34, 0], [0.385, 0.22], [0.385, 0.47], [0.34, 0.59], [0.17, 0.69], [0.125, 0.74], [0, 0.74]], shirt, { sz: 0.79 }),
+      P.sph(0.31, shirt, { y: 0.16, z: -0.10, sz: 0.85 }, 28, 20),
+      // Front shirt placket, brass buttons & crisp dark tactical tie
+      P.box(0.042, 0.52, 0.022, shirtDk, { y: 0.36, z: -0.30 }),
+      P.box(0.068, 0.38, 0.028, 0x1b2029, { y: 0.46, z: -0.306 }),
+      P.box(0.072, 0.02, 0.032, gold, { y: 0.41, z: -0.31 }),
+      ...[0.58, 0.48, 0.38, 0.28, 0.18].map((by) => P.sph(0.016, gold, { y: by, z: -0.315 }, 8, 6)),
+      // Twin buttoned chest pockets
+      P.box(0.155, 0.135, 0.026, shirtDk, { x: -0.175, y: 0.43, z: -0.282 }),
+      P.box(0.155, 0.135, 0.026, shirtDk, { x: 0.175, y: 0.43, z: -0.282 }),
+      P.box(0.16, 0.052, 0.032, shirt, { x: -0.175, y: 0.495, z: -0.288 }),
+      P.box(0.16, 0.052, 0.032, shirt, { x: 0.175, y: 0.495, z: -0.288 }),
+      P.sph(0.014, gold, { x: -0.175, y: 0.485, z: -0.306 }, 6, 4),
+      P.sph(0.014, gold, { x: 0.175, y: 0.485, z: -0.306 }, 6, 4),
+      // Gleaming Saudi Police gold shield chest badge (left) & nameplate (right)
+      P.cyl(0.056, 0.056, 0.024, 8, gold, { x: -0.175, y: 0.585, z: -0.292, rx: Math.PI / 2 }),
+      P.sph(0.028, em, { x: -0.175, y: 0.585, z: -0.304, sz: 0.45 }, 10, 8),
+      P.box(0.135, 0.038, 0.022, blk, { x: 0.18, y: 0.565, z: -0.292 }),
+      P.box(0.10, 0.014, 0.026, goldHi, { x: 0.18, y: 0.565, z: -0.296 }),
+      // Gold-bordered emerald shoulder epaulettes with metallic rank stars
+      P.box(0.13, 0.044, 0.23, em, { x: -0.315, y: 0.64 }),
+      P.box(0.13, 0.044, 0.23, em, { x: 0.315, y: 0.64 }),
+      P.box(0.138, 0.014, 0.238, gold, { x: -0.315, y: 0.658 }),
+      P.box(0.138, 0.014, 0.238, gold, { x: 0.315, y: 0.658 }),
+      ...[-0.315, 0.315].flatMap((sx) => [
+        P.sph(0.023, goldHi, { x: sx, y: 0.675, z: -0.05, sy: 0.5 }, 8, 6),
+        P.sph(0.023, goldHi, { x: sx, y: 0.675, z: 0.045, sy: 0.5 }, 8, 6)
+      ]),
+      // Crisp folded collar
+      P.cone(0.075, 0.13, 4, shirt, { x: -0.075, y: 0.69, z: -0.155, rx: -2.4, ry: 0.42 }),
+      P.cone(0.075, 0.13, 4, shirt, { x: 0.075, y: 0.69, z: -0.155, rx: -2.4, ry: -0.42 }),
+      P.tor(0.136, 0.036, 10, 28, TAU, shirt, { y: 0.725, rx: Math.PI / 2 }),
+      // Shoulder radio mic + coiled wire + back tactical stripe
+      P.box(0.075, 0.135, 0.055, blk, { x: -0.265, y: 0.605, z: -0.21 }),
+      P.box(0.042, 0.06, 0.06, 0x3b404e, { x: -0.265, y: 0.61, z: -0.214 }),
+      P.cyl(0.008, 0.008, 0.11, 6, blk, { x: -0.245, y: 0.72, z: -0.21 }),
+      P.tor(0.06, 0.012, 6, 14, Math.PI, blk, { x: -0.295, y: 0.45, z: -0.15, ry: Math.PI / 2 }),
+      // High-visibility gold/emerald back badge bar so chasing guard pops from behind too
+      P.box(0.36, 0.06, 0.022, em, { y: 0.50, z: 0.28 }),
+      P.box(0.30, 0.022, 0.026, gold, { y: 0.50, z: 0.285 })
     ],
     headParts: [
-      P.cyl(0.1, 0.11, 0.14, 20, skin, { y: 0.02 }),
-      P.sph(0.28, skin, { y: 0.23 }, 40, 30),
-      P.sph(0.062, skin, { x: -0.28, y: 0.22, sx: 0.55 }, 14, 10), P.sph(0.062, skin, { x: 0.28, y: 0.22, sx: 0.55 }, 14, 10),
-      P.box(0.46, 0.035, 0.035, 0x0b0b0e, { y: 0.29, z: -0.25 }),
-      P.sph(0.078, 0x101622, { x: -0.1, y: 0.255, z: -0.25, sz: 0.45 }, 18, 14), P.sph(0.078, 0x101622, { x: 0.1, y: 0.255, z: -0.25, sz: 0.45 }, 18, 14),
-      P.sph(0.02, 0x8fb4d8, { x: -0.12, y: 0.28, z: -0.285 }, 8, 6), P.sph(0.02, 0x8fb4d8, { x: 0.08, y: 0.28, z: -0.285 }, 8, 6),
-      P.box(0.02, 0.02, 0.3, 0x0b0b0e, { x: -0.27, y: 0.27, z: -0.1 }), P.box(0.02, 0.02, 0.3, 0x0b0b0e, { x: 0.27, y: 0.27, z: -0.1 }),
-      P.sph(0.05, 0xa66d45, { y: 0.19, z: -0.28, sy: 1.2 }, 14, 12),
-      P.tor(0.08, 0.025, 8, 18, Math.PI, 0x1a1210, { y: 0.15, z: -0.255, rz: Math.PI }),
-      P.sph(0.2, 0x1a1210, { y: 0.06, z: -0.1, sy: 0.6, sz: 0.85 }, 24, 16),
-      P.sph(0.3, beret, { x: 0.05, y: 0.44, sy: 0.36, rz: -0.25 }, 36, 18),
-      P.tor(0.27, 0.035, 12, 40, TAU, beret, { y: 0.4, rx: Math.PI / 2 }),
-      P.cyl(0.06, 0.06, 0.02, 20, gold, { x: -0.15, y: 0.47, z: -0.23, rx: Math.PI / 2 - 0.3 }), P.sph(0.03, 0x1f7a3c, { x: -0.15, y: 0.47, z: -0.245, sz: 0.4 }, 8, 6)
+      P.cyl(0.105, 0.115, 0.14, 20, skin, { y: 0.025 }),
+      P.sph(0.29, skin, { y: 0.24, sy: 1.02 }, 40, 30),
+      P.sph(0.065, skin, { x: -0.288, y: 0.23, sx: 0.55 }, 14, 10),
+      P.sph(0.065, skin, { x: 0.288, y: 0.23, sx: 0.55 }, 14, 10),
+      // Expressive thick furrowed angry eyebrows
+      P.box(0.125, 0.032, 0.032, 0x16100d, { x: -0.105, y: 0.34, z: -0.262, rz: -0.24 }),
+      P.box(0.125, 0.032, 0.032, 0x16100d, { x: 0.105, y: 0.34, z: -0.262, rz: 0.24 }),
+      // Sleek tactical aviator sunglasses with sky-blue reflection glints
+      P.box(0.47, 0.032, 0.035, 0x0c0d12, { y: 0.295, z: -0.258 }),
+      P.sph(0.084, 0x101828, { x: -0.105, y: 0.26, z: -0.26, sz: 0.46 }, 18, 14),
+      P.sph(0.084, 0x101828, { x: 0.105, y: 0.26, z: -0.26, sz: 0.46 }, 18, 14),
+      P.sph(0.024, 0x99ccff, { x: -0.128, y: 0.285, z: -0.296 }, 8, 6),
+      P.sph(0.024, 0x99ccff, { x: 0.082, y: 0.285, z: -0.296 }, 8, 6),
+      P.box(0.022, 0.022, 0.31, 0x0c0d12, { x: -0.28, y: 0.275, z: -0.105 }),
+      P.box(0.022, 0.022, 0.31, 0x0c0d12, { x: 0.28, y: 0.275, z: -0.105 }),
+      // Sculpted nose + bold thick stylized mustache & neatly trimmed beard
+      P.sph(0.052, 0xa86f46, { y: 0.195, z: -0.29, sy: 1.2 }, 14, 12),
+      P.sph(0.068, 0x17110e, { x: -0.052, y: 0.145, z: -0.275, sx: 1.35, sy: 0.48, sz: 0.55, rz: 0.18 }, 14, 10),
+      P.sph(0.068, 0x17110e, { x: 0.052, y: 0.145, z: -0.275, sx: 1.35, sy: 0.48, sz: 0.55, rz: -0.18 }, 14, 10),
+      P.sph(0.205, 0x17110e, { y: 0.068, z: -0.105, sy: 0.58, sz: 0.86 }, 24, 16),
+      // Structured Peaked Saudi Police Cap: olive-navy saucer crown, emerald band, glossy black visor, gold chin cord & emblem
+      P.cyl(0.295, 0.288, 0.095, 36, capCol, { y: 0.415 }),
+      P.cyl(0.30, 0.30, 0.052, 36, em, { y: 0.395 }),
+      P.cyl(0.355, 0.30, 0.115, 36, capCol, { y: 0.505, rx: -0.10 }),
+      P.sph(0.355, capCol, { y: 0.555, sy: 0.20, rx: -0.10 }, 32, 14),
+      // Glossy angled front visor bill pointing to -Z
+      P.cyl(0.265, 0.285, 0.024, 28, blk, { y: 0.382, z: -0.255, rx: 0.16, sx: 1.05, sz: 0.78 }),
+      // Gleaming gold chin strap across front visor + side buttons
+      P.tor(0.292, 0.015, 8, 28, Math.PI, gold, { y: 0.405, z: -0.02, rx: Math.PI / 2, rz: Math.PI }),
+      P.sph(0.022, goldHi, { x: -0.295, y: 0.405, z: -0.02 }, 8, 6),
+      P.sph(0.022, goldHi, { x: 0.295, y: 0.405, z: -0.02 }, 8, 6),
+      // Bold sculpted gold Saudi coat-of-arms cap emblem on front crown
+      P.cyl(0.068, 0.068, 0.024, 16, gold, { y: 0.50, z: -0.315, rx: Math.PI / 2 - 0.18 }),
+      P.sph(0.032, em, { y: 0.50, z: -0.328, sz: 0.45 }, 10, 8),
+      P.sph(0.018, goldHi, { y: 0.54, z: -0.326 }, 8, 6)
     ]
   });
   const sh = new THREE.Mesh(GEO.shadow, MAT.shadow); sh.scale.set(1.6, 1, 1.8); sh.renderOrder = 1; rig.shadow = sh;
@@ -183,39 +757,95 @@ function makeGuard() {
   return rig;
 }
 
-/* saker falcon: layered feathers, jointed wings, fanned tail */
+/* Royal Arabian Falcon: sculpted raptor head, curved golden beak, leather jesses, layered wings, fanned tail */
 function makeFalcon() {
   const g = new THREE.Group();
-  const brown = 0x8a5a33, dark = 0x5a3820, cream = 0xf1e4c8, yel = 0xffc21f;
+  const brown = 0x82512b, dark = 0x4b2c16, russet = 0x9c6436, cream = 0xf5e8cc;
+  const gold = 0xf5b81a, beakTip = 0x2a2c34, jessRed = 0xb81d2a, tan = 0x8f562b;
   const body = [
-    lathe([[0.0, -0.75], [0.12, -0.6], [0.26, -0.25], [0.3, 0.05], [0.24, 0.3], [0.14, 0.45], [0.0, 0.5]], brown, { rx: -Math.PI / 2, sx: 1, sy: 0.85 }, 28),
-    P.sph(0.24, cream, { y: -0.06, z: -0.1, sx: 0.95, sy: 0.75, sz: 1.2 }, 24, 16),
-    P.sph(0.2, brown, { y: 0.12, z: -0.52 }, 28, 20), P.sph(0.17, cream, { y: 0.05, z: -0.6 }, 20, 14),
-    P.sph(0.05, 0x111111, { x: -0.11, y: 0.17, z: -0.63 }, 12, 10), P.sph(0.05, 0x111111, { x: 0.11, y: 0.17, z: -0.63 }, 12, 10),
-    P.tor(0.05, 0.012, 6, 14, TAU, yel, { x: -0.115, y: 0.17, z: -0.63, ry: Math.PI / 2 }), P.tor(0.05, 0.012, 6, 14, TAU, yel, { x: 0.115, y: 0.17, z: -0.63, ry: Math.PI / 2 }),
-    P.sph(0.05, yel, { y: 0.12, z: -0.7 }, 12, 10),
-    P.cone(0.055, 0.16, 12, 0x3a3a40, { y: 0.07, z: -0.78, rx: -Math.PI / 2 - 0.5 }),
-    P.box(0.04, 0.12, 0.04, yel, { x: -0.08, y: -0.24, z: 0.05, rx: 0.6 }), P.box(0.04, 0.12, 0.04, yel, { x: 0.08, y: -0.24, z: 0.05, rx: 0.6 })
+    // Aerodynamic tapered raptor fuselage
+    lathe([[0.0, -0.78], [0.13, -0.62], [0.27, -0.26], [0.31, 0.04], [0.25, 0.30], [0.14, 0.46], [0.0, 0.52]], brown, { rx: -Math.PI / 2, sx: 1.0, sy: 0.86 }, 30),
+    // Dorsal dark mantle & cream chest plumage
+    P.sph(0.25, dark, { y: 0.09, z: 0.02, sx: 0.96, sy: 0.62, sz: 1.35 }, 22, 14),
+    P.sph(0.245, cream, { y: -0.07, z: -0.10, sx: 0.95, sy: 0.76, sz: 1.22 }, 24, 16),
+    // Sculpted raptor head, fierce brow & signature Peregrine/Saker dark malar cheek stripes
+    P.sph(0.215, brown, { y: 0.13, z: -0.54, sy: 0.94, sz: 1.08 }, 28, 20),
+    P.sph(0.18, dark, { y: 0.19, z: -0.52, sx: 0.96, sy: 0.65, sz: 1.02 }, 20, 14),
+    P.sph(0.175, cream, { y: 0.055, z: -0.61, sy: 0.88 }, 20, 14),
+    P.box(0.036, 0.12, 0.06, dark, { x: -0.135, y: 0.075, z: -0.64, rz: 0.25 }),
+    P.box(0.036, 0.12, 0.06, dark, { x: 0.135, y: 0.075, z: -0.64, rz: -0.25 }),
+    // Expressive dark raptor eyes with white catchlights & bright golden orbital rings
+    P.sph(0.054, 0x0d0b0c, { x: -0.118, y: 0.175, z: -0.645 }, 14, 12),
+    P.sph(0.054, 0x0d0b0c, { x: 0.118, y: 0.175, z: -0.645 }, 14, 12),
+    P.sph(0.015, 0xffffff, { x: -0.135, y: 0.195, z: -0.68 }, 8, 6),
+    P.sph(0.015, 0xffffff, { x: 0.102, y: 0.195, z: -0.68 }, 8, 6),
+    P.tor(0.056, 0.014, 6, 16, TAU, gold, { x: -0.122, y: 0.175, z: -0.645, ry: Math.PI / 2 }),
+    P.tor(0.056, 0.014, 6, 16, TAU, gold, { x: 0.122, y: 0.175, z: -0.645, ry: Math.PI / 2 }),
+    // Fierce overhanging brow ridges
+    P.box(0.032, 0.025, 0.12, dark, { x: -0.12, y: 0.225, z: -0.64, rz: -0.28 }),
+    P.box(0.032, 0.025, 0.12, dark, { x: 0.12, y: 0.225, z: -0.64, rz: 0.28 }),
+    // Curved golden cere & sharp hooked raptor beak
+    P.sph(0.058, gold, { y: 0.125, z: -0.715, sy: 0.9 }, 14, 10),
+    P.cone(0.055, 0.13, 12, gold, { y: 0.095, z: -0.78, rx: -Math.PI / 2 - 0.35 }),
+    P.cone(0.034, 0.11, 10, beakTip, { y: 0.038, z: -0.835, rx: -Math.PI / 2 - 0.95 }),
+    // Feathered thighs, golden talons & traditional crimson/tan Arabian falconry leather jesses
+    P.sph(0.075, cream, { x: -0.09, y: -0.19, z: 0.0, sy: 1.2 }, 12, 10),
+    P.sph(0.075, cream, { x: 0.09, y: -0.19, z: 0.0, sy: 1.2 }, 12, 10),
+    P.cyl(0.026, 0.024, 0.13, 8, gold, { x: -0.09, y: -0.26, z: 0.06, rx: 0.65 }),
+    P.cyl(0.026, 0.024, 0.13, 8, gold, { x: 0.09, y: -0.26, z: 0.06, rx: 0.65 }),
+    P.sph(0.036, beakTip, { x: -0.09, y: -0.31, z: 0.11, sy: 0.8 }, 8, 6),
+    P.sph(0.036, beakTip, { x: 0.09, y: -0.31, z: 0.11, sy: 0.8 }, 8, 6),
+    // Trailing royal falconry leather jesses (anklets + fluttering straps)
+    P.tor(0.03, 0.011, 6, 12, TAU, jessRed, { x: -0.09, y: -0.27, z: 0.07, rx: Math.PI / 2 }),
+    P.tor(0.03, 0.011, 6, 12, TAU, jessRed, { x: 0.09, y: -0.27, z: 0.07, rx: Math.PI / 2 }),
+    P.box(0.018, 0.012, 0.28, jessRed, { x: -0.095, y: -0.29, z: 0.22, rx: -0.12, ry: -0.08 }),
+    P.box(0.018, 0.012, 0.28, tan, { x: 0.095, y: -0.29, z: 0.22, rx: -0.12, ry: 0.08 })
   ];
-  for (let i = 0; i < 7; i++) {
-    const a = (i - 3) * 0.16;
-    const f = new THREE.BoxGeometry(0.11, 0.025, 0.55); f.translate(0, 0, 0.27);
-    xf(f, { rx: 0.08, ry: a }); xf(f, { y: 0.0, z: 0.42 });
-    body.push(tint(f, i % 2 ? brown : dark));
+  // Layered fanned banded tail (9 feathers with dark subterminal band & cream tips)
+  for (let i = 0; i < 9; i++) {
+    const a = (i - 4) * 0.13;
+    const len = 0.62 - Math.abs(i - 4) * 0.03;
+    const f = new THREE.BoxGeometry(0.105, 0.024, len); f.translate(0, 0, len / 2);
+    xf(f, { rx: 0.06, ry: a }); xf(f, { y: 0.0 + Math.abs(i - 4) * 0.004, z: 0.40 });
+    body.push(tint(f, i % 2 ? brown : russet));
+    const tip = new THREE.BoxGeometry(0.096, 0.026, 0.09); tip.translate(0, 0, len - 0.04);
+    xf(tip, { rx: 0.06, ry: a }); xf(tip, { y: 0.002 + Math.abs(i - 4) * 0.004, z: 0.40 });
+    body.push(tint(tip, i % 2 ? cream : dark));
   }
-  for (let i = 0; i < 18; i++) body.push(P.sph(0.022, dark, { x: (i % 6 - 2.5) * 0.06, y: -0.12 - Math.floor(i / 6) * 0.04, z: -0.22 + Math.floor(i / 6) * 0.12, sz: 0.4 }, 6, 4));
+  // Teardrop falcon breast speckles
+  for (let i = 0; i < 20; i++) {
+    const row = Math.floor(i / 5), col = i % 5 - 2;
+    body.push(P.sph(0.022, dark, { x: col * 0.068, y: -0.11 - row * 0.035, z: -0.24 + row * 0.11, sz: 0.45 }, 6, 4));
+  }
   g.add(new THREE.Mesh(merge(body), MAT.toon));
+
+  // Multi-layered jointed wings (preserves userData wL, wR, wL2, wR2 for 07-player.js flapping)
   const wing = (side) => {
-    const inner = new THREE.Group(); inner.position.set(side * 0.2, 0.1, -0.08); g.add(inner);
-    const ip = [P.box(0.6, 0.06, 0.48, brown, { x: side * 0.3 })];
-    for (let k = 0; k < 5; k++) ip.push(P.box(0.13, 0.025, 0.42, k % 2 ? dark : brown, { x: side * (0.08 + k * 0.12), y: -0.03, z: 0.3, rx: 0.05 }));
-    inner.add(new THREE.Mesh(merge(ip), MAT.toon));
-    const outer = new THREE.Group(); outer.position.x = side * 0.6; inner.add(outer);
-    const op = [P.box(0.5, 0.05, 0.4, brown, { x: side * 0.25 })];
+    const inner = new THREE.Group(); inner.position.set(side * 0.20, 0.10, -0.08); g.add(inner);
+    const ip = [
+      // Sculpted leading edge & upper wing coverts + warm cream underwing
+      P.box(0.64, 0.068, 0.46, brown, { x: side * 0.32 }),
+      P.box(0.62, 0.032, 0.40, cream, { x: side * 0.31, y: -0.034, z: 0.02 }),
+      P.cyl(0.042, 0.034, 0.64, 10, dark, { x: side * 0.32, y: 0.01, z: -0.21, rz: Math.PI / 2 })
+    ];
+    // 6 layered secondary flight feathers
     for (let k = 0; k < 6; k++) {
-      const f = new THREE.BoxGeometry(0.1, 0.022, 0.58); f.translate(0, 0, 0.26);
-      xf(f, { ry: side * (0.35 + k * 0.14) }); xf(f, { x: side * (0.3 + k * 0.05), y: -0.02, z: 0.0 });
-      op.push(tint(f, k % 2 ? dark : 0x6b4426));
+      ip.push(P.box(0.115, 0.024, 0.48, k % 2 ? dark : russet, { x: side * (0.06 + k * 0.108), y: -0.025 + k * 0.003, z: 0.31, rx: 0.05 }));
+    }
+    inner.add(new THREE.Mesh(merge(ip), MAT.toon));
+
+    const outer = new THREE.Group(); outer.position.x = side * 0.62; inner.add(outer);
+    const op = [
+      P.box(0.50, 0.052, 0.36, russet, { x: side * 0.24 }),
+      P.cyl(0.032, 0.02, 0.50, 10, dark, { x: side * 0.24, y: 0.005, z: -0.17, rz: Math.PI / 2 })
+    ];
+    // 7 splayed, stepped falcon primary wingtip feathers
+    for (let k = 0; k < 7; k++) {
+      const flen = 0.64 - k * 0.035;
+      const f = new THREE.BoxGeometry(0.092, 0.022, flen); f.translate(0, 0, flen * 0.46);
+      xf(f, { ry: side * (0.28 + k * 0.145) });
+      xf(f, { x: side * (0.26 + k * 0.052), y: -0.015 + k * 0.004, z: -0.02 - k * 0.018 });
+      op.push(tint(f, k % 2 ? dark : 0x623c1f));
     }
     outer.add(new THREE.Mesh(merge(op), MAT.toon));
     return { inner, outer };
@@ -228,46 +858,139 @@ function makeFalcon() {
 function poseRig(r, phase, mode, t, k = 1) {
   const s = Math.sin(phase), c = Math.cos(phase);
   const set = (o, x, y, z) => { o.rotation.set(x || 0, y || 0, z || 0); };
-  r.body.position.set(0, 0, 0); r.body.rotation.set(0, 0, 0);
+  r.body.position.set(0, 0, 0);
+  r.body.rotation.set(0, 0, 0);
+  r.hips.rotation.set(0, 0, 0);
+  if (r.boardAnchor && mode !== 'hover') {
+    r.boardAnchor.position.set(0, 0, 0);
+    r.boardAnchor.rotation.set(0, 0, 0);
+  }
+  if (r.pack) r.pack.visible = !(r.jetpack && r.jetpack.visible);
+
   if (mode === 'run') {
-    set(r.lL.hp, s * 0.95 * k); set(r.lR.hp, -s * 0.95 * k);
-    set(r.lL.kn, -Math.max(0, -c) * 1.4 * k - 0.15); set(r.lR.kn, -Math.max(0, c) * 1.4 * k - 0.15);
-    set(r.aL.sh, -s * 1.0 * k, 0, -0.15); set(r.aR.sh, s * 1.0 * k, 0, 0.15);
-    set(r.aL.el, 1.2); set(r.aR.el, 1.2);
-    r.hips.position.y = r.o.hipY + Math.abs(c) * 0.08;
-    set(r.torso, 0.2 + Math.abs(s) * 0.05, s * 0.12);
-    set(r.head, -0.12);
+    set(r.lL.hp, s * 1.06 * k, 0, -0.04);
+    set(r.lR.hp, -s * 1.06 * k, 0, 0.04);
+    set(r.lL.kn, -Math.max(0, -c) * 1.55 * k - 0.14);
+    set(r.lR.kn, -Math.max(0, c) * 1.55 * k - 0.14);
+    set(r.aL.sh, -s * 1.15 * k, 0, -0.18 - Math.max(0, s) * 0.08);
+    set(r.aR.sh, s * 1.15 * k, 0, 0.18 + Math.max(0, -s) * 0.08);
+    set(r.aL.el, 1.3 + Math.max(0, -s) * 0.35);
+    set(r.aR.el, 1.3 + Math.max(0, s) * 0.35);
+    r.hips.position.y = r.o.hipY + Math.abs(c) * 0.105;
+    set(r.hips, 0.04, -s * 0.12, s * 0.04);
+    set(r.torso, 0.24 + Math.abs(s) * 0.06, s * 0.17, -s * 0.05);
+    set(r.head, -0.16 + Math.abs(c) * 0.05, -s * 0.07, 0);
+  } else if (mode === 'hover') {
+    // Expressive Subway Surfers sideways hoverboard surfing stance:
+    // hips angled ~73 deg along board Z-axis so both feet plant squarely on the deck!
+    const bob = Math.sin(t * 7.2) * 0.042;
+    const carve = Math.sin(t * 3.6);
+    r.body.position.set(0, 0.20 + bob, 0);
+    r.body.rotation.set(0.04, 1.28, carve * 0.07);
+    if (r.boardAnchor) {
+      r.boardAnchor.position.set(0, 0.14 + bob, 0);
+      r.boardAnchor.rotation.set(Math.sin(t * 5.0) * 0.04, 0, carve * 0.10);
+    }
+    r.hips.position.y = r.o.hipY - 0.09;
+    set(r.hips, 0.04, 0, 0);
+    // Fore-and-aft stance along board centerline (both feet within ±0.12m X, ±0.38m Z)
+    set(r.lL.hp, 0.38, 0, -0.26); set(r.lL.kn, -0.76);
+    set(r.lR.hp, 0.38, 0, 0.26); set(r.lR.kn, -0.76);
+    // Counter-rotated chest with wide outstretched surfer balance arms & forward gaze
+    set(r.torso, 0.18, -0.35, -carve * 0.06);
+    set(r.aL.sh, 0.26 + carve * 0.12, 0, -1.26 + carve * 0.12); set(r.aL.el, 0.24);
+    set(r.aR.sh, -0.20 - carve * 0.12, 0, 1.26 + carve * 0.12); set(r.aR.el, 0.24);
+    set(r.head, -0.10, -0.82, -carve * 0.05);
   } else if (mode === 'jump') {
-    set(r.lL.hp, 1.2); set(r.lR.hp, 0.25); set(r.lL.kn, -1.7); set(r.lR.kn, -0.8);
-    set(r.aL.sh, 2.7, 0, -0.35); set(r.aR.sh, -0.6, 0, 0.6); set(r.aL.el, 0.3); set(r.aR.el, 1.1);
-    r.hips.position.y = r.o.hipY; set(r.torso, 0.1); set(r.head, 0.1);
+    set(r.lL.hp, 1.35, 0, -0.08); set(r.lR.hp, -0.25, 0, 0.08);
+    set(r.lL.kn, -1.85); set(r.lR.kn, -0.72);
+    set(r.aL.sh, 2.75, 0, -0.38); set(r.aR.sh, -0.72, 0, 0.65);
+    set(r.aL.el, 0.25); set(r.aR.el, 1.05);
+    r.hips.position.y = r.o.hipY + 0.05;
+    set(r.torso, 0.12, 0.12, -0.05);
+    set(r.head, -0.12, -0.08, 0);
   } else if (mode === 'roll') {
-    set(r.lL.hp, 2.0); set(r.lR.hp, 2.0); set(r.lL.kn, -2.4); set(r.lR.kn, -2.4);
-    set(r.aL.sh, 1.6, 0, -0.2); set(r.aR.sh, 1.6, 0, 0.2); set(r.aL.el, 1.6); set(r.aR.el, 1.6);
-    set(r.torso, 0.9); set(r.head, 0.4);
-    r.body.position.y = 0.55; r.hips.position.y = 0.02; r.body.rotation.x = -t * TAU * 1.6;
+    set(r.lL.hp, 2.1); set(r.lR.hp, 2.1); set(r.lL.kn, -2.45); set(r.lR.kn, -2.45);
+    set(r.aL.sh, 1.7, 0, -0.22); set(r.aR.sh, 1.7, 0, 0.22); set(r.aL.el, 1.7); set(r.aR.el, 1.7);
+    set(r.torso, 0.95); set(r.head, 0.45);
+    r.body.position.y = 0.54; r.hips.position.y = 0.02; r.body.rotation.x = -t * TAU * 1.65;
   } else if (mode === 'fly') {
-    set(r.lL.hp, 0.3 + s * 0.15); set(r.lR.hp, 0.2 - s * 0.15); set(r.lL.kn, -0.5); set(r.lR.kn, -0.6);
-    set(r.aL.sh, -0.3, 0, -0.6); set(r.aR.sh, -0.3, 0, 0.6); set(r.aL.el, 0.6); set(r.aR.el, 0.6);
-    r.hips.position.y = r.o.hipY; set(r.torso, 0.35); set(r.head, -0.3);
-  } else if (mode === 'fall') {
-    set(r.lL.hp, -0.4); set(r.lR.hp, 0.3); set(r.lL.kn, -0.3); set(r.lR.kn, -0.6);
-    set(r.aL.sh, -2.4, 0, -0.6); set(r.aR.sh, -2.2, 0, 0.6); set(r.aL.el, 0.2); set(r.aR.el, 0.2);
-    r.hips.position.y = r.o.hipY; set(r.torso, -0.4); set(r.head, -0.3);
+    const fl = Math.sin(t * 10);
+    set(r.lL.hp, -0.25 + fl * 0.14, 0, -0.08); set(r.lR.hp, -0.35 - fl * 0.14, 0, 0.08);
+    set(r.lL.kn, -0.35); set(r.lR.kn, -0.45);
+    set(r.aL.sh, -0.42, 0, -0.75 + fl * 0.06); set(r.aR.sh, -0.42, 0, 0.75 - fl * 0.06);
+    set(r.aL.el, 0.45); set(r.aR.el, 0.45);
+    r.hips.position.y = r.o.hipY + fl * 0.04;
+    set(r.torso, 0.44); set(r.head, -0.38);
+  } else if (mode === 'stumble') {
+    const j = Math.sin(t * 22);
+    set(r.lL.hp, 0.65 * j); set(r.lR.hp, -0.55 * j);
+    set(r.lL.kn, -0.9); set(r.lR.kn, -0.75);
+    set(r.aL.sh, -0.9 + j * 0.5, 0, -1.1); set(r.aR.sh, 0.8 - j * 0.5, 0, 1.1);
+    set(r.aL.el, 0.6); set(r.aR.el, 0.6);
+    r.hips.position.y = r.o.hipY - 0.08;
+    set(r.torso, 0.35, j * 0.25, j * 0.22);
+    set(r.head, -0.2, -j * 0.3);
+  } else if (mode === 'fall' || mode === 'caught') {
+    const w = Math.sin(t * 14) * 0.18;
+    set(r.lL.hp, -0.45 + w); set(r.lR.hp, 0.35 - w);
+    set(r.lL.kn, -0.35); set(r.lR.kn, -0.68);
+    set(r.aL.sh, -2.45 + w, 0, -0.65); set(r.aR.sh, -2.25 - w, 0, 0.65);
+    set(r.aL.el, 0.28); set(r.aR.el, 0.28);
+    r.hips.position.y = r.o.hipY;
+    set(r.torso, -0.42, w * 0.6); set(r.head, -0.32, -w * 0.5);
   } else if (mode === 'dance') {
-    const b = Math.sin(t * 7), b2 = Math.sin(t * 3.5);
-    set(r.lL.hp, 0.1 + Math.max(0, b) * 0.5); set(r.lR.hp, 0.1 + Math.max(0, -b) * 0.5); set(r.lL.kn, -Math.max(0, b) * 0.8); set(r.lR.kn, -Math.max(0, -b) * 0.8);
-    set(r.aL.sh, 0.3 + b * 0.6, 0, -0.5 - b2 * 0.4); set(r.aR.sh, 0.3 - b * 0.6, 0, 0.5 - b2 * 0.4); set(r.aL.el, 1.2); set(r.aR.el, 1.2);
-    r.hips.position.y = r.o.hipY + Math.abs(b) * 0.06; set(r.torso, 0.05, b2 * 0.3, b * 0.08); set(r.head, 0, b2 * 0.3, -b * 0.1);
+    const b = Math.sin(t * 6.4), b2 = Math.sin(t * 3.2), b4 = Math.abs(Math.sin(t * 3.2));
+    set(r.lL.hp, 0.14 + Math.max(0, b) * 0.42, 0, -0.08);
+    set(r.lR.hp, 0.14 + Math.max(0, -b) * 0.42, 0, 0.08);
+    set(r.lL.kn, -Math.max(0, b) * 0.65 - 0.08);
+    set(r.lR.kn, -Math.max(0, -b) * 0.65 - 0.08);
+    set(r.aL.sh, 0.38 + b * 0.52, 0, -0.48 - b2 * 0.35);
+    set(r.aR.sh, 0.48 - b * 0.52, 0, 0.48 - b2 * 0.35);
+    set(r.aL.el, 1.15 + b4 * 0.25); set(r.aR.el, 1.25 - b4 * 0.2);
+    r.hips.position.y = r.o.hipY + Math.abs(b) * 0.065;
+    set(r.hips, 0, b2 * 0.14, b * 0.05);
+    set(r.torso, 0.05, b2 * 0.26, b * 0.07);
+    set(r.head, Math.sin(t * 6.4) * 0.06, b2 * 0.22, -b * 0.09);
   } else {
-    const b = Math.sin(t * 2.2);
-    set(r.lL.hp, 0.05); set(r.lR.hp, -0.05); set(r.lL.kn, -0.05); set(r.lR.kn, -0.05);
-    set(r.aL.sh, 0.1, 0, -0.15 - b * 0.04); set(r.aR.sh, 0.1, 0, 0.15 + b * 0.04); set(r.aL.el, 0.3); set(r.aR.el, 0.3);
-    r.hips.position.y = r.o.hipY + b * 0.015; set(r.torso, 0.02 + b * 0.02); set(r.head, 0, Math.sin(t * 0.7) * 0.3);
+    const b = Math.sin(t * 2.4);
+    set(r.lL.hp, 0.06, 0, -0.05); set(r.lR.hp, -0.04, 0, 0.05);
+    set(r.lL.kn, -0.08); set(r.lR.kn, -0.08);
+    set(r.aL.sh, 0.1, 0, -0.16 - b * 0.04); set(r.aR.sh, 0.1, 0, 0.16 + b * 0.04);
+    set(r.aL.el, 0.34); set(r.aR.el, 0.34);
+    r.hips.position.y = r.o.hipY + b * 0.018;
+    set(r.torso, 0.03 + b * 0.02); set(r.head, 0, Math.sin(t * 0.8) * 0.28);
   }
 }
+
 function flapTails(r, t, speed) {
-  if (!r.tails) return;
-  const a = 0.4 + Math.min(1, speed / 25) * 0.7;
-  r.tails[0].rotation.set(-a + Math.sin(t * 17) * 0.2, 0, Math.sin(t * 11) * 0.15);
+  if (!r.tails || !r.tails.length) return;
+  const sp = Math.min(1, Math.max(0, speed) / 24);
+  for (let i = 0; i < r.tails.length; i++) {
+    const m = r.tails[i];
+    const u = m.userData || {};
+    const kind = u.kind || 'shemagh';
+    const ph = u.phase || i * 1.3;
+    const side = u.side || 0;
+    const baseY = u.baseY || 0;
+    if (kind === 'bisht') {
+      // Grand flowing Diriyah bisht cloak billow (negative rx streams backward toward +Z)
+      const lift = (u.baseX || 0.25) + sp * 0.62;
+      const wave = Math.sin(t * (9.5 + sp * 4.5) + ph) * (0.11 + sp * 0.14);
+      const sway = Math.sin(t * 6.5 + ph) * (0.06 + sp * 0.08) + side * (0.06 + sp * 0.12);
+      m.rotation.set(-lift + wave, baseY + side * sp * 0.14, sway);
+    } else if (kind === 'bandana') {
+      // Quick snappy street bandana flutter
+      const lift = (u.baseX || 0.5) + sp * 0.72;
+      const wave = Math.sin(t * (18 + sp * 6) + ph) * (0.18 + sp * 0.16);
+      const sway = Math.sin(t * 13 + ph) * 0.16 + side * 0.15;
+      m.rotation.set(-lift + wave, 0, sway);
+    } else {
+      // Classic shemagh / white ghutra twin tails trailing behind head
+      const lift = (u.baseX || 0.38) + sp * 0.68;
+      const wave = Math.sin(t * (15 + sp * 5) + ph) * (0.14 + sp * 0.14);
+      const sway = Math.sin(t * 10.5 + ph) * 0.12 + side * (0.08 + sp * 0.08);
+      m.rotation.set(-lift + wave, 0, sway);
+    }
+  }
 }

@@ -50,8 +50,14 @@ function updateSparks(dt) {
 }
 
 /* object spawners */
+function pickTrainLine(allowFreight = true, preferFreight = false) {
+  if (allowFreight && typeof FREIGHT_START !== 'undefined' && (preferFreight || chance(0.38))) {
+    return FREIGHT_START + randi(0, 2);
+  }
+  return pick(LINES).id;
+}
 function addTrain(lane, s, nCars, opts = {}) {
-  const line = opts.line || pick(LINES).id;
+  const line = opts.line != null ? opts.line : pickTrainLine(opts.freight !== false && !opts.v, !!opts.preferFreight);
   const len = trainLen(nCars);
   const cars = [];
   for (let i = 0; i < nCars; i++) cars.push(acquireCar(line));
@@ -80,8 +86,29 @@ function addPickup(lane, s, y, type) {
   OBJ.pickups.push({ lane, s, y, type, mesh: m, taken: false });
 }
 function coinLine(lane, s0, n, step, y = 1.0) { for (let i = 0; i < n; i++) addCoin(LX(lane), y, s0 + i * step); }
-function coinArc(lane, sc, base, peak) {
-  for (let i = -3; i <= 3; i++) { const u = i / 3.4; addCoin(LX(lane), base + 0.9 + (peak) * (1 - u * u), sc + i * 2.1); }
+function coinArc(lane, sc, base, peak, step = 2.1) {
+  for (let i = -3; i <= 3; i++) { const u = i / 3.4; addCoin(LX(lane), base + 0.9 + peak * (1 - u * u), sc + i * step); }
+}
+function coinRamp(lane, sRampStart, roofLen) {
+  // smooth rising arc up the ramp onto the train roof
+  for (let i = 0; i < 4; i++) {
+    const u = (i + 0.5) / 4;
+    addCoin(LX(lane), 0.95 + DIM.ROOF * u + Math.sin(u * Math.PI) * 0.25, sRampStart + u * DIM.RAMP_L);
+  }
+  const nRoof = Math.max(2, Math.floor((roofLen - 1.5) / 3.0));
+  coinLine(lane, sRampStart + DIM.RAMP_L + 1.5, nRoof, 3.0, DIM.ROOF + 1.0);
+}
+function coinDuckLine(lane, sBarrier) {
+  coinLine(lane, sBarrier - 6, 5, 3, 0.65);
+}
+function coinLaneArc(fromLane, toLane, s0, len, y = DIM.ROOF + 1.0, hop = 0.7) {
+  const n = Math.max(5, Math.min(8, Math.round(len / 2.2)));
+  const x0 = LX(fromLane), x1 = LX(toLane);
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1);
+    const su = smooth(u);
+    addCoin(lerp(x0, x1, su), y + Math.sin(u * Math.PI) * hop, s0 + u * len);
+  }
 }
 
 function clearObjects() {
@@ -122,8 +149,9 @@ function emitRow(s0, ps, speed, d, runT) {
   const free = lanesFree(s0);
   const early = GEN.rows < 3;
   const w = [
-    ['coins', early ? 2 : 0.6], ['barriers', 2.2], ['trains', early ? 1 : 3], ['run', early ? 0 : 1.6],
-    ['moving', GEN.rows < 6 || free.length < 3 ? 0 : 0.7 + d * 1.6], ['combo', early ? 0 : 1.8 + d]
+    ['coins', early ? 2 : 0.55], ['barriers', 2.1], ['trains', early ? 1 : 2.8], ['run', early ? 0 : 1.9],
+    ['yard', early || free.length < 3 ? 0 : 1.7 + d * 0.6],
+    ['moving', GEN.rows < 6 || free.length < 3 ? 0 : 0.8 + d * 1.6], ['combo', early ? 0 : 1.8 + d]
   ];
   let tot = 0; for (const x of w) tot += x[1];
   let r = Math.random() * tot, kind = 'coins';
@@ -131,45 +159,132 @@ function emitRow(s0, ps, speed, d, runT) {
   let len = 8;
   const usedLanes = new Set();
   if (kind === 'coins') {
-    const l = pick(free); coinLine(l, s0, 8, 3); len = 24; usedLanes.add(-1);
+    const l = pick(free);
+    if (free.length >= 2 && chance(0.45)) {
+      const l2 = pick(free.filter((x) => x !== l));
+      coinLaneArc(l, l2, s0, 20, 1.0, 0);
+      len = 22;
+    } else {
+      coinLine(l, s0, 8, 3); len = 24;
+    }
+    usedLanes.add(-1);
   } else if (kind === 'barriers') {
     const n = d > 0.5 ? randi(2, 3) : randi(1, 3);
     const lanes = shuffle(free).slice(0, n);
-    for (const l of lanes) { const tp = chance(0.5) ? 'low' : 'high'; addBarrier(l, s0, tp); usedLanes.add(l);
-      if (chance(0.5)) { if (tp === 'low') coinArc(l, s0, 0, 1.4); else coinLine(l, s0 - 6, 5, 3, 0.6); } }
+    let extraLen = 0;
+    for (const l of lanes) {
+      const tp = chance(0.5) ? 'low' : 'high';
+      addBarrier(l, s0, tp); usedLanes.add(l);
+      if (chance(0.6)) {
+        if (tp === 'low') coinArc(l, s0, 0, 1.5);
+        else coinDuckLine(l, s0);
+      }
+      // occasional jump-then-duck rhythm combo on a single lane
+      if (!early && n <= 2 && extraLen === 0 && chance(0.28)) {
+        const tp2 = tp === 'low' ? 'high' : 'low';
+        const s2 = s0 + 16;
+        addBarrier(l, s2, tp2);
+        if (tp2 === 'low') coinArc(l, s2, 0, 1.5); else coinDuckLine(l, s2);
+        extraLen = 16;
+      }
+    }
     const rest = free.filter((l) => !lanes.includes(l));
     if (rest.length) coinLine(pick(rest), s0 - 9, 6, 3);
-    len = 6;
+    len = 6 + extraLen;
   } else if (kind === 'trains' || kind === 'combo') {
     const n = Math.min(free.length, kind === 'combo' ? 3 : randi(1, 2) + (chance(0.25 + d * 0.3) ? 1 : 0));
     const lanes = shuffle(free).slice(0, n);
     let maxEnd = 0;
-    const rampLane = n === 3 || chance(0.4) ? pick(lanes) : -1;
+    const rampLane = n === 3 || chance(0.5) ? pick(lanes) : -1;
+    const spawned = [];
     for (const l of lanes) {
       const cars = randi(1, 3), off = l === rampLane ? 0 : rand(0, 10), ramp = l === rampLane;
       const st = s0 + off + (ramp ? DIM.RAMP_L : 0);
-      addTrain(l, st, cars, { ramp }); usedLanes.add(l);
-      if (ramp) coinLine(l, st - DIM.RAMP_L + 1, Math.floor(trainLen(cars) / 3) + 2, 3, DIM.ROOF + 1.0);
-      maxEnd = Math.max(maxEnd, st + trainLen(cars) - s0);
+      const t = addTrain(l, st, cars, { ramp }); usedLanes.add(l);
+      spawned.push({ l, t, ramp });
+      if (ramp) coinRamp(l, st - DIM.RAMP_L, t.len);
+      maxEnd = Math.max(maxEnd, st + t.len - s0);
+    }
+    // invite a roof-to-roof lane switch when an adjacent train overlaps the ramped train
+    if (rampLane !== -1) {
+      const base = spawned.find((x) => x.l === rampLane);
+      const adj = spawned.find((x) => Math.abs(x.l - rampLane) === 1 && x.t.s + x.t.len > base.t.s + 10);
+      if (adj && chance(0.55)) {
+        const sCross = Math.max(base.t.s + 3, adj.t.s + 2);
+        const sEnd = Math.min(base.t.s + base.t.len, adj.t.s + adj.t.len) - 2;
+        if (sEnd - sCross >= 10) coinLaneArc(rampLane, adj.l, sCross, Math.min(14, sEnd - sCross), DIM.ROOF + 1.0, 0.75);
+      }
     }
     const rest = free.filter((l) => !lanes.includes(l));
     if (rest.length) {
       const l = rest[0];
-      if (kind === 'combo' && maxEnd > 24) { const bs = s0 + rand(10, maxEnd - 8); const tp = chance(0.5) ? 'low' : 'high'; addBarrier(l, bs, tp); usedLanes.add(l); if (tp === 'low') coinArc(l, bs, 0, 1.4); }
-      else coinLine(l, s0, Math.max(4, Math.floor(maxEnd / 3)), 3);
+      if (kind === 'combo' && maxEnd > 24) {
+        const bs = s0 + rand(10, maxEnd - 8);
+        const tp = chance(0.5) ? 'low' : 'high';
+        addBarrier(l, bs, tp); usedLanes.add(l);
+        if (tp === 'low') coinArc(l, bs, 0, 1.5); else coinDuckLine(l, bs);
+      } else coinLine(l, s0, Math.max(4, Math.floor(maxEnd / 3)), 3);
     }
     len = Math.max(10, maxEnd);
+  } else if (kind === 'yard') {
+    // classic 3-track Subway Surfers rail yard mixing Riyadh Metro trains + open-top freight cars
+    const lRamp = pick(free);
+    const others = free.filter((x) => x !== lRamp);
+    const lMid = others.find((x) => Math.abs(x - lRamp) === 1) ?? others[0];
+    const lFar = others.find((x) => x !== lMid);
+    const st1 = s0 + DIM.RAMP_L;
+    const t1 = addTrain(lRamp, st1, randi(1, 2), { ramp: true, preferFreight: chance(0.5) });
+    usedLanes.add(lRamp);
+    coinRamp(lRamp, s0, t1.len);
+    let end = st1 + t1.len;
+    // adjacent freight car staggered forward so runner can hop sideways onto its roof
+    const st2 = st1 + rand(5, 11);
+    const t2 = addTrain(lMid, st2, randi(2, 3), { preferFreight: true });
+    usedLanes.add(lMid);
+    end = Math.max(end, st2 + t2.len);
+    const crossStart = Math.max(st1 + 2, st2 + 1);
+    const crossLen = Math.min(12, Math.max(8, t1.s + t1.len - crossStart));
+    if (crossStart + crossLen < st2 + t2.len) {
+      coinLaneArc(lRamp, lMid, crossStart, crossLen, DIM.ROOF + 1.0, 0.85);
+      const rem = st2 + t2.len - (crossStart + crossLen + 2);
+      if (rem > 5) coinLine(lMid, crossStart + crossLen + 2, Math.floor(rem / 3), 3, DIM.ROOF + 1.0);
+    }
+    if (lFar != null) {
+      if (chance(0.65)) {
+        const st3 = s0 + rand(8, 18);
+        const t3 = addTrain(lFar, st3, randi(1, 3), { freight: true });
+        usedLanes.add(lFar);
+        end = Math.max(end, st3 + t3.len);
+      } else {
+        const bs = s0 + rand(12, 24);
+        const tp = chance(0.5) ? 'low' : 'high';
+        addBarrier(lFar, bs, tp); usedLanes.add(lFar);
+        if (tp === 'low') coinArc(lFar, bs, 0, 1.5); else coinDuckLine(lFar, bs);
+      }
+    }
+    len = end - s0;
   } else if (kind === 'run') {
-    // roof run: ramp, then a chain of trains with small hop gaps; neighbours keep you up top
+    // roof run: ramp, then a chain of trains with hop gaps + sweeping coin arcs across gaps
     const l = pick(free);
-    let s = s0 + DIM.RAMP_L, k = randi(2, 3);
-    addTrain(l, s, randi(2, 3), { ramp: true }); usedLanes.add(l);
-    let end = OBJ.trains[OBJ.trains.length - 1].s + OBJ.trains[OBJ.trains.length - 1].len;
-    coinLine(l, s0 + 1, 3, 2.4, 1.6);
-    for (let i = 1; i < k; i++) { const st = end + rand(2.2, 3.2); const t = addTrain(l, st, randi(1, 3)); end = st + t.len; }
-    coinLine(l, s0 + DIM.RAMP_L + 2, Math.floor((end - s0 - DIM.RAMP_L) / 3.2), 3.2, DIM.ROOF + 1.0);
+    const s = s0 + DIM.RAMP_L, k = randi(2, 3);
+    const first = addTrain(l, s, randi(2, 3), { ramp: true }); usedLanes.add(l);
+    let end = first.s + first.len;
+    coinRamp(l, s0, first.len - 2);
+    for (let i = 1; i < k; i++) {
+      const gap = rand(2.6, 3.6);
+      const st = end + gap;
+      const t = addTrain(l, st, randi(1, 3), { preferFreight: i === 1 && chance(0.55) });
+      coinArc(l, end + gap * 0.5, DIM.ROOF, 1.45, 1.75);
+      if (t.len > 14) coinLine(l, st + 6, Math.floor((t.len - 8) / 3.2), 3.2, DIM.ROOF + 1.0);
+      end = st + t.len;
+    }
     for (const o of free.filter((x) => x !== l)) {
-      if (chance(0.7)) { const st = s0 + rand(6, 16); const t = addTrain(o, st, randi(2, 4)); usedLanes.add(o); end = Math.max(end, st + t.len); }
+      if (chance(0.72)) {
+        const st = s0 + rand(6, 16);
+        const t = addTrain(o, st, randi(2, 4));
+        usedLanes.add(o);
+        end = Math.max(end, st + t.len);
+      }
     }
     len = end - s0;
   } else if (kind === 'moving') {
@@ -177,13 +292,21 @@ function emitRow(s0, ps, speed, d, runT) {
     const cars = randi(2, 3), vt = rand(9, 14) * (0.85 + d * 0.35);
     const ahead = s0 - ps;
     const sFront = ps + ahead * (1 + vt / Math.max(speed, 10));
-    const t = addTrain(l, sFront, cars, { v: vt });
+    const t = addTrain(l, sFront, cars, { v: vt, freight: false });
     GEN.reserved[l] = sFront + t.len + 12; usedLanes.add(l);
     const others = free.filter((x) => x !== l);
     const safe = pick(others);
     coinLine(safe, s0 - 6, 6, 3);
     const other = others.find((x) => x !== safe);
-    if (other != null && chance(0.6)) { if (chance(0.5)) addTrain(other, s0 + rand(-4, 6), randi(1, 2)); else addBarrier(other, s0, chance(0.5) ? 'low' : 'high'); usedLanes.add(other); }
+    if (other != null && chance(0.6)) {
+      if (chance(0.5)) addTrain(other, s0 + rand(-4, 6), randi(1, 2));
+      else {
+        const tp = chance(0.5) ? 'low' : 'high';
+        addBarrier(other, s0, tp);
+        if (tp === 'low') coinArc(other, s0, 0, 1.5); else coinDuckLine(other, s0);
+      }
+      usedLanes.add(other);
+    }
     len = 10 + t.len * 0.75;
   }
   // power-ups in a lane left clear in this row

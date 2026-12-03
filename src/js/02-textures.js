@@ -1,252 +1,809 @@
-/* ---------- procedural textures (bright cartoon palette) ---------- */
+/* ---------- procedural textures (vibrant stylized Riyadh Subway Surfers palette) ---------- */
 const LINES = [
-  { id: 1, name: 'Blue', c: '#1d9bf0', dk: '#0f6fb3', dest: 'OLAYA' },
-  { id: 2, name: 'Red', c: '#ff4b3e', dk: '#c42a22', dest: 'KING SAUD UNI' },
-  { id: 3, name: 'Orange', c: '#ff9a1f', dk: '#d06a00', dest: 'JEDDAH RD' },
-  { id: 4, name: 'Yellow', c: '#ffcc1a', dk: '#d79a00', dest: 'AIRPORT' },
-  { id: 5, name: 'Green', c: '#3cc45a', dk: '#23903c', dest: 'NATIONAL MUSEUM' },
-  { id: 6, name: 'Purple', c: '#a35ce0', dk: '#7535ad', dest: 'KAFD' }
+  { id: 1, name: 'Blue',   c: '#1592f2', dk: '#0b5da8', hi: '#68c3ff', dest: 'OLAYA',     ar: 'العليا' },
+  { id: 2, name: 'Red',    c: '#f03a30', dk: '#ad1d17', hi: '#ff7b73', dest: 'KSU',       ar: 'الجامعة' },
+  { id: 3, name: 'Orange', c: '#ff8c14', dk: '#c45c00', hi: '#ffbe66', dest: 'JEDDAH RD', ar: 'طريق جدة' },
+  { id: 4, name: 'Yellow', c: '#ffcb14', dk: '#c98c00', hi: '#ffe570', dest: 'AIRPORT',   ar: 'المطار' },
+  { id: 5, name: 'Green',  c: '#22b84f', dk: '#137d33', hi: '#6be68d', dest: 'MUSEUM',    ar: 'المتحف' },
+  { id: 6, name: 'Purple', c: '#9a4ce0', dk: '#6526a3', hi: '#c78cff', dest: 'KAFD',      ar: 'كافد' }
+];
+const FREIGHT_START = 7;
+const FREIGHT_STYLES = [
+  { id: 7, name: 'Basalt', c: '#b84230', hi: '#d85a44', dk: '#7a261a', rim: '#5e1a12', cargo: 'gravel', label: 'شحن الرياض · 07' },
+  { id: 8, name: 'Dates',  c: '#247d7f', hi: '#3aa3a5', dk: '#154e50', rim: '#0e3a3c', cargo: 'crates', label: 'تمور نجد · 08' },
+  { id: 9, name: 'Spices', c: '#cf8828', hi: '#eba844', dk: '#8c5412', rim: '#693c0a', cargo: 'sacks',  label: 'سوق الرياض · 09' }
 ];
 const AR_FONT = "'Lalezar','Geeza Pro','Noto Kufi Arabic',sans-serif";
 const EN_FONT = "'Lilita One','Arial Rounded MT Bold','Trebuchet MS',sans-serif";
 const TEX = {};
 
-function drawTrainSide(g, W, H, L) {
-  g.fillStyle = L.c; g.fillRect(0, 0, W, H);
-  g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(0, 0, W, H * 0.12);
-  g.fillStyle = L.dk; g.fillRect(0, H * 0.8, W, H * 0.2);
-  g.fillStyle = '#ffffff'; g.fillRect(0, H * 0.66, W, H * 0.07);
-  // windows
-  for (let x = 30; x < W - 60; x += 120) {
-    if (Math.abs(x + 45 - W * 0.25) < 90 || Math.abs(x + 45 - W * 0.75) < 90) continue;
-    g.fillStyle = '#ffffff'; roundRect(g, x - 5, H * 0.17 - 5, 100, H * 0.4 + 10, 14); g.fill();
-    g.fillStyle = '#2f6db5'; roundRect(g, x, H * 0.17, 90, H * 0.4, 10); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(x + 10, H * 0.55); g.lineTo(x + 40, H * 0.19); g.lineTo(x + 58, H * 0.19); g.lineTo(x + 28, H * 0.55); g.fill();
-  }
-  // doors
-  for (const dx of [0.25, 0.75]) {
-    const x = dx * W;
-    g.fillStyle = '#dfe6ee'; roundRect(g, x - 72, H * 0.1, 144, H * 0.84, 12); g.fill();
-    g.strokeStyle = '#ffd21f'; g.lineWidth = 7; g.stroke();
-    g.fillStyle = '#2f6db5'; roundRect(g, x - 58, H * 0.18, 48, H * 0.38, 8); g.fill(); roundRect(g, x + 10, H * 0.18, 48, H * 0.38, 8); g.fill();
-    g.fillStyle = '#9aa7b6'; g.fillRect(x - 2, H * 0.1, 4, H * 0.84);
-  }
-  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W * 0.5, H * 0.38, 30, 0, TAU); g.fill();
-  textBlock(g, String(L.id), W * 0.5, H * 0.39, `40px ${EN_FONT}`, L.dk);
-  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, 8, H); g.fillRect(W - 8, 0, 8, H);
-}
-function drawTrainFront(g, W, H, L) {
-  g.fillStyle = L.c; g.fillRect(0, 0, W, H);
-  g.fillStyle = L.dk; g.fillRect(0, H * 0.8, W, H * 0.2);
-  g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(0, 0, W, H * 0.1);
-  // two big windscreens
-  for (const x of [0.07, 0.53]) {
-    g.fillStyle = '#ffffff'; roundRect(g, W * x - 5, H * 0.13 - 5, W * 0.4 + 10, H * 0.34 + 10, 14); g.fill();
-    g.fillStyle = '#3d7fd0'; roundRect(g, W * x, H * 0.13, W * 0.4, H * 0.34, 10); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.moveTo(W * (x + 0.04), H * 0.44); g.lineTo(W * (x + 0.16), H * 0.15); g.lineTo(W * (x + 0.23), H * 0.15); g.lineTo(W * (x + 0.11), H * 0.44); g.fill();
-  }
-  g.fillStyle = '#1b1b24'; roundRect(g, W * 0.18, H * 0.52, W * 0.64, H * 0.1, 6); g.fill();
-  textBlock(g, L.dest, W * 0.5, H * 0.575, `20px ${EN_FONT}`, '#ffb02e');
-  g.fillStyle = '#fff6c2'; g.beginPath(); g.arc(W * 0.5, H * 0.72, 16, 0, TAU); g.fill();
-  g.strokeStyle = '#555'; g.lineWidth = 5; g.stroke();
-  for (const lx of [0.14, 0.86]) { g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(W * lx, H * 0.72, 11, 0, TAU); g.fill(); }
-  g.fillStyle = '#2a2a33'; g.fillRect(W * 0.3, H * 0.86, W * 0.4, H * 0.08);
-}
-function drawTrainRoof(g, W, H) {
-  g.fillStyle = '#8e95a3'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#a9b0bc'; g.fillRect(0, 0, W * 0.18, H); g.fillRect(W * 0.82, 0, W * 0.18, H);
-  g.fillStyle = '#5d6370';
-  for (let y = 18; y < H; y += 60) { roundRect(g, W * 0.32, y, W * 0.36, 26, 6); g.fill(); }
-}
 function roundRect(g, x, y, w, h, r) {
-  g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r);
-  g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+  const rr = Math.min(r, w * 0.5, h * 0.5);
+  g.beginPath();
+  g.moveTo(x + rr, y);
+  g.lineTo(x + w - rr, y);
+  g.quadraticCurveTo(x + w, y, x + w, y + rr);
+  g.lineTo(x + w, y + h - rr);
+  g.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  g.lineTo(x + rr, y + h);
+  g.quadraticCurveTo(x, y + h, x, y + h - rr);
+  g.lineTo(x, y + rr);
+  g.quadraticCurveTo(x, y, x + rr, y);
+  g.closePath();
+}
+
+/* ---------- Riyadh Metro trains (sleek pearl shell + vibrant line livery + panoramic dark window band) ---------- */
+function drawTrainSide(g, W, H, L) {
+  // Pearl-white upper aluminum shell
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [
+    [0, '#ffffff'], [0.14, '#f3f7fc'], [0.62, '#e2eaf3'], [0.64, L.c], [0.84, L.c], [0.85, L.dk], [1, '#262b38']
+  ]);
+  g.fillRect(0, 0, W, H);
+  // Top roof highlight & line accent stripe
+  g.fillStyle = L.c; g.fillRect(0, 0, W, H * 0.08);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, W, H * 0.03);
+  // Crisp white separator pinstripe above & below livery band
+  g.fillStyle = '#ffffff'; g.fillRect(0, H * 0.61, W, H * 0.025);
+  g.fillStyle = L.hi; g.fillRect(0, H * 0.635, W, H * 0.02);
+  // Subtle diagonal modern speed chevrons near ends on livery band
+  g.fillStyle = 'rgba(255,255,255,.22)';
+  for (const sx of [0.06, 0.09, 0.88, 0.91]) {
+    g.beginPath();
+    g.moveTo(W * sx, H * 0.85); g.lineTo(W * (sx + 0.025), H * 0.64);
+    g.lineTo(W * (sx + 0.042), H * 0.64); g.lineTo(W * (sx + 0.017), H * 0.85);
+    g.closePath(); g.fill();
+  }
+  // Continuous sleek dark charcoal window mask band
+  g.fillStyle = '#1b2436';
+  roundRect(g, W * 0.015, H * 0.14, W * 0.97, H * 0.44, 18);
+  g.fill();
+  g.strokeStyle = '#c8d4e3'; g.lineWidth = 4; g.stroke();
+
+  // Panoramic reflective passenger windows
+  const winCount = 8;
+  const padX = W * 0.032, usable = W - padX * 2, cell = usable / winCount;
+  for (let i = 0; i < winCount; i++) {
+    const cx = padX + (i + 0.5) * cell;
+    // Leave clean room for bi-parting doors at 25% and 75%
+    if (Math.abs(cx - W * 0.25) < W * 0.08 || Math.abs(cx - W * 0.75) < W * 0.08) continue;
+    const ww = cell * 0.82, wh = H * 0.34, wx = cx - ww / 2, wy = H * 0.19;
+    // Dark rubber seal frame
+    g.fillStyle = '#0e1420'; roundRect(g, wx - 6, wy - 6, ww + 12, wh + 12, 16); g.fill();
+    // Sky-gradient glass pane
+    g.fillStyle = fillLinearGrad(g, wx, wy, wx, wy + wh, [
+      [0, '#72ccff'], [0.42, '#3490e6'], [0.78, '#1b5399'], [1, '#123666']
+    ]);
+    roundRect(g, wx, wy, ww, wh, 12); g.fill();
+    // Crisp Subway Surfers diagonal white specular gloss
+    g.save(); roundRect(g, wx, wy, ww, wh, 12); g.clip();
+    g.fillStyle = 'rgba(255,255,255,.46)';
+    g.beginPath(); g.moveTo(wx + ww * 0.08, wy + wh); g.lineTo(wx + ww * 0.36, wy); g.lineTo(wx + ww * 0.54, wy); g.lineTo(wx + ww * 0.26, wy + wh); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.22)';
+    g.beginPath(); g.moveTo(wx + ww * 0.62, wy + wh); g.lineTo(wx + ww * 0.82, wy); g.lineTo(wx + ww * 0.90, wy); g.lineTo(wx + ww * 0.70, wy + wh); g.fill();
+    g.restore();
+  }
+
+  // Bi-parting metro doors with dark rubber center seals & yellow safety step
+  for (const dx of [0.25, 0.75]) {
+    const x = dx * W, dw = W * 0.132, dy = H * 0.11, dh = H * 0.82;
+    // Recessed aluminum door surround
+    g.fillStyle = '#d8e2ee'; roundRect(g, x - dw / 2, dy, dw, dh, 14); g.fill();
+    g.strokeStyle = '#242e40'; g.lineWidth = 6; g.stroke();
+    // Lower door line-color band
+    g.fillStyle = L.c; g.fillRect(x - dw / 2 + 4, H * 0.64, dw - 8, H * 0.21);
+    // Yellow accessibility safety stripe
+    g.fillStyle = '#ffd21f'; g.fillRect(x - dw / 2 + 6, H * 0.85, dw - 12, H * 0.055);
+    // Paired tall door windows
+    const pw = dw * 0.36, ph = H * 0.40, py = H * 0.18;
+    for (const s of [-1, 1]) {
+      const px = x + s * (dw * 0.22) - pw / 2;
+      g.fillStyle = '#111827'; roundRect(g, px - 5, py - 5, pw + 10, ph + 10, 11); g.fill();
+      g.fillStyle = fillLinearGrad(g, px, py, px, py + ph, [[0, '#78ceff'], [0.5, '#2d82d4'], [1, '#16457f']]);
+      roundRect(g, px, py, pw, ph, 8); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.42)';
+      g.beginPath(); g.moveTo(px + 6, py + ph - 6); g.lineTo(px + pw * 0.45, py + 6); g.lineTo(px + pw * 0.7, py + 6); g.lineTo(px + pw * 0.25, py + ph - 6); g.fill();
+    }
+    // Thick dark rubber center door seal
+    g.fillStyle = '#1e2430'; g.fillRect(x - 5, dy + 4, 10, dh - 8);
+    // Door status LED indicator pill at top
+    g.fillStyle = '#22e564'; roundRect(g, x - 14, dy + 10, 28, 10, 5); g.fill();
+  }
+
+  // Center Riyadh Metro line badge & crisp bilingual branding
+  const cx = W * 0.5;
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, H * 0.36, H * 0.125, 0, TAU); g.fill();
+  g.strokeStyle = L.c; g.lineWidth = 10; g.stroke();
+  textBlock(g, String(L.id), cx, H * 0.37, `bold ${H * 0.165 | 0}px ${EN_FONT}`, L.dk);
+  // Bilingual "مترو الرياض · RIYADH METRO" badge along livery belt
+  textBlock(g, 'مترو الرياض  ·  RIYADH METRO', cx, H * 0.745, `bold ${H * 0.088 | 0}px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,0,0,.35)', 5);
+
+  // Panel seams & end edge shading
+  g.fillStyle = 'rgba(15,23,42,.18)';
+  for (const sx of [0.12, 0.38, 0.62, 0.88]) g.fillRect(W * sx, H * 0.1, 3, H * 0.82);
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, 12, H); g.fillRect(W - 12, 0, 12, H);
+}
+
+function drawTrainFront(g, W, H, L) {
+  // Sleek aerodynamic white upper + vibrant line-color lower nose
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [
+    [0, '#ffffff'], [0.16, '#eef3f9'], [0.60, '#dce5f0'], [0.62, L.c], [0.84, L.c], [0.85, L.dk], [1, '#252b38']
+  ]);
+  g.fillRect(0, 0, W, H);
+  // Top line-color roof brow
+  g.fillStyle = L.c; g.fillRect(0, 0, W, H * 0.085);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, W, H * 0.03);
+
+  // Curved dark panoramic windscreen surround (Subway Surfers + Riyadh Metro sleek look)
+  g.fillStyle = '#151c2b';
+  roundRect(g, W * 0.08, H * 0.11, W * 0.84, H * 0.45, 36);
+  g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.stroke();
+
+  // Bright sky-reflective panoramic glass
+  g.fillStyle = fillLinearGrad(g, 0, H * 0.14, 0, H * 0.52, [
+    [0, '#8ad8ff'], [0.38, '#3897ed'], [0.76, '#1a57a3'], [1, '#103160']
+  ]);
+  roundRect(g, W * 0.12, H * 0.14, W * 0.76, H * 0.37, 26);
+  g.fill();
+  // Diagonal white glass gloss slashes
+  g.save(); roundRect(g, W * 0.12, H * 0.14, W * 0.76, H * 0.37, 26); g.clip();
+  g.fillStyle = 'rgba(255,255,255,.48)';
+  g.beginPath(); g.moveTo(W * 0.16, H * 0.52); g.lineTo(W * 0.40, H * 0.13); g.lineTo(W * 0.54, H * 0.13); g.lineTo(W * 0.30, H * 0.52); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.22)';
+  g.beginPath(); g.moveTo(W * 0.60, H * 0.52); g.lineTo(W * 0.78, H * 0.13); g.lineTo(W * 0.85, H * 0.13); g.lineTo(W * 0.67, H * 0.52); g.fill();
+  g.restore();
+
+  // Glowing LED amber bilingual destination board tucked into upper/lower visor
+  g.fillStyle = '#0d111a'; roundRect(g, W * 0.17, H * 0.51, W * 0.66, H * 0.115, 10); g.fill();
+  g.strokeStyle = '#3c485e'; g.lineWidth = 4; g.stroke();
+  textBlock(g, `${L.ar} · ${L.dest}`, W * 0.5, H * 0.57, `bold ${H * 0.068 | 0}px ${AR_FONT}`, '#ffbe2e');
+
+  // Headlight pods + glowing warm halogen cores + ruby marker dots
+  for (const s of [-1, 1]) {
+    const hx = W * (0.5 + s * 0.31), hy = H * 0.725;
+    g.fillStyle = '#1d2433'; roundRect(g, hx - W * 0.12, hy - H * 0.055, W * 0.24, H * 0.11, 16); g.fill();
+    const gr = g.createRadialGradient(hx - s * 10, hy, 4, hx - s * 10, hy, W * 0.075);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#fff4a8'); gr.addColorStop(1, '#ffb624');
+    g.fillStyle = gr; g.beginPath(); g.arc(hx - s * 12, hy, W * 0.06, 0, TAU); g.fill();
+    g.fillStyle = '#ff3830'; g.beginPath(); g.arc(hx + s * 28, hy, W * 0.028, 0, TAU); g.fill();
+  }
+  // Center Riyadh Metro emblem disc
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W * 0.5, H * 0.725, W * 0.072, 0, TAU); g.fill();
+  g.strokeStyle = L.dk; g.lineWidth = 6; g.stroke();
+  textBlock(g, String(L.id), W * 0.5, H * 0.73, `bold ${H * 0.09 | 0}px ${EN_FONT}`, L.dk);
+
+  // Lower coupler & intake grille
+  g.fillStyle = '#1e232e'; roundRect(g, W * 0.26, H * 0.86, W * 0.48, H * 0.1, 8); g.fill();
+  g.fillStyle = '#475266';
+  for (let y = H * 0.885; y < H * 0.94; y += 11) g.fillRect(W * 0.30, y, W * 0.40, 4);
+}
+
+function drawTrainRoof(g, W, H, L) {
+  // Bright pearl outer trim rails + recessed dark slate roof channel (Subway Surfers contrast!)
+  g.fillStyle = '#3f4859'; g.fillRect(0, 0, W, H);
+  // Bright outer margins
+  g.fillStyle = '#edf2f8'; g.fillRect(0, 0, W * 0.20, H); g.fillRect(W * 0.80, 0, W * 0.20, H);
+  // Line color pinstripe along roof edge
+  g.fillStyle = L ? L.c : '#1592f2';
+  g.fillRect(W * 0.17, 0, W * 0.035, H); g.fillRect(W * 0.795, 0, W * 0.035, H);
+  // Recessed slatted roof service walkways & AC vents
+  for (let y = 16; y < H; y += 64) {
+    g.fillStyle = '#2c3342'; roundRect(g, W * 0.26, y, W * 0.48, 38, 6); g.fill();
+    g.fillStyle = '#5a657a';
+    for (let k = 0; k < 4; k++) g.fillRect(W * 0.30, y + 6 + k * 8, W * 0.40, 4);
+  }
+}
+
+/* ---------- Open-top freight / cargo railcar textures (IDs 7, 8, 9) ---------- */
+function drawFreightSide(g, W, H, F) {
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, F.hi], [0.16, F.c], [0.82, F.c], [1, F.dk]]);
+  g.fillRect(0, 0, W, H);
+  // Heavy riveted top lip & bottom sill beam
+  g.fillStyle = F.rim; g.fillRect(0, 0, W, H * 0.10); g.fillRect(0, H * 0.88, W, H * 0.12);
+  g.fillStyle = 'rgba(255,255,255,.26)'; g.fillRect(0, H * 0.09, W, H * 0.025);
+  // Corrugated vertical ribs & recessed shadow flutes
+  const ribs = 16, step = W / ribs;
+  for (let i = 0; i < ribs; i++) {
+    const x = i * step;
+    g.fillStyle = 'rgba(0,0,0,.24)'; g.fillRect(x, H * 0.10, step * 0.18, H * 0.78);
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x + step * 0.18, H * 0.10, step * 0.14, H * 0.78);
+    // Rivets along top & bottom flanges
+    g.fillStyle = 'rgba(255,255,255,.35)';
+    g.beginPath(); g.arc(x + step * 0.5, H * 0.05, 3.5, 0, TAU); g.fill();
+    g.beginPath(); g.arc(x + step * 0.5, H * 0.94, 3.5, 0, TAU); g.fill();
+  }
+  // Horizontal reinforcement belt rail
+  g.fillStyle = F.dk; g.fillRect(0, H * 0.48, W, H * 0.08);
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, H * 0.47, W, H * 0.02);
+  // Subtle desert dust wear along bottom edge
+  noise(g, W, H, 1600, ['rgba(255,235,205,.12)', 'rgba(30,15,5,.14)'], 0.45, 2, 5);
+  // Stenciled cargo ID plate
+  g.fillStyle = 'rgba(15,15,20,.45)'; roundRect(g, W * 0.37, H * 0.21, W * 0.26, H * 0.22, 8); g.fill();
+  g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = 3; g.stroke();
+  textBlock(g, F.label, W * 0.5, H * 0.325, `bold ${H * 0.11 | 0}px ${AR_FONT}`, '#fff5dc');
+}
+
+function drawFreightEnd(g, W, H, F) {
+  g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, F.c], [0.8, F.dk], [1, F.rim]]);
+  g.fillRect(0, 0, W, H);
+  // Horizontal corrugated ribs
+  for (let y = H * 0.14; y < H * 0.86; y += H * 0.12) {
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(W * 0.06, y, W * 0.88, H * 0.035);
+    g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(W * 0.06, y + H * 0.035, W * 0.88, H * 0.02);
+  }
+  // Corner steel reinforcement posts
+  g.fillStyle = F.rim; g.fillRect(0, 0, W * 0.08, H); g.fillRect(W * 0.92, 0, W * 0.08, H);
+  g.fillRect(0, 0, W, H * 0.09); g.fillRect(0, H * 0.88, W, H * 0.12);
+  // Yellow/white reflective safety corner markers
+  g.fillStyle = '#ffd21f';
+  g.fillRect(W * 0.10, H * 0.78, W * 0.14, H * 0.06);
+  g.fillRect(W * 0.76, H * 0.78, W * 0.14, H * 0.06);
+  textBlock(g, String(F.id), W * 0.5, H * 0.45, `bold ${H * 0.24 | 0}px ${EN_FONT}`, 'rgba(255,245,220,.85)');
+}
+
+function drawFreightTop(g, W, H, F) {
+  if (F.cargo === 'gravel') {
+    g.fillStyle = '#3b3e47'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 2800, ['#23262e', '#525763', '#6b707d', '#2f323b', '#868b96'], 0.85, 2, 7);
+  } else if (F.cargo === 'crates') {
+    g.fillStyle = '#c88c46'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 28) { g.fillStyle = '#a06a2b'; g.fillRect(0, y, W, 3); }
+    noise(g, W, H, 800, ['#deb068', '#8a5820'], 0.4, 2, 5);
+  } else {
+    g.fillStyle = '#c9a673'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 1800, ['#b38e58', '#dfc08e', '#9c7844'], 0.65, 1.5, 4);
+  }
+  // Steel top flange border
+  g.strokeStyle = F.rim; g.lineWidth = 10; g.strokeRect(5, 5, W - 10, H - 10);
 }
 
 function buildTextures() {
-  // Track bed: 8.6 m across (u) x 10 m along (v): warm gravel, chunky wooden sleepers
-  TEX.track = canvasTex(512, 512, (g, W, H) => {
-    g.fillStyle = '#b98266'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 9000, ['#a06a52', '#cf9c80', '#94604a', '#dcb096', '#ad785f'], 0.7, 1.5, 4);
+  // 1. High-res 3-track railway bed: 8.6 m across (u) x 10 m along (v)
+  // Warm desert-granite ballast, chunky beveled sleepers with bolt plates, gleaming twin steel rails per track!
+  TEX.track = canvasTex(1024, 1024, (g, W, H) => {
+    // Crushed warm desert gravel ballast base
+    g.fillStyle = '#b4927a'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 24000, ['#9a7862', '#cbb09a', '#876855', '#d9c2ae', '#705849', '#c19f86'], 0.78, 1.8, 5.5);
     const pxm = W / 8.6, pvm = H / 10;
-    for (const lx of [-2.6, 0, 2.6]) {
+    const lanes = [-2.6, 0, 2.6];
+
+    // Subtle darkened gravel trench & oil staining under each of the 3 tracks
+    for (const lx of lanes) {
       const cu = (lx + 4.3) * pxm;
-      g.fillStyle = 'rgba(120,60,35,.22)'; g.fillRect(cu - 1.35 * pxm, 0, 2.7 * pxm, H);
+      const bg = g.createLinearGradient(cu - 1.3 * pxm, 0, cu + 1.3 * pxm, 0);
+      bg.addColorStop(0, 'rgba(65,42,30,0)');
+      bg.addColorStop(0.2, 'rgba(65,42,30,.24)');
+      bg.addColorStop(0.5, 'rgba(50,32,24,.34)');
+      bg.addColorStop(0.8, 'rgba(65,42,30,.24)');
+      bg.addColorStop(1, 'rgba(65,42,30,0)');
+      g.fillStyle = bg; g.fillRect(cu - 1.3 * pxm, 0, 2.6 * pxm, H);
+    }
+
+    // Chunky timber/concrete sleepers (14 per 10 m)
+    for (const lx of lanes) {
+      const cu = (lx + 4.3) * pxm;
+      const sw = 2.28 * pxm, sh = 0.34 * pvm;
       for (let k = 0; k < 14; k++) {
         const v = (k + 0.5) * (H / 14);
-        g.fillStyle = 'rgba(70,30,15,.45)'; g.fillRect(cu - 1.25 * pxm + 3, v - 0.17 * pvm + 5, 2.5 * pxm, 0.36 * pvm);
-        g.fillStyle = '#80492c'; g.fillRect(cu - 1.25 * pxm, v - 0.17 * pvm, 2.5 * pxm, 0.34 * pvm);
-        g.fillStyle = '#a2643f'; g.fillRect(cu - 1.25 * pxm, v - 0.17 * pvm, 2.5 * pxm, 0.1 * pvm);
-        g.fillStyle = 'rgba(60,25,10,.4)'; for (let q = 0; q < 3; q++) g.fillRect(cu - 1.1 * pxm + q * 0.8 * pxm, v - 0.02 * pvm, 0.5 * pxm, 3);
+        // Crisp cast shadow below sleeper
+        g.fillStyle = 'rgba(35,18,10,.52)';
+        g.fillRect(cu - sw / 2 + 4, v - sh / 2 + 7, sw, sh);
+        // Main sleeper timber body
+        g.fillStyle = '#7b4c30';
+        g.fillRect(cu - sw / 2, v - sh / 2, sw, sh);
+        // Sunlit upper bevel highlight
+        g.fillStyle = '#a46c47';
+        g.fillRect(cu - sw / 2, v - sh / 2, sw, sh * 0.28);
+        // Lower dark bevel edge
+        g.fillStyle = '#57321d';
+        g.fillRect(cu - sw / 2, v + sh * 0.3, sw, sh * 0.2);
+        // Subtle wood grain streaks
+        g.fillStyle = 'rgba(45,20,10,.32)';
+        g.fillRect(cu - sw * 0.44, v - 2, sw * 0.35, 3);
+        g.fillRect(cu + sw * 0.05, v + 3, sw * 0.36, 3);
+        // Steel tie plates + rail clip bolts where twin rails cross
+        for (const rx of [-0.72, 0.72]) {
+          const ru = cu + rx * pxm;
+          g.fillStyle = '#393e4a';
+          g.fillRect(ru - 0.14 * pxm, v - sh * 0.42, 0.28 * pxm, sh * 0.84);
+          g.fillStyle = '#8b95a6';
+          for (const bx of [-0.09, 0.09]) for (const by of [-0.26, 0.26]) {
+            g.fillRect(ru + bx * pxm - 2, v + by * sh - 2, 4, 4);
+          }
+        }
+      }
+    }
+
+    // Gleaming twin metallic steel rails along all 3 lanes (bold Subway Surfers readability!)
+    for (const lx of lanes) {
+      const cu = (lx + 4.3) * pxm;
+      for (const rx of [-0.72, 0.72]) {
+        const ru = cu + rx * pxm;
+        const rw = 0.14 * pxm;
+        // Rail shadow on sleepers/gravel
+        g.fillStyle = 'rgba(20,16,18,.48)';
+        g.fillRect(ru - rw * 0.4 + 4, 0, rw * 1.15, H);
+        // Dark metallic rail flange & web
+        g.fillStyle = '#323846';
+        g.fillRect(ru - rw * 0.55, 0, rw * 1.1, H);
+        // Brushed steel rail head
+        g.fillStyle = '#737f92';
+        g.fillRect(ru - rw * 0.36, 0, rw * 0.72, H);
+        // Bright sunlit specular crown line
+        g.fillStyle = '#e5eef8';
+        g.fillRect(ru - rw * 0.14, 0, rw * 0.28, H);
       }
     }
   });
-  // Platform paving (tile = 4 m)
-  TEX.paver = canvasTex(256, 256, (g, W, H) => {
-    g.fillStyle = '#e59f6e'; g.fillRect(0, 0, W, H);
+
+  // 2. Platform / sidewalk sandstone paving (tile = 4 m)
+  TEX.paver = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#c8976b'; g.fillRect(0, 0, W, H);
+    const step = W / 4;
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-      g.fillStyle = (r + c) % 2 ? '#f7c99a' : '#f2b884'; g.fillRect(c * 64 + 3, r * 64 + 3, 58, 58);
-      g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(c * 64 + 3, r * 64 + 3, 58, 6);
+      const x = c * step, y = r * step;
+      g.fillStyle = (r + c) % 2 ? '#f4cfa4' : '#ecc08e';
+      g.fillRect(x + 4, y + 4, step - 8, step - 8);
+      // Crisp top/left sunlit bevel + bottom/right shade
+      g.fillStyle = 'rgba(255,255,255,.32)'; g.fillRect(x + 4, y + 4, step - 8, 8); g.fillRect(x + 4, y + 4, 6, step - 8);
+      g.fillStyle = 'rgba(110,60,25,.2)'; g.fillRect(x + 4, y + step - 10, step - 8, 6);
+      // Subtle Najdi corner diamond inlay
+      g.fillStyle = '#d99a5b';
+      g.beginPath(); g.moveTo(x + step / 2, y + step / 2 - 10); g.lineTo(x + step / 2 + 10, y + step / 2); g.lineTo(x + step / 2, y + step / 2 + 10); g.lineTo(x + step / 2 - 10, y + step / 2); g.closePath(); g.fill();
     }
+    noise(g, W, H, 2600, ['rgba(255,255,255,.12)', 'rgba(110,60,25,.10)'], 0.5, 1.5, 3.5);
   });
-  // Metro car atlas per line: side (top half), front (bottom-left), roof (bottom strip)
+
+  // 3. Riyadh Metro car atlases (2048x1024 crisp high-res per line 1..6)
   TEX.train = {};
   for (const L of LINES) {
-    TEX.train[L.id] = canvasTex(1024, 512, (g) => {
-      g.save(); drawTrainSide(g, 1024, 256, L); g.restore();
-      g.save(); g.translate(0, 256); drawTrainFront(g, 256, 256, L); g.restore();
-      g.save(); g.translate(256, 256); drawTrainRoof(g, 128, 256); g.restore();
+    TEX.train[L.id] = canvasTex(2048, 1024, (g) => {
+      g.save(); drawTrainSide(g, 2048, 512, L); g.restore();
+      g.save(); g.translate(0, 512); drawTrainFront(g, 512, 512, L); g.restore();
+      g.save(); g.translate(512, 512); drawTrainRoof(g, 256, 512, L); g.restore();
     }, false);
   }
-  // Coin face: gold with an embossed star
-  TEX.coin = canvasTex(128, 128, (g, W, H) => {
-    const gr = g.createRadialGradient(50, 44, 6, 64, 64, 64); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.55, '#ffcc1f'); gr.addColorStop(1, '#f39a00');
-    g.fillStyle = '#e88a00'; g.fillRect(0, 0, W, H);
-    g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 62, 0, TAU); g.fill();
-    g.strokeStyle = '#ffe36b'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 48, 0, TAU); g.stroke();
-    const star = (r1, r2, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; g.lineTo(64 + Math.cos(a) * r, 66 + Math.sin(a) * r); } g.closePath(); g.fill(); };
-    star(34, 15, '#e08600'); star(30, 13, '#ffd84a');
+
+  // 4. Open-top Freight / Cargo railcar atlases (IDs 7, 8, 9)
+  TEX.freight = {};
+  for (const F of FREIGHT_STYLES) {
+    TEX.freight[F.id] = canvasTex(1024, 512, (g) => {
+      g.save(); drawFreightSide(g, 1024, 256, F); g.restore();
+      g.save(); g.translate(0, 256); drawFreightEnd(g, 256, 256, F); g.restore();
+      g.save(); g.translate(256, 256); drawFreightTop(g, 128, 256, F); g.restore();
+    }, false);
+  }
+
+  // 5. Wooden Riyadh Cargo Crate texture (for freight car 8 & barriers/props)
+  TEX.crate = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#cf9348'; g.fillRect(0, 0, W, H);
+    // Horizontal wooden slats
+    for (let i = 0; i < 6; i++) {
+      const y = i * (H / 6);
+      g.fillStyle = i % 2 ? '#d99e52' : '#c6883e';
+      g.fillRect(0, y + 3, W, H / 6 - 6);
+      g.fillStyle = '#7d4d1d'; g.fillRect(0, y, W, 5);
+    }
+    noise(g, W, H, 1800, ['rgba(120,65,18,.22)', 'rgba(255,225,175,.18)'], 0.5, 2, 7);
+    // Diagonal wooden cross-brace
+    g.save();
+    g.strokeStyle = '#b47832'; g.lineWidth = 44;
+    g.beginPath(); g.moveTo(42, 42); g.lineTo(W - 42, H - 42); g.stroke();
+    g.strokeStyle = '#734517'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(58, 26); g.lineTo(W - 26, H - 58); g.moveTo(26, 58); g.lineTo(W - 58, H - 26); g.stroke();
+    g.restore();
+    // Outer chunky timber frame
+    g.strokeStyle = '#a86c28'; g.lineWidth = 48; g.strokeRect(24, 24, W - 48, H - 48);
+    g.strokeStyle = '#6c3f14'; g.lineWidth = 6; g.strokeRect(48, 48, W - 96, H - 96); g.strokeRect(3, 3, W - 6, H - 6);
+    // Iron corner brackets & nails
+    g.fillStyle = '#3c414d';
+    for (const [cx, cy] of [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]]) {
+      g.fillRect(cx - 20, cy - 20, 40, 40);
+      g.fillStyle = '#9aa3b2'; g.beginPath(); g.arc(cx, cy, 6, 0, TAU); g.fill();
+      g.fillStyle = '#3c414d';
+    }
+    // Stenciled Riyadh Dates badge
+    g.fillStyle = 'rgba(25,55,35,.78)'; roundRect(g, W * 0.20, H * 0.36, W * 0.60, H * 0.28, 12); g.fill();
+    textBlock(g, 'تمور الرياض', W * 0.5, H * 0.46, `bold 52px ${AR_FONT}`, '#ffe580');
+    textBlock(g, 'RIYADH DATES', W * 0.5, H * 0.58, `bold 28px ${EN_FONT}`, '#ffffff');
   }, false);
-  // Barriers
-  TEX.lowBoard = canvasTex(256, 96, (g, W, H) => {
+
+  // 6. Loading ramp deck with grip slats & glowing directional chevron arrows
+  TEX.rampDeck = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#9a683a'; g.fillRect(0, 0, W, H);
+    // Transverse planks
+    for (let y = 0; y < H; y += 32) {
+      g.fillStyle = (y / 32) % 2 ? '#a97543' : '#8d5d32';
+      g.fillRect(0, y + 3, W, 26);
+      g.fillStyle = '#5c381b'; g.fillRect(0, y, W, 4);
+    }
+    noise(g, W, H, 1500, ['rgba(255,220,170,.16)', 'rgba(50,25,10,.22)'], 0.5, 2, 5);
+    // Side yellow/black hazard edges
+    g.fillStyle = '#ffd21f'; g.fillRect(0, 0, 34, H); g.fillRect(W - 34, 0, 34, H);
+    g.fillStyle = '#1f232e';
+    for (let y = -34; y < H + 34; y += 64) {
+      g.beginPath(); g.moveTo(0, y); g.lineTo(34, y + 26); g.lineTo(34, y + 52); g.lineTo(0, y + 26); g.fill();
+      g.beginPath(); g.moveTo(W - 34, y); g.lineTo(W, y + 26); g.lineTo(W, y + 52); g.lineTo(W - 34, y + 26); g.fill();
+    }
+    // Bold upward directional chevron arrows
+    for (const cy of [H * 0.24, H * 0.52, H * 0.80]) {
+      g.strokeStyle = 'rgba(40,20,5,.5)'; g.lineWidth = 28; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(W * 0.28, cy + 44); g.lineTo(W * 0.5, cy - 28); g.lineTo(W * 0.72, cy + 44); g.stroke();
+      g.strokeStyle = '#ffdf42'; g.lineWidth = 18;
+      g.beginPath(); g.moveTo(W * 0.28, cy + 40); g.lineTo(W * 0.5, cy - 32); g.lineTo(W * 0.72, cy + 40); g.stroke();
+    }
+  }, false);
+
+  // 7. Gleaming gold coin face (256x256 rich warm Subway Surfers gold + bold embossed star contrast)
+  TEX.coin = canvasTex(256, 256, (g, W, H) => {
+    // Edge rim band (sampled at u=0.02 for torus/cylinder rim) in rich burnished amber-gold
+    g.fillStyle = '#c26500'; g.fillRect(0, 0, W, H);
+    const gr = g.createRadialGradient(94, 80, 12, 128, 128, 126);
+    gr.addColorStop(0, '#ffe873'); gr.addColorStop(0.32, '#ffc21a'); gr.addColorStop(0.72, '#e88a00'); gr.addColorStop(1, '#b55600');
+    g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 124, 0, TAU); g.fill();
+    // Bold recessed dark-amber groove + crisp bright gold inner bevel ring
+    g.strokeStyle = '#8f3f00'; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 102, 0, TAU); g.stroke();
+    g.strokeStyle = '#ffdf5e'; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 92, 0, TAU); g.stroke();
+    // Subtle glossy diagonal specular band across face
+    g.save(); g.beginPath(); g.arc(128, 128, 88, 0, TAU); g.clip();
+    g.fillStyle = 'rgba(255,248,200,.24)';
+    g.beginPath(); g.moveTo(28, 192); g.lineTo(142, 26); g.lineTo(182, 26); g.lineTo(68, 192); g.fill();
+    g.restore();
+    // High-contrast embossed 5-point Subway Surfers star (deep bronze drop shadow + rich gold face + crisp outline)
+    drawStarPath(g, 132, 136, 5, 70, 31); g.fillStyle = '#7a3300'; g.fill();
+    drawStarPath(g, 128, 128, 5, 67, 30);
+    g.fillStyle = fillLinearGrad(g, 80, 68, 176, 188, [[0, '#ffef8a'], [0.42, '#ffc824'], [1, '#d47100']]);
+    g.fill();
+    g.strokeStyle = '#994400'; g.lineWidth = 5; g.stroke();
+  }, false);
+
+  // 8. Hoverboard deck textures (512x1024 crisp stylized art for 'sadu', 'falcon', 'metro')
+  TEX.board = {
+    sadu: canvasTex(512, 1024, (g, W, H) => {
+      g.fillStyle = '#c81d25'; g.fillRect(0, 0, W, H);
+      // Outer obsidian & gold border strips
+      g.fillStyle = '#1b1822'; g.fillRect(0, 0, 56, H); g.fillRect(W - 56, 0, 56, H);
+      g.fillStyle = '#f5b82e'; g.fillRect(56, 0, 24, H); g.fillRect(W - 80, 0, 24, H);
+      g.fillStyle = '#fff5e1'; g.fillRect(80, 0, 14, H); g.fillRect(W - 94, 0, 14, H);
+      // Traditional Saudi Sadu geometric spine diamonds
+      for (let y = 76; y < H - 40; y += 116) {
+        g.fillStyle = '#fff5e1';
+        g.beginPath(); g.moveTo(W / 2, y - 50); g.lineTo(W / 2 + 128, y); g.lineTo(W / 2, y + 50); g.lineTo(W / 2 - 128, y); g.closePath(); g.fill();
+        g.fillStyle = '#1b1822';
+        g.beginPath(); g.moveTo(W / 2, y - 34); g.lineTo(W / 2 + 86, y); g.lineTo(W / 2, y + 34); g.lineTo(W / 2 - 86, y); g.closePath(); g.fill();
+        g.fillStyle = '#f5b82e';
+        g.beginPath(); g.moveTo(W / 2, y - 18); g.lineTo(W / 2 + 44, y); g.lineTo(W / 2, y + 18); g.lineTo(W / 2 - 44, y); g.closePath(); g.fill();
+        g.fillStyle = '#d62828';
+        g.beginPath(); g.arc(W / 2, y, 10, 0, TAU); g.fill();
+      }
+      // Subtle woven thread lines
+      g.fillStyle = 'rgba(255,255,255,.08)';
+      for (let y = 0; y < H; y += 8) g.fillRect(0, y, W, 2);
+      // Nose/tail Sadu cross bands
+      drawSaduPattern(g, 0, 18, W, 62);
+      drawSaduPattern(g, 0, H - 80, W, 62);
+    }, false),
+
+    falcon: canvasTex(512, 1024, (g, W, H) => {
+      g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#00a854'], [0.5, '#007a3d'], [1, '#004d26']]);
+      g.fillRect(0, 0, W, H);
+      // Sweeping metallic gold rim rails
+      g.fillStyle = '#f5c542'; g.fillRect(0, 0, 44, H); g.fillRect(W - 44, 0, 44, H);
+      g.fillStyle = '#fff2b0'; g.fillRect(44, 0, 10, H); g.fillRect(W - 54, 0, 10, H);
+      // Stylized layered golden falcon wing chevrons
+      for (let i = 0; i < 6; i++) {
+        const y = 170 + i * 118;
+        g.fillStyle = i % 2 === 0 ? '#f5c542' : '#d99a1e';
+        g.beginPath();
+        g.moveTo(W / 2, y - 48); g.lineTo(W - 64, y + 32); g.lineTo(W - 64, y + 72);
+        g.lineTo(W / 2, y - 4); g.lineTo(64, y + 72); g.lineTo(64, y + 32);
+        g.closePath(); g.fill();
+      }
+      // Central royal crest medallion
+      g.fillStyle = '#073b20'; g.beginPath(); g.arc(W / 2, H * 0.44, 118, 0, TAU); g.fill();
+      g.strokeStyle = '#ffdf6b'; g.lineWidth = 14; g.stroke();
+      textBlock(g, 'صقر', W / 2, H * 0.445, `bold 104px ${AR_FONT}`, '#ffdf6b', 'center', '#052915', 8);
+    }, false),
+
+    metro: canvasTex(512, 1024, (g, W, H) => {
+      g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#ffffff'], [0.5, '#e8f3fc'], [1, '#cfe4f7']]);
+      g.fillRect(0, 0, W, H);
+      // Carbon nose & tail grip pads
+      g.fillStyle = '#1b2436'; g.fillRect(0, 0, W, 150); g.fillRect(0, H - 150, W, 150);
+      // Neon cyan edge rails
+      g.fillStyle = '#0ea5e9'; g.fillRect(0, 0, 38, H); g.fillRect(W - 38, 0, 38, H);
+      g.fillStyle = '#7dd3fc'; g.fillRect(38, 0, 12, H); g.fillRect(W - 50, 0, 12, H);
+      // All 6 Riyadh Metro line racing stripes running down the deck
+      const sw = 36, startX = W / 2 - sw * 3;
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle = LINES[i].c;
+        g.fillRect(startX + i * sw + 3, 120, sw - 6, H - 240);
+      }
+      // Crisp futuristic center visor badge
+      g.fillStyle = '#151f33'; roundRect(g, 92, H * 0.41, W - 184, 152, 34); g.fill();
+      g.strokeStyle = '#38bdf8'; g.lineWidth = 10; g.stroke();
+      textBlock(g, 'مترو', W / 2, H * 0.465, `bold 74px ${AR_FONT}`, '#ffffff');
+      textBlock(g, 'RIYADH METRO', W / 2, H * 0.52, `bold 32px ${EN_FONT}`, '#7dd3fc');
+    }, false)
+  };
+
+  // 9. Barriers & hazard signage (2x crispness)
+  TEX.lowBoard = canvasTex(512, 192, (g, W, H) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#ff2d2d';
-    for (let x = -64; x < W + 64; x += 64) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + 32, H * 0.2); g.lineTo(x + 64, H); g.lineTo(x + 46, H); g.lineTo(x + 32, H * 0.55); g.lineTo(x + 18, H); g.fill(); }
-    g.fillRect(0, 0, W, H * 0.16);
-    g.strokeStyle = '#7a1010'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
+    g.fillStyle = '#f02929';
+    for (let x = -128; x < W + 128; x += 128) {
+      g.beginPath(); g.moveTo(x, H); g.lineTo(x + 64, 0); g.lineTo(x + 128, 0); g.lineTo(x + 64, H); g.closePath(); g.fill();
+    }
+    // Metallic bevel border & bolts
+    g.strokeStyle = '#252a36'; g.lineWidth = 16; g.strokeRect(8, 8, W - 16, H - 16);
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 4; g.strokeRect(18, 18, W - 36, H - 36);
+    g.fillStyle = '#9aa3b2';
+    for (const bx of [32, W - 32]) for (const by of [32, H - 32]) { g.beginPath(); g.arc(bx, by, 7, 0, TAU); g.fill(); }
   });
-  TEX.stripeYK = canvasTex(256, 64, (g, W, H) => {
+  TEX.stripeYK = canvasTex(512, 128, (g, W, H) => {
     g.fillStyle = '#ffd21f'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#26203a'; for (let x = -H; x < W + H; x += 64) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + 32, H); g.lineTo(x + 32 + H, 0); g.lineTo(x + H, 0); g.fill(); }
+    g.fillStyle = '#1f1d2e';
+    for (let x = -H; x < W + H; x += 128) {
+      g.beginPath(); g.moveTo(x, H); g.lineTo(x + 64, H); g.lineTo(x + 64 + H, 0); g.lineTo(x + H, 0); g.closePath(); g.fill();
+    }
+    g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, W, 10);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, H - 10, W, 10);
   });
-  TEX.duckSign = canvasTex(256, 128, (g, W, H) => {
-    g.fillStyle = '#ff3b30'; roundRect(g, 4, 4, W - 8, H - 8, 18); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.stroke();
-    textBlock(g, 'انخفض', W * 0.5, H * 0.38, `52px ${AR_FONT}`, '#ffffff');
-    textBlock(g, '▼ DUCK ▼', W * 0.5, H * 0.76, `30px ${EN_FONT}`, '#ffffff');
+  TEX.duckSign = canvasTex(512, 256, (g, W, H) => {
+    g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#ff483b'], [1, '#c91c18']]);
+    roundRect(g, 8, 8, W - 16, H - 16, 32); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 14; roundRect(g, 20, 20, W - 40, H - 40, 24); g.stroke();
+    textBlock(g, 'انخفض', W * 0.5, H * 0.37, `bold 104px ${AR_FONT}`, '#ffffff', 'center', '#6b0a08', 8);
+    textBlock(g, '▼  DUCK  ▼', W * 0.5, H * 0.76, `bold 54px ${EN_FONT}`, '#ffe359', 'center', '#6b0a08', 7);
   }, false);
-  TEX.shemagh = canvasTex(64, 64, (g, W, H) => {
+
+  // 10. Crisp Saudi Shemagh weave
+  TEX.shemagh = canvasTex(128, 128, (g, W, H) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#e0162b'; for (let i = 0; i < 8; i++) { g.fillRect(i * 8 + 3, 0, 2, H); g.fillRect(0, i * 8 + 3, W, 2); }
-    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) g.fillRect(i * 8 + 2, j * 8 + 2, 4, 4);
+    g.fillStyle = '#d9162b';
+    for (let i = 0; i < 8; i++) { g.fillRect(i * 16 + 6, 0, 4, H); g.fillRect(0, i * 16 + 6, W, 4); }
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+      g.fillRect(i * 16 + 4, j * 16 + 4, 8, 8);
+      if ((i + j) % 2 === 0) g.fillRect(i * 16 + 1, j * 16 + 7, 14, 2);
+    }
   });
   TEX.shadow = canvasTex(64, 64, (g) => {
-    const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(60,20,10,.5)'); gr.addColorStop(1, 'rgba(60,20,10,0)');
+    const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(45,18,10,.55)'); gr.addColorStop(1, 'rgba(45,18,10,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   }, false);
   TEX.glow = canvasTex(128, 128, (g) => {
-    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 63); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,245,210,.8)'); gr.addColorStop(1, 'rgba(255,220,150,0)');
+    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 63); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.28, 'rgba(255,245,210,.82)'); gr.addColorStop(1, 'rgba(255,220,150,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   }, false);
-  // Tower glass (shared by background towers)
+
+  // 11. Tower glass (shared by background Riyadh towers)
   const glass = (key, base, hi, frame) => {
     TEX[key] = canvasTex(256, 256, (g, W, H) => {
       const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, hi); gr.addColorStop(0.55, base); gr.addColorStop(1, hi);
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(0, H * 0.7); g.lineTo(W * 0.5, 0); g.lineTo(W * 0.72, 0); g.lineTo(0, H); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(0, H * 0.7); g.lineTo(W * 0.5, 0); g.lineTo(W * 0.72, 0); g.lineTo(0, H); g.fill();
       g.fillStyle = frame;
       for (let i = 0; i <= 8; i++) g.fillRect(i * 32 - 2, 0, 4, H);
       for (let r = 0; r < 4; r++) g.fillRect(0, r * 64 + 56, W, 8);
     });
   };
-  glass('fGlassBlue', '#4aa3e8', '#a9dcff', '#e9f6ff');
-  glass('fGlassTeal', '#2fc0b4', '#a2f0e6', '#effffb');
-  glass('fGlassDark', '#3a5d92', '#7fa6d8', '#dfeaff');
+  glass('fGlassBlue', '#3e9ee8', '#a9dcff', '#e9f6ff');
+  glass('fGlassTeal', '#25bdb0', '#a2f0e6', '#effffb');
+  glass('fGlassDark', '#34588c', '#7fa6d8', '#dfeaff');
   glass('fGlassBronze', '#d9a35a', '#ffe0a8', '#fff3dc');
   glass('fGlassSilver', '#9fb2c8', '#eef4fa', '#ffffff');
-  glass('fGlassSky', '#7fc0ee', '#e6f6ff', '#ffffff');
+  glass('fGlassSky', '#74bcee', '#e6f6ff', '#ffffff');
   for (const k of ['fGlassBlue', 'fGlassTeal', 'fGlassDark', 'fGlassBronze', 'fGlassSilver', 'fGlassSky']) TEX[k + 'N'] = TEX[k];
 }
 
-/* near-street building facade: art in the top 7/8, flat wall patch in the bottom 1/8 */
-const SHOPS = [['قهوة', 'COFFEE'], ['تمور', 'DATES'], ['بقالة', 'GROCERY'], ['شاورما', 'SHAWARMA'], ['حلويات', 'SWEETS'], ['عطور', 'PERFUME'],
-  ['جوالات', 'MOBILES'], ['مخبز', 'BAKERY'], ['كرك', 'KARAK TEA'], ['بخور', 'OUD'], ['مطعم', 'RESTAURANT'], ['عصير', 'JUICE']];
-const WALLS = [
-  { wall: '#f6c48a', trim: '#d9894a', dark: '#b8693a' },
-  { wall: '#ef8d68', trim: '#c95f43', dark: '#9e4530' },
-  { wall: '#fbe3bd', trim: '#dcae70', dark: '#b78845' },
-  { wall: '#f6a6a0', trim: '#d57471', dark: '#a95250' },
-  { wall: '#ffd27a', trim: '#e59f2e', dark: '#b8781a' },
-  { wall: '#f3b37c', trim: '#c97c47', dark: '#9c5a2e' },
-  { wall: '#a8dccf', trim: '#5fb3a1', dark: '#3c8a79' }
+/* ---------- Rich Najdi / Salmani & contemporary Riyadh storefront facades ----------
+   Top 7/8 (0..AH) = detailed facade art;
+   Bottom 1/8 (AH..H) = left half pal.wall (for roof PATCH), right half #ffffff (for crisp vertex-colored 3D awnings/merlons!). */
+const SHOPS = [
+  ['قهوة', 'QAHWA'], ['تمور', 'DATES'], ['شاورما', 'SHAWARMA'], ['بخور', 'BUKHOOR'],
+  ['سوق الرياض', 'RIYADH SOUQ'], ['كرك', 'KARAK'], ['حلويات', 'SWEETS'], ['عطور', 'OUD'],
+  ['كنافة', 'KUNAFA'], ['مخبز', 'BAKERY'], ['مطعم', 'RESTAURANT'], ['عصير', 'JUICE']
 ];
-const SIGN_COLS = ['#0b8a4a', '#1d6fd1', '#e53935', '#7b3fbf', '#ff8f00', '#00897b'];
+const WALLS = [
+  { wall: '#f2c894', trim: '#d48d4e', dark: '#9e5d2c', shutter: '#1d8a7e' }, // Najdi limestone gold
+  { wall: '#e88762', trim: '#c2573c', dark: '#8c3724', shutter: '#2a6f97' }, // Terracotta clay
+  { wall: '#f7e2be', trim: '#d5a86c', dark: '#a67a3e', shutter: '#c0392b' }, // Diriyah cream mudbrick
+  { wall: '#f09e94', trim: '#c96862', dark: '#944340', shutter: '#1b7a5e' }, // Rose sandstone
+  { wall: '#f7cb72', trim: '#d99326', dark: '#9e6412', shutter: '#1d5fa3' }, // Warm saffron ochre
+  { wall: '#e8ad76', trim: '#bf753f', dark: '#8c4e22', shutter: '#0d8a4a' }, // Salmani honey stone
+  { wall: '#95cfc4', trim: '#4b9e8f', dark: '#2d7064', shutter: '#c84b31' }, // Desert teal plaster
+  { wall: '#ecd4b0', trim: '#c4945e', dark: '#8f6336', shutter: '#8e3b96' }  // Warm ivory limestone
+];
+const SIGN_COLS = ['#0b8a4a', '#1667c9', '#d92f2b', '#7b3fbf', '#e67e00', '#007d73'];
+
 function facadeTexture(wM, hM, pal, shop, style) {
-  const W = 512, H = 512, AH = 448;
+  const W = 1024, H = 1024, AH = 896;
+  const shutterCol = pal.shutter || '#1f8a7c';
   return canvasTex(W, H, (g) => {
-    g.fillStyle = pal.wall; g.fillRect(0, 0, W, H);
+    // Rich warm stucco / limestone plaster wall with subtle vertical sun gradient
+    g.fillStyle = fillLinearGrad(g, 0, 0, 0, AH, [[0, pal.wall], [0.75, pal.wall], [1, pal.trim]]);
+    g.fillRect(0, 0, W, AH);
+    // Subtle stone masonry courses
+    g.fillStyle = 'rgba(80,40,15,.06)';
+    for (let y = 24; y < AH; y += 44) g.fillRect(0, y, W, 3);
     const pm = W / wM, py = AH / hM;
-    // ground floor shop (4.5 m)
+
+    // Ground floor shopfront (4.5 m tall)
     const gf = 4.5 * py;
-    g.fillStyle = pal.trim; g.fillRect(0, AH - gf - 10, W, 12);
-    const doorW = Math.min(W * 0.62, 9 * pm), dx = (W - doorW) / 2;
-    g.fillStyle = '#3b2a3f'; g.fillRect(dx, AH - gf + 0.9 * py, doorW, gf - 0.9 * py);
-    g.fillStyle = '#ffd98a'; g.fillRect(dx + 8, AH - gf + 1.2 * py, doorW - 16, (gf - 1.2 * py) * 0.55);
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(dx + 8, AH - gf + 1.2 * py, doorW - 16, 6);
-    for (let k = 1; k < 4; k++) { g.fillStyle = '#8d5a3b'; g.fillRect(dx + k * doorW / 4 - 2, AH - gf + 1.2 * py, 4, gf - 1.2 * py); }
-    // shop sign
-    const sc = SIGN_COLS[(shop.length + wM | 0) % SIGN_COLS.length];
-    g.fillStyle = sc; roundRect(g, dx - 4, AH - gf - 6 + 0.05 * py, doorW + 8, 0.95 * py, 10); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.stroke();
-    textBlock(g, shop[0], W / 2 - doorW * 0.18, AH - gf + 0.42 * py, `${Math.min(64, 0.8 * py) | 0}px ${AR_FONT}`, '#ffffff');
-    textBlock(g, shop[1], W / 2 + doorW * 0.26, AH - gf + 0.48 * py, `${Math.min(34, 0.42 * py) | 0}px ${EN_FONT}`, '#ffe066');
-    // upper floors
+    // Limestone plinth / cornice dividing ground floor & upper stories
+    g.fillStyle = pal.dark; g.fillRect(0, AH - gf - 18, W, 22);
+    g.fillStyle = 'rgba(255,255,255,.32)'; g.fillRect(0, AH - gf - 18, W, 5);
+    // Lower stone wainscot along street base
+    g.fillStyle = pal.trim; g.fillRect(0, AH - 0.65 * py, W, 0.65 * py);
+
+    const doorW = Math.min(W * 0.68, 9.5 * pm), dx = (W - doorW) / 2;
+    const shopTop = AH - gf + 1.05 * py;
+    const shopH = gf - 1.05 * py;
+    // Recessed dark storefront portal frame
+    g.fillStyle = '#2d2233'; roundRect(g, dx - 6, shopTop - 6, doorW + 12, shopH + 6, 10); g.fill();
+    // Warm sunlit glowing shop interior window
+    g.fillStyle = fillLinearGrad(g, dx, shopTop, dx, shopTop + shopH * 0.68, [
+      [0, '#fff2bd'], [0.55, '#ffd478'], [1, '#e89d42']
+    ]);
+    g.fillRect(dx + 14, shopTop + 14, doorW - 28, shopH * 0.62);
+    // Subtle interior pendant lamp & shelf silhouettes
+    g.fillStyle = 'rgba(130,65,20,.22)';
+    g.fillRect(dx + 22, shopTop + shopH * 0.44, doorW - 44, 10);
+    for (let k = 0; k < 3; k++) {
+      const lx = dx + (k + 0.5) * (doorW / 3);
+      g.fillRect(lx - 2, shopTop + 14, 4, 24);
+      g.beginPath(); g.arc(lx, shopTop + 42, 12, Math.PI, 0); g.fill();
+    }
+    // Crisp white diagonal shop window reflection
+    g.fillStyle = 'rgba(255,255,255,.32)';
+    g.beginPath(); g.moveTo(dx + 26, shopTop + shopH * 0.64); g.lineTo(dx + 96, shopTop + 14); g.lineTo(dx + 146, shopTop + 14); g.lineTo(dx + 76, shopTop + shopH * 0.64); g.fill();
+    // Wooden storefront mullions & kickplate
+    g.fillStyle = '#6c4228';
+    g.fillRect(dx + 10, shopTop + shopH * 0.65, doorW - 20, shopH * 0.35);
+    for (let k = 1; k < 4; k++) g.fillRect(dx + k * doorW / 4 - 4, shopTop + 12, 8, shopH - 12);
+
+    // Striped shop awning header painted cleanly above storefront
+    const awCol = SIGN_COLS[(shop[1].length + (wM | 0)) % SIGN_COLS.length];
+    const awY = shopTop - 2, awH = 0.42 * py, stripes = 10, sw = (doorW + 24) / stripes;
+    for (let s = 0; s < stripes; s++) {
+      g.fillStyle = s % 2 === 0 ? awCol : '#fff8eb';
+      g.fillRect(dx - 12 + s * sw, awY, sw + 1, awH * 0.72);
+      g.beginPath(); g.arc(dx - 12 + (s + 0.5) * sw, awY + awH * 0.72, sw * 0.5, 0, Math.PI); g.fill();
+    }
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(dx - 12, awY + awH * 0.72, doorW + 24, 8);
+
+    // Vibrant high-contrast bilingual shop signboard
+    const sc = SIGN_COLS[(shop[0].length + (wM | 0)) % SIGN_COLS.length];
+    const sy = AH - gf + 0.04 * py, sh = 0.94 * py;
+    g.fillStyle = 'rgba(0,0,0,.28)'; roundRect(g, dx - 6, sy + 8, doorW + 16, sh, 16); g.fill();
+    g.fillStyle = sc; roundRect(g, dx - 10, sy, doorW + 20, sh, 16); g.fill();
+    g.strokeStyle = '#fff8e0'; g.lineWidth = 8; g.stroke();
+    g.strokeStyle = '#ffd24c'; g.lineWidth = 3; roundRect(g, dx, sy + 9, doorW, sh - 18, 10); g.stroke();
+    textBlock(g, shop[0], W / 2 - doorW * 0.21, sy + sh * 0.48, `bold ${Math.min(92, sh * 0.66) | 0}px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,0,0,.4)', 6);
+    textBlock(g, shop[1], W / 2 + doorW * 0.24, sy + sh * 0.52, `bold ${Math.min(54, sh * 0.42) | 0}px ${EN_FONT}`, '#ffe366', 'center', 'rgba(0,0,0,.4)', 5);
+
+    // Upper floors: Najdi farjat vents, carved wooden mashrabiya, limestone arches, louvered shutters
     const floors = Math.max(1, Math.floor((hM - 4.5 - 1.2) / 3.4));
-    const bays = Math.max(2, Math.round(wM / 3.4));
+    const bays = Math.max(2, Math.round(wM / 3.3));
     for (let f = 0; f < floors; f++) {
       const y0 = AH - gf - (f + 1) * 3.4 * py;
-      g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(0, y0 + 3.2 * py, W, 4);
+      // Decorative floor stringcourse
+      g.fillStyle = 'rgba(65,30,10,.14)'; g.fillRect(0, y0 + 3.22 * py, W, 7);
+      g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, y0 + 3.16 * py, W, 5);
+
       for (let b = 0; b < bays; b++) {
-        const cx = (b + 0.5) * W / bays, ww = Math.min(1.5 * pm, W / bays * 0.6), wh = 2.0 * py, wy = y0 + 0.7 * py;
+        const cx = (b + 0.5) * W / bays;
+        const ww = Math.min(1.55 * pm, W / bays * 0.58), wh = 2.05 * py, wy = y0 + 0.62 * py;
+
+        // Classic Najdi triangular "farjat" vent clusters between window bays
+        if (b < bays - 1) {
+          const vx = (b + 1) * W / bays, vy = wy + wh * 0.32, ts = 15;
+          g.fillStyle = '#4a2b19';
+          for (const [ox, oy] of [[0, -ts * 1.15], [-ts * 0.9, 0], [ts * 0.9, 0]]) {
+            g.beginPath(); g.moveTo(vx + ox, vy + oy - ts * 0.6); g.lineTo(vx + ox + ts * 0.65, vy + oy + ts * 0.55); g.lineTo(vx + ox - ts * 0.65, vy + oy + ts * 0.55); g.closePath(); g.fill();
+          }
+        }
+
         if (style === 'mash' && (b + f) % 2 === 0) {
-          g.fillStyle = '#7a4524'; roundRect(g, cx - ww * 0.65, wy - 6, ww * 1.3, wh + 14, 6); g.fill();
-          g.strokeStyle = '#c98a4f'; g.lineWidth = 3;
-          for (let k = -wh; k < ww * 1.3; k += 10) { g.beginPath(); g.moveTo(cx - ww * 0.65 + k, wy); g.lineTo(cx - ww * 0.65 + k + wh, wy + wh); g.stroke(); g.beginPath(); g.moveTo(cx - ww * 0.65 + k + wh, wy); g.lineTo(cx - ww * 0.65 + k, wy + wh); g.stroke(); }
-          g.fillStyle = '#5b3018'; g.fillRect(cx - ww * 0.7, wy + wh + 2, ww * 1.4, 10);
+          // Carved wooden Mashrabiya projecting balcony screen
+          g.fillStyle = 'rgba(40,18,8,.30)'; roundRect(g, cx - ww * 0.66 + 8, wy + 8, ww * 1.32, wh + 20, 10); g.fill();
+          g.fillStyle = '#6d3b1e'; roundRect(g, cx - ww * 0.66, wy - 8, ww * 1.32, wh + 22, 10); g.fill();
+          g.fillStyle = '#3a1d0d'; g.fillRect(cx - ww * 0.56, wy + 4, ww * 1.12, wh - 2);
+          g.save(); g.beginPath(); g.rect(cx - ww * 0.56, wy + 4, ww * 1.12, wh - 2); g.clip();
+          g.strokeStyle = '#c8874b'; g.lineWidth = 4;
+          for (let k = -wh; k < ww * 1.4; k += 18) {
+            g.beginPath(); g.moveTo(cx - ww * 0.6 + k, wy); g.lineTo(cx - ww * 0.6 + k + wh, wy + wh); g.stroke();
+            g.beginPath(); g.moveTo(cx - ww * 0.6 + k + wh, wy); g.lineTo(cx - ww * 0.6 + k, wy + wh); g.stroke();
+          }
+          g.restore();
+          // Timber corbel brackets & sill
+          g.fillStyle = '#4f2812'; g.fillRect(cx - ww * 0.72, wy + wh + 6, ww * 1.44, 16);
+          for (const bx of [-0.52, 0, 0.52]) g.fillRect(cx + bx * ww - 7, wy + wh + 22, 14, 18);
         } else if (style === 'arch') {
-          g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(cx - ww / 2 - 6, wy + wh + 4); g.lineTo(cx - ww / 2 - 6, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2 + 6, Math.PI, 0); g.lineTo(cx + ww / 2 + 6, wy + wh + 4); g.fill();
-          g.fillStyle = '#3f86d6'; g.beginPath(); g.moveTo(cx - ww / 2, wy + wh); g.lineTo(cx - ww / 2, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2, Math.PI, 0); g.lineTo(cx + ww / 2, wy + wh); g.fill();
-          g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(cx - ww / 2 + 5, wy + ww / 2, 6, wh - ww / 2 - 4);
+          // Najdi / Salmani arched window with crisp white limestone surround & sky glass
+          g.fillStyle = 'rgba(40,18,8,.22)';
+          g.beginPath(); g.moveTo(cx - ww / 2 - 10 + 6, wy + wh + 14); g.lineTo(cx - ww / 2 - 10 + 6, wy + ww / 2 + 6); g.arc(cx + 6, wy + ww / 2 + 6, ww / 2 + 10, Math.PI, 0); g.lineTo(cx + ww / 2 + 10 + 6, wy + wh + 14); g.fill();
+          g.fillStyle = '#fff6e6';
+          g.beginPath(); g.moveTo(cx - ww / 2 - 10, wy + wh + 8); g.lineTo(cx - ww / 2 - 10, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2 + 10, Math.PI, 0); g.lineTo(cx + ww / 2 + 10, wy + wh + 8); g.fill();
+          g.fillStyle = fillLinearGrad(g, cx, wy, cx, wy + wh, [[0, '#62b8ff'], [0.55, '#2b77c9'], [1, '#184480']]);
+          g.beginPath(); g.moveTo(cx - ww / 2, wy + wh); g.lineTo(cx - ww / 2, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2, Math.PI, 0); g.lineTo(cx + ww / 2, wy + wh); g.fill();
+          // Window panes & white reflection
+          g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(cx - ww / 2 + 10, wy + ww * 0.45, 11, wh - ww * 0.5);
+          g.fillStyle = '#fff6e6'; g.fillRect(cx - 3, wy + 8, 6, wh - 8); g.fillRect(cx - ww / 2, wy + wh * 0.56, ww, 6);
+          g.fillStyle = pal.dark; g.fillRect(cx - ww / 2 - 14, wy + wh + 4, ww + 28, 14);
         } else {
-          g.fillStyle = pal.dark; g.fillRect(cx - ww / 2 - 6, wy - 6, ww + 12, wh + 12);
-          g.fillStyle = '#2f73c4'; g.fillRect(cx - ww / 2, wy, ww, wh);
-          g.fillStyle = '#25a18e'; g.fillRect(cx - ww / 2 - 14, wy, 12, wh); g.fillRect(cx + ww / 2 + 2, wy, 12, wh);
-          g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(cx - ww / 2 + 4, wy + 4, ww * 0.3, 6);
+          // Framed window with vibrant louvered Riyadh wooden shutters & window sill
+          g.fillStyle = 'rgba(40,18,8,.22)'; g.fillRect(cx - ww / 2 - 26 + 6, wy + 6, ww + 52, wh + 12);
+          g.fillStyle = '#fff6e6'; g.fillRect(cx - ww / 2 - 8, wy - 8, ww + 16, wh + 16);
+          g.fillStyle = fillLinearGrad(g, cx, wy, cx, wy + wh, [[0, '#62b8ff'], [0.55, '#2772c2'], [1, '#153d73']]);
+          g.fillRect(cx - ww / 2, wy, ww, wh);
+          g.fillStyle = '#fff6e6'; g.fillRect(cx - 3, wy, 6, wh); g.fillRect(cx - ww / 2, wy + wh * 0.48, ww, 6);
+          g.fillStyle = 'rgba(255,255,255,.42)'; g.fillRect(cx - ww / 2 + 8, wy + 8, ww * 0.28, 12);
+          // Louvered wooden shutters on left & right
+          for (const sx of [cx - ww / 2 - 28, cx + ww / 2 + 4]) {
+            g.fillStyle = shutterCol; g.fillRect(sx, wy - 4, 24, wh + 8);
+            g.fillStyle = 'rgba(0,0,0,.22)';
+            for (let ly = wy + 6; ly < wy + wh; ly += 14) g.fillRect(sx + 3, ly, 18, 4);
+          }
+          g.fillStyle = pal.dark; g.fillRect(cx - ww / 2 - 14, wy + wh + 6, ww + 28, 14);
         }
       }
     }
-    // Najdi frieze under the parapet
-    const ty = AH - gf - floors * 3.4 * py - 2;
-    g.fillStyle = pal.trim; g.fillRect(0, 0, W, Math.max(ty, 8));
+
+    // Ornate Najdi stepped triangular parapet frieze along top
+    const ty = Math.max(46, AH - gf - floors * 3.4 * py - 4);
+    g.fillStyle = pal.trim; g.fillRect(0, 0, W, ty);
     g.fillStyle = pal.dark;
-    for (let x = 0; x < W; x += 28) { g.beginPath(); g.moveTo(x, ty); g.lineTo(x + 14, ty - 18); g.lineTo(x + 28, ty); g.fill(); }
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, ty, W, 4);
-    noise(g, W, AH, 900, ['rgba(0,0,0,.05)', 'rgba(255,255,255,.08)'], 0.5, 1, 3);
-    g.fillStyle = pal.wall; g.fillRect(0, AH, W, H - AH);
+    for (let x = 0; x < W; x += 48) {
+      g.beginPath(); g.moveTo(x, ty - 2); g.lineTo(x + 24, ty - 34); g.lineTo(x + 48, ty - 2); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#fff4de'; g.fillRect(0, ty - 2, W, 7);
+    noise(g, W, AH, 2200, ['rgba(0,0,0,.06)', 'rgba(255,255,255,.09)'], 0.5, 1.5, 4);
+
+    // Bottom 1/8 strip: left half = pal.wall (for roof PATCH), right half = pure white (for vertex-colored 3D awnings/merlons!)
+    g.fillStyle = pal.wall; g.fillRect(0, AH, W * 0.5, H - AH);
+    g.fillStyle = '#ffffff'; g.fillRect(W * 0.5, AH, W * 0.5, H - AH);
   }, false);
 }
 
+/* ---------- Overhead Riyadh Souq / Metro archway & highway signs ---------- */
 const SIGN_TEXTS = [
-  ['طريق الملك فهد', 'King Fahd Rd'], ['العليا', 'Olaya'], ['المركز المالي', 'KAFD'], ['الدائري الشمالي', 'Northern Ring Rd'],
-  ['طريق العروبة', 'Al Urubah Rd'], ['طريق التخصصي', 'Takhassusi St'], ['الدرعية', 'Diriyah'], ['مطار الملك خالد', 'KKIA Airport']
+  ['سوق الرياض', 'RIYADH SOUQ'], ['الدرعية', 'DIRIYAH'], ['محطة العليا', 'OLAYA STATION'],
+  ['طريق الملك فهد', 'KING FAHD RD'], ['المركز المالي', 'KAFD'], ['طريق العروبة', 'AL URUBAH RD'],
+  ['طريق التخصصي', 'TAKHASSUSI ST'], ['مطار الملك خالد', 'KKIA AIRPORT']
 ];
 function signTex(i) {
   const [ar, en] = SIGN_TEXTS[i % SIGN_TEXTS.length];
   return canvasTex(1024, 320, (g, W, H) => {
-    g.fillStyle = '#0d8a4a'; roundRect(g, 6, 6, W - 12, H - 12, 34); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 14; roundRect(g, 24, 24, W - 48, H - 48, 24); g.stroke();
-    textBlock(g, ar, W * 0.5, H * 0.38, `118px ${AR_FONT}`, '#ffffff');
-    textBlock(g, en.toUpperCase(), W * 0.5, H * 0.74, `64px ${EN_FONT}`, '#ffe066');
+    g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#0f9e55'], [1, '#086b38']]);
+    roundRect(g, 8, 8, W - 16, H - 16, 36); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 14; roundRect(g, 26, 26, W - 52, H - 52, 24); g.stroke();
+    // Subtle Saudi gold corner accents
+    g.fillStyle = '#ffd24c';
+    for (const [cx, cy] of [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]]) { g.beginPath(); g.arc(cx, cy, 8, 0, TAU); g.fill(); }
+    textBlock(g, ar, W * 0.5, H * 0.37, `bold 116px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,30,15,.45)', 8);
+    textBlock(g, en.toUpperCase(), W * 0.5, H * 0.74, `bold 62px ${EN_FONT}`, '#ffe366', 'center', 'rgba(0,30,15,.45)', 6);
   }, false);
 }
 function bridgeTex(ar, en) {
-  return canvasTex(1024, 128, (g, W, H) => {
-    g.fillStyle = '#f2b06a'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#c66a2c';
-    for (let x = 0; x < W; x += 28) { g.beginPath(); g.moveTo(x, H * 0.24); g.lineTo(x + 14, 4); g.lineTo(x + 28, H * 0.24); g.fill(); }
-    g.fillStyle = '#0d8a4a'; roundRect(g, W * 0.28, H * 0.32, W * 0.44, H * 0.58, 12); g.fill();
-    g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke();
-    textBlock(g, ar + '  ·  ' + en.toUpperCase(), W * 0.5, H * 0.62, `40px ${EN_FONT}`, '#fff');
+  return canvasTex(1024, 256, (g, W, H) => {
+    // Warm Najdi limestone archway fascia
+    g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#f5c78a'], [0.7, '#e6ae6c'], [1, '#c98845']]);
+    g.fillRect(0, 0, W, H);
+    noise(g, W, H, 1200, ['rgba(255,255,255,.1)', 'rgba(90,45,15,.08)'], 0.5, 2, 5);
+    // Najdi triangular parapet frieze along top
+    g.fillStyle = '#a85a28';
+    for (let x = 0; x < W; x += 36) {
+      g.beginPath(); g.moveTo(x, H * 0.24); g.lineTo(x + 18, 8); g.lineTo(x + 36, H * 0.24); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#fff3db'; g.fillRect(0, H * 0.24, W, 6);
+    g.fillStyle = '#8c4820'; g.fillRect(0, H - 14, W, 14);
+    // Centered Saudi emerald & gold archway sign plaque
+    g.fillStyle = '#0b8546'; roundRect(g, W * 0.20, H * 0.32, W * 0.60, H * 0.56, 20); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.stroke();
+    g.strokeStyle = '#ffd24c'; g.lineWidth = 3; roundRect(g, W * 0.212, H * 0.36, W * 0.576, H * 0.48, 14); g.stroke();
+    textBlock(g, ar, W * 0.5, H * 0.51, `bold 64px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,30,15,.4)', 6);
+    textBlock(g, en.toUpperCase(), W * 0.5, H * 0.74, `bold 36px ${EN_FONT}`, '#ffe366', 'center', 'rgba(0,30,15,.4)', 4);
   }, false);
 }
 
@@ -254,30 +811,31 @@ function bridgeTex(ar, en) {
 function buildRoadTextures() {
   // 3-lane road 11 m wide (u) x 10 m (v); inner edge at u=0
   TEX.asphalt = canvasTex(512, 512, (g, W, H) => {
-    g.fillStyle = '#76767f'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 9000, ['#6a6a73', '#83838b', '#8d8c92', '#5f5f68'], 0.5, 1, 3);
+    g.fillStyle = '#6f727d'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 10000, ['#626570', '#7c808b', '#888b96', '#585b66'], 0.55, 1, 3);
     const pxm = W / 11, pvm = H / 10;
-    g.fillStyle = '#ffd21f'; g.fillRect(0.3 * pxm, 0, 0.18 * pxm, H);
-    g.fillStyle = '#f7f7f2'; g.fillRect(10.5 * pxm, 0, 0.18 * pxm, H);
-    for (const u of [3.65, 7.3]) g.fillRect(u * pxm - 3, 1 * pvm, 0.16 * pxm, 3 * pvm);
-    g.fillStyle = 'rgba(0,0,0,.07)'; for (const u of [1.2, 4.9, 8.5]) g.fillRect(u * pxm, 0, 1.0 * pxm, H);
+    g.fillStyle = '#ffd21f'; g.fillRect(0.3 * pxm, 0, 0.2 * pxm, H);
+    g.fillStyle = '#f7f7f2'; g.fillRect(10.5 * pxm, 0, 0.2 * pxm, H);
+    for (const u of [3.65, 7.3]) g.fillRect(u * pxm - 3, 1 * pvm, 0.18 * pxm, 3 * pvm);
+    g.fillStyle = 'rgba(0,0,0,.08)'; for (const u of [1.2, 4.9, 8.5]) g.fillRect(u * pxm, 0, 1.0 * pxm, H);
   });
-  TEX.sand = canvasTex(256, 256, (g, W, H) => {
-    g.fillStyle = '#cfa874'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 6000, ['#c29a66', '#d9b88a', '#b8905e', '#e0c49a'], 0.6, 1, 3);
+  TEX.road = TEX.asphalt;
+  TEX.sand = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#d7b07b'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 12000, ['#c89e68', '#e3c292', '#bd925c', '#ebd0a4'], 0.6, 1.5, 4);
   });
   TEX.median = canvasTex(256, 256, (g, W, H) => {
-    g.fillStyle = '#4f9a3c'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 5000, ['#3f8a32', '#62ad49', '#2f7a2a', '#79bf58'], 0.7, 1, 4);
+    g.fillStyle = '#479c38'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 6000, ['#38892c', '#5eb548', '#2a7524', '#78cc58'], 0.72, 1, 4);
   });
   // Kingdom Centre: silver glass reflecting the sky, darker toward the base
   TEX.kingdom = canvasTex(512, 1024, (g, W, H) => {
     const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#dfe9f2'); gr.addColorStop(0.3, '#b9cbdc'); gr.addColorStop(0.55, '#f0d3b0'); gr.addColorStop(0.75, '#8fa6bd'); gr.addColorStop(1, '#4f6278');
+    gr.addColorStop(0, '#e3eef8'); gr.addColorStop(0.3, '#bdd1e4'); gr.addColorStop(0.55, '#f2d6b3'); gr.addColorStop(0.75, '#8fa6bd'); gr.addColorStop(1, '#4f6278');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    const gx = g.createLinearGradient(0, 0, W, 0); gx.addColorStop(0, 'rgba(40,60,90,.35)'); gx.addColorStop(0.45, 'rgba(255,255,255,.18)'); gx.addColorStop(0.55, 'rgba(255,255,255,.32)'); gx.addColorStop(1, 'rgba(40,60,90,.4)');
+    const gx = g.createLinearGradient(0, 0, W, 0); gx.addColorStop(0, 'rgba(40,60,90,.35)'); gx.addColorStop(0.45, 'rgba(255,255,255,.2)'); gx.addColorStop(0.55, 'rgba(255,255,255,.35)'); gx.addColorStop(1, 'rgba(40,60,90,.4)');
     g.fillStyle = gx; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,255,255,.22)'; for (let x = 0; x < W; x += 8) g.fillRect(x, 0, 1, H);
+    g.fillStyle = 'rgba(255,255,255,.24)'; for (let x = 0; x < W; x += 8) g.fillRect(x, 0, 1, H);
     g.fillStyle = 'rgba(30,40,60,.18)'; for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 1);
   });
   // Al Faisaliah: horizontal aluminium louvres with big X braces on each face (one face per quarter)

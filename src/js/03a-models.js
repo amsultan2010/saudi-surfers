@@ -1,153 +1,688 @@
-/* ---------- gameplay models: metro cars, ramps, barriers, coins, pickups ---------- */
+/* ---------- gameplay models: Riyadh Metro cars, freight railcars, ramps, barriers, coins, pickups, hoverboards ---------- */
 const MAT = {};
 const DIM = { LANE: 2.6, CAR_L: 13, CAR_GAP: 0.5, TRAIN_W: 2.5, ROOF: 3.4, RAMP_L: 7.5, PLAT: 0.45, STREET: 0.45 };
+const FREIGHT_COUNT = FREIGHT_STYLES.length;
+const HOVERBOARDS = [
+  { id: 'sadu',   name: 'Sadu Weaver',  ar: 'سدو',  accent: '#d62828' },
+  { id: 'falcon', name: 'Royal Falcon', ar: 'صقر',  accent: '#008c45' },
+  { id: 'metro',  name: 'Riyadh Metro', ar: 'مترو', accent: '#0ea5e9' }
+];
+
 function buildBaseMaterials() {
   MAT.toon = toonVC();
   MAT.lamb = lambVC();
   MAT.train = {};
   for (const L of LINES) MAT.train[L.id] = new THREE.MeshToonMaterial({ map: TEX.train[L.id], gradientMap: TOON_GRAD });
-  MAT.coin = new THREE.MeshToonMaterial({ map: TEX.coin, gradientMap: TOON_GRAD, emissive: 0x6a3a00, emissiveIntensity: 0.6 });
+  MAT.freight = {};
+  for (const F of FREIGHT_STYLES) MAT.freight[F.id] = new THREE.MeshToonMaterial({ map: TEX.freight[F.id], gradientMap: TOON_GRAD });
+  MAT.crate = new THREE.MeshToonMaterial({ map: TEX.crate, gradientMap: TOON_GRAD });
+  MAT.rampDeck = new THREE.MeshToonMaterial({ map: TEX.rampDeck, gradientMap: TOON_GRAD });
+  MAT.board = {};
+  for (const B of HOVERBOARDS) MAT.board[B.id] = new THREE.MeshToonMaterial({ map: TEX.board[B.id], gradientMap: TOON_GRAD });
+  MAT.coin = new THREE.MeshToonMaterial({ map: TEX.coin, gradientMap: TOON_GRAD, emissive: 0x8a4800, emissiveIntensity: 0.22 });
   MAT.lowBoard = new THREE.MeshToonMaterial({ map: TEX.lowBoard, gradientMap: TOON_GRAD });
   MAT.stripeYK = new THREE.MeshToonMaterial({ map: TEX.stripeYK, gradientMap: TOON_GRAD });
   MAT.duck = new THREE.MeshToonMaterial({ map: TEX.duckSign, gradientMap: TOON_GRAD });
-  TEX.shemagh.repeat.set(3, 3); MAT.shemagh = new THREE.MeshToonMaterial({ map: TEX.shemagh, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
+  TEX.shemagh.repeat.set(3, 3);
+  MAT.shemagh = new THREE.MeshToonMaterial({ map: TEX.shemagh, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
   MAT.shadow = new THREE.MeshBasicMaterial({ map: TEX.shadow, transparent: true, depthWrite: false });
   MAT.glow = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffd36b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  MAT.headlight = new THREE.MeshBasicMaterial({ color: 0xfff8cc });
+  MAT.taillight = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
+  MAT.beacon = new THREE.MeshBasicMaterial({ color: 0xffdc4d });
+  MAT.glowAmber = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffaa2b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  MAT.glowGreen = new THREE.SpriteMaterial({ map: TEX.glow, color: 0x38e57d, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  MAT.glowCyan = new THREE.SpriteMaterial({ map: TEX.glow, color: 0x38bdf8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 }
+
 function remapUV(g, faces) {
   const uv = g.attributes.uv;
   for (let f = 0; f < 6; f++) {
     const [u0, u1, v0, v1] = faces[f];
-    for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); }
+    for (let k = 0; k < 4; k++) {
+      const i = f * 4 + k;
+      uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+    }
   }
-  uv.needsUpdate = true; return g;
+  uv.needsUpdate = true;
+  return g;
 }
+
 const GEO = {};
+
 function roofDome(w, len, h, col, y, z) {
-  const g = new THREE.CylinderGeometry(w / 2, w / 2, len, 14, 1, false, Math.PI / 2, Math.PI);
+  const g = new THREE.CylinderGeometry(w / 2, w / 2, len, 16, 1, false, Math.PI / 2, Math.PI);
   g.rotateX(Math.PI / 2); g.scale(1, h / (w / 2), 1); g.translate(0, y, z);
   return tint(g, col);
 }
-/* metro car details: rounded corners, headlights, wipers, couplers, bogies, roof units, gangway */
+
+/* ---------- Shared wheel bogie & underframe builder (used by both Metro and Freight cars) ---------- */
+function pushBogies(u, L, springCol = 0xff9a1f, heavy = false) {
+  u.push(P.box(2.08, 0.42, L - 0.9, 0x2a2d38, { y: 0.28, z: -L / 2 }));
+  for (const zb of [-2.15, -L + 2.15]) {
+    u.push(P.box(2.18, 0.30, 2.55, 0x383d4a, { y: 0.42, z: zb }));
+    if (heavy) {
+      u.push(P.box(2.32, 0.14, 2.75, 0x252933, { y: 0.44, z: zb }));
+    }
+    for (const x of [-0.98, 0.98]) {
+      for (const dz of [-0.55, 0.55]) u.push(P.cyl(0.085, 0.085, 0.28, 10, springCol, { x, y: 0.54, z: zb + dz }));
+    }
+    for (const dz of [-0.78, 0.78]) {
+      u.push(P.cyl(0.32, 0.32, 2.30, 20, 0x1e212a, { y: 0.32, z: zb + dz, rz: Math.PI / 2 }));
+      for (const x of [-1.16, 1.16]) {
+        u.push(
+          P.cyl(0.21, 0.21, 0.05, 18, 0xc3cbd6, { x, y: 0.32, z: zb + dz, rz: Math.PI / 2 }),
+          P.cyl(0.07, 0.07, 0.07, 10, 0x4b5160, { x: x * 1.02, y: 0.32, z: zb + dz, rz: Math.PI / 2 })
+        );
+      }
+    }
+  }
+}
+
+/* ---------- Upgraded Riyadh Metro car details ---------- */
 function carDetailGeo(L, y0, top, lc, ld) {
-  const u = [
-    P.box(2.1, 0.45, L - 0.8, 0x34343f, { y: 0.24, z: -L / 2 }),
-    roofDome(2.5, L - 0.1, 0.3, 0x9aa2b0, top, -L / 2),
-    P.box(2.56, 0.1, L - 0.2, 0xd8dee6, { y: top - 0.02, z: -L / 2 }),
-    P.box(0.06, 0.06, L - 0.3, 0x7d8592, { x: -1.24, y: top + 0.06, z: -L / 2 }), P.box(0.06, 0.06, L - 0.3, 0x7d8592, { x: 1.24, y: top + 0.06, z: -L / 2 })
-  ];
+  const u = [];
+  pushBogies(u, L, lc, false);
+
+  // Sleek aerodynamic curved roofline + crisp dark recessed center roof channel (flush <= DIM.ROOF 3.4)
+  u.push(
+    roofDome(2.50, L - 0.14, 0.24, 0xedf2f8, top, -L / 2),
+    P.box(1.44, 0.06, L - 0.34, 0x3b4354, { y: top + 0.21, z: -L / 2 }),
+    P.box(2.54, 0.08, L - 0.22, 0xe2e8f0, { y: top - 0.01, z: -L / 2 }),
+    P.box(0.07, 0.06, L - 0.36, lc, { x: -1.16, y: top + 0.09, z: -L / 2 }),
+    P.box(0.07, 0.06, L - 0.36, lc, { x: 1.16, y: top + 0.09, z: -L / 2 })
+  );
+
+  // Side lower aerodynamic skirts & metallic door step treads
+  for (const s of [-1, 1]) {
+    u.push(P.box(0.06, 0.14, L - 0.6, ld, { x: s * 1.25, y: y0 + 0.06, z: -L / 2 }));
+    for (const dz of [-L * 0.25, -L * 0.75]) {
+      u.push(P.box(0.09, 0.05, 1.72, 0xcbd5e1, { x: s * 1.26, y: y0 + 0.01, z: dz }));
+    }
+  }
+
+  // Front & rear beveled aerodynamic corners, brow visors, headlight bezels, wipers, bumpers & couplers
   for (const z of [0, -L]) {
     const f = z === 0 ? 1 : -1;
-    for (const x of [-1.25, 1.25]) u.push(P.cyl(0.13, 0.13, top - y0, 16, lc, { x: x * 0.97, y: (top + y0) / 2, z: z - f * 0.1 }));
-    u.push(P.cyl(0.13, 0.13, 2.3, 16, lc, { y: top - 0.05, z: z - f * 0.1, rz: Math.PI / 2 }));
-    for (const x of [-0.82, 0.82]) {
-      u.push(P.cyl(0.19, 0.19, 0.08, 24, 0x2a2a33, { x, y: 1.02, z: z + f * 0.02, rx: Math.PI / 2 }));
-      u.push(P.cyl(0.14, 0.14, 0.1, 24, f > 0 ? 0xfff6c2 : 0xff3b30, { x, y: 1.02, z: z + f * 0.04, rx: Math.PI / 2 }));
-      u.push(P.tor(0.17, 0.02, 8, 24, TAU, 0xdfe4ea, { x, y: 1.02, z: z + f * 0.06 }));
+    // Rounded vertical corner pillars (pearl white upper, line color lower)
+    for (const x of [-1.20, 1.20]) {
+      u.push(P.cyl(0.11, 0.11, (top - y0) * 0.60, 14, 0xf2f6fb, { x, y: top - (top - y0) * 0.30, z: z - f * 0.06 }));
+      u.push(P.cyl(0.11, 0.11, (top - y0) * 0.42, 14, lc, { x, y: y0 + (top - y0) * 0.21, z: z - f * 0.06 }));
     }
-    u.push(P.box(0.04, 0.6, 0.03, 0x1b1b22, { x: -0.5, y: 2.05, z: z + f * 0.02, rz: 0.5 }), P.box(0.04, 0.6, 0.03, 0x1b1b22, { x: 0.55, y: 2.05, z: z + f * 0.02, rz: -0.5 }));
-    u.push(P.box(2.3, 0.12, 0.08, ld, { y: 0.5, z: z + f * 0.03 }));
-    u.push(P.cyl(0.11, 0.13, 0.4, 14, 0x2a2a33, { y: 0.48, z: z + f * 0.2, rx: Math.PI / 2 }), P.box(0.4, 0.25, 0.14, 0x3a3a44, { y: 0.48, z: z + f * 0.42 }));
+    // Sleek beveled aerodynamic roof brow cap
+    u.push(
+      P.rbox(2.38, 0.22, 0.24, 0.08, 0xf2f6fb, { y: top + 0.06, z: z - f * 0.04 }),
+      P.box(2.26, 0.08, 0.14, lc, { y: top - 0.03, z: z + f * 0.02 })
+    );
+    // Headlight & marker pod bezels (aligned with drawTrainFront hy = 0.725 -> world y = 1.20)
+    for (const x of [-0.78, 0.78]) {
+      u.push(
+        P.rbox(0.56, 0.24, 0.09, 0.06, 0x1b2230, { x, y: 1.20, z: z + f * 0.02 }),
+        P.tor(0.12, 0.02, 8, 20, TAU, 0xdce4ee, { x: x - Math.sign(x) * 0.07, y: 1.20, z: z + f * 0.06 })
+      );
+    }
+    // Windshield wipers
+    u.push(
+      P.box(0.035, 0.62, 0.03, 0x181c26, { x: -0.42, y: 2.04, z: z + f * 0.03, rz: 0.48 }),
+      P.box(0.035, 0.62, 0.03, 0x181c26, { x: 0.48, y: 2.04, z: z + f * 0.03, rz: -0.48 })
+    );
+    // Chunky sculpted front bumper & automatic coupler
+    u.push(
+      P.rbox(2.40, 0.22, 0.18, 0.06, ld, { y: 0.52, z: z + f * 0.06 }),
+      P.box(2.10, 0.08, 0.08, 0x252a36, { y: 0.42, z: z + f * 0.10 }),
+      P.cyl(0.09, 0.11, 0.36, 12, 0x262b36, { y: 0.48, z: z + f * 0.22, rx: Math.PI / 2 }),
+      P.rbox(0.36, 0.22, 0.14, 0.04, 0x3b4252, { y: 0.48, z: z + f * 0.40 })
+    );
   }
-  for (let k = 0; k < 6; k++) u.push(P.box(1.8 - (k % 2) * 0.12, 2.3, 0.07, k % 2 ? 0x2a2a33 : 0x45454f, { y: 1.75, z: -L - 0.04 - k * 0.07 }));
+
+  // Ribbed dark rubber concertina gangway connecting coupled cars
+  for (let k = 0; k < 6; k++) {
+    u.push(P.box(1.76 - (k % 2) * 0.10, 2.28, 0.07, k % 2 ? 0x222632 : 0x3d4352, { y: 1.72, z: -L - 0.04 - k * 0.07 }));
+  }
+
+  // Sleek low-profile roof HVAC / AC pods (kept flush at y <= 3.38 so roof-running never clips!)
   for (const zc of [-L * 0.27, -L * 0.73]) {
-    u.push(P.box(1.3, 0.16, 2.0, 0x8e95a3, { y: top + 0.25, z: zc }), P.cyl(0.3, 0.3, 1.8, 24, 0xb3bac6, { y: top + 0.45, z: zc, rx: Math.PI / 2 }));
-    for (let g = 0; g < 5; g++) u.push(P.box(1.0, 0.02, 0.06, 0x5d6370, { y: top + 0.76, z: zc - 0.6 + g * 0.3 }));
-  }
-  for (const zb of [-2.15, -L + 2.15]) {
-    u.push(P.box(2.2, 0.3, 2.6, 0x41414d, { y: 0.42, z: zb }));
-    for (const x of [-0.95, 0.95]) for (const dz of [-0.6, 0.6]) u.push(P.cyl(0.08, 0.08, 0.3, 10, 0xff9a1f, { x, y: 0.55, z: zb + dz }));
-    for (const dz of [-0.75, 0.75]) {
-      u.push(P.cyl(0.32, 0.32, 2.3, 24, 0x22222a, { y: 0.32, z: zb + dz, rz: Math.PI / 2 }));
-      for (const x of [-1.16, 1.16]) u.push(P.cyl(0.2, 0.2, 0.04, 20, 0xc0c6cf, { x, y: 0.32, z: zb + dz, rz: Math.PI / 2 }), P.cyl(0.06, 0.06, 0.06, 10, 0x55555f, { x: x * 1.02, y: 0.32, z: zb + dz, rz: Math.PI / 2 }));
+    u.push(
+      P.rbox(1.36, 0.14, 2.10, 0.05, 0x9aa4b4, { y: top + 0.24, z: zc }),
+      P.box(1.16, 0.04, 1.84, 0x525c6e, { y: top + 0.30, z: zc })
+    );
+    for (let g = 0; g < 5; g++) {
+      u.push(P.box(1.06, 0.025, 0.08, 0xcbd5e1, { y: top + 0.325, z: zc - 0.64 + g * 0.32 }));
     }
   }
   return merge(u);
 }
+
+/* ---------- NEW Open-top Freight / Cargo railcar builder (IDs 7, 8, 9) ---------- */
+function freightShellGeo(L, y0, top) {
+  const W = DIM.TRAIN_W, wallT = 0.18, h = top - y0;
+  const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], TOP = [0.25, 0.375, 0, 0.5];
+  const parts = [];
+  // Left & right corrugated walls
+  for (const sx of [-1, 1]) {
+    const wall = new THREE.BoxGeometry(wallT, h, L - 0.08);
+    remapUV(wall, [SIDE, SIDE, TOP, TOP, FRONT, FRONT]);
+    wall.translate(sx * (W / 2 - wallT / 2), y0 + h / 2, -L / 2);
+    parts.push(wall);
+  }
+  // Front & rear corrugated end walls
+  for (const sz of [-0.10, -L + 0.10]) {
+    const endW = new THREE.BoxGeometry(W - wallT * 1.9, h, 0.20);
+    remapUV(endW, [FRONT, FRONT, TOP, TOP, FRONT, FRONT]);
+    endW.translate(0, y0 + h / 2, sz);
+    parts.push(endW);
+  }
+  // Recessed inner cargo floor bed (visible if glimpsed through gaps)
+  const floor = new THREE.BoxGeometry(W - wallT * 2, 0.24, L - 0.4);
+  remapUV(floor, [TOP, TOP, TOP, TOP, TOP, TOP]);
+  floor.translate(0, top - 0.55, -L / 2);
+  parts.push(floor);
+  return merge(parts);
+}
+
+function freightDetailGeo(L, y0, top, F) {
+  const u = [];
+  const cMain = new THREE.Color(F.c).getHex();
+  const cDark = new THREE.Color(F.dk).getHex();
+  const cRim = new THREE.Color(F.rim).getHex();
+  const W = DIM.TRAIN_W, h = top - y0;
+
+  pushBogies(u, L, 0xd48b28, true);
+
+  // Heavy top steel rim flange capping all 4 open-top gondola walls (y = top + 0.04)
+  for (const sx of [-1, 1]) {
+    u.push(P.box(0.24, 0.12, L + 0.04, cRim, { x: sx * (W / 2 - 0.08), y: top + 0.04, z: -L / 2 }));
+    u.push(P.box(0.08, 0.16, L - 0.08, cDark, { x: sx * (W / 2 + 0.01), y: y0 + 0.12, z: -L / 2 }));
+  }
+  for (const sz of [-0.08, -L + 0.08]) {
+    u.push(P.box(W + 0.06, 0.12, 0.24, cRim, { y: top + 0.04, z: sz }));
+  }
+
+  // Sculpted 3D exterior corrugated vertical structural I-beam ribs along both sides
+  const ribCount = 8;
+  for (let i = 0; i <= ribCount; i++) {
+    const rz = -0.35 - (i / ribCount) * (L - 0.70);
+    for (const sx of [-1, 1]) {
+      u.push(P.box(0.07, h + 0.04, 0.14, cDark, { x: sx * (W / 2 + 0.02), y: y0 + h / 2, z: rz }));
+    }
+  }
+
+  // Front & rear steel buffers, couplers, corner gussets, and climbing ladders
+  for (const z of [0, -L]) {
+    const f = z === 0 ? 1 : -1;
+    // Heavy end bumper beam + twin round iron buffers + central coupler
+    u.push(
+      P.box(2.44, 0.24, 0.18, 0x262933, { y: 0.56, z: z + f * 0.06 }),
+      P.cyl(0.09, 0.10, 0.34, 10, 0x2f3440, { y: 0.54, z: z + f * 0.22, rx: Math.PI / 2 }),
+      P.box(0.32, 0.20, 0.14, 0x454c5c, { y: 0.54, z: z + f * 0.38 })
+    );
+    for (const bx of [-0.88, 0.88]) {
+      u.push(
+        P.cyl(0.09, 0.11, 0.22, 12, 0x343946, { x: bx, y: 0.62, z: z + f * 0.14, rx: Math.PI / 2 }),
+        P.cyl(0.16, 0.16, 0.05, 14, 0x4f5666, { x: bx, y: 0.62, z: z + f * 0.25, rx: Math.PI / 2 })
+      );
+    }
+    // Steel climbing ladder on right side of each end wall
+    const lx = f * 0.76, lz = z + f * 0.12;
+    for (const dx of [-0.18, 0.18]) u.push(P.cyl(0.025, 0.025, h + 0.18, 8, 0x2b303c, { x: lx + dx, y: y0 + h / 2 + 0.06, z: lz }));
+    for (let r = 0; r < 6; r++) {
+      u.push(P.cyl(0.02, 0.02, 0.38, 8, 0x9aa3b2, { x: lx, y: y0 + 0.34 + r * 0.44, z: lz, rz: Math.PI / 2 }));
+    }
+  }
+
+  // Stylized 3D recessed cargo fill rising flush to ~3.26-3.36 for natural roof-running!
+  if (F.cargo === 'gravel') {
+    // Faceted basalt/coal/stone mound filling the terracotta hopper (Screenshot 1!)
+    const cols = [0x2a2d36, 0x3a3f4b, 0x4c5261, 0x22252d, 0x5c6270];
+    // Continuous base mound
+    u.push(P.box(2.08, 0.62, L - 0.55, 0x313540, { y: top - 0.32, z: -L / 2 }));
+    u.push(P.box(1.56, 0.22, L - 1.1, 0x3b404d, { y: top - 0.04, z: -L / 2 }));
+    // Sculpted faceted rock/coal boulders along the mound crest
+    for (let i = 0; i < 24; i++) {
+      const t = (i + 0.5) / 24;
+      const cz = -0.65 - t * (L - 1.3);
+      const cx = Math.sin(i * 2.3) * 0.46;
+      const rw = 0.56 + (i % 3) * 0.16, rh = 0.26 + (i % 2) * 0.10, rd = 0.68 + ((i * 7) % 3) * 0.16;
+      u.push(P.box(rw, rh, rd, cols[i % cols.length], {
+        x: cx, y: top - 0.08 + (i % 3) * 0.045, z: cz,
+        rx: ((i % 5) - 2) * 0.08, ry: (i * 0.6) % 1.2, rz: ((i % 3) - 1) * 0.10
+      }));
+    }
+  } else if (F.cargo === 'crates') {
+    // Timber bed frame & tie-down crossbars (actual textured wooden crates are added as a second mesh with MAT.crate!)
+    u.push(P.box(2.08, 0.26, L - 0.5, 0x7d4c1f, { y: top - 0.62, z: -L / 2 }));
+    for (const cz of [-2.4, -6.5, -10.6]) {
+      u.push(P.box(2.22, 0.06, 0.14, 0x262a34, { y: top + 0.06, z: cz }));
+    }
+  } else {
+    // Plump stacked burlap coffee & cardamom sacks + crimson-gold Sadu woven tie-down straps
+    const sackCols = [0xdcc08c, 0xc9a063, 0xe5cc9c, 0xbe9052, 0xe0aa46];
+    u.push(P.box(2.08, 0.32, L - 0.5, 0x8b5a2b, { y: top - 0.48, z: -L / 2 }));
+    for (let row = 0; row < 8; row++) {
+      const cz = -1.0 - row * 1.56;
+      for (const sx of [-0.52, 0.52]) {
+        const col = sackCols[(row * 2 + (sx > 0 ? 1 : 0)) % sackCols.length];
+        u.push(P.cap(0.36, 1.38, col, {
+          x: sx, y: top - 0.16 + ((row + (sx > 0 ? 1 : 0)) % 2) * 0.05, z: cz,
+          rx: Math.PI / 2, rz: (row % 2 ? 0.06 : -0.06), sy: 0.72
+        }, 10));
+      }
+      // Top center sack bridging the seam
+      u.push(P.cap(0.34, 1.34, sackCols[(row + 2) % sackCols.length], {
+        x: (row % 2 ? 0.06 : -0.06), y: top + 0.01, z: cz,
+        rx: Math.PI / 2, rz: (row % 2 ? -0.04 : 0.04), sy: 0.62
+      }, 10));
+    }
+    // Vibrant Sadu crimson-gold cargo straps holding the sacks down
+    for (const cz of [-2.5, -6.5, -10.5]) {
+      u.push(
+        P.box(2.24, 0.05, 0.24, 0xc81d25, { y: top + 0.09, z: cz }),
+        P.box(2.26, 0.055, 0.08, 0xf5b82e, { y: top + 0.095, z: cz })
+      );
+    }
+  }
+  return merge(u);
+}
+
+function freightCratesGeo(L, top) {
+  const parts = [];
+  // Two neat rows of chunky Riyadh date crates sitting flush at y = top + 0.04
+  for (let i = 0; i < 6; i++) {
+    const cz = -1.25 - i * 2.1;
+    for (const sx of [-0.52, 0.52]) {
+      const b = new THREE.BoxGeometry(0.96, 0.88, 1.92);
+      xf(b, { x: sx, y: top - 0.36 + ((i + (sx > 0 ? 1 : 0)) % 2) * 0.04, z: cz, ry: ((i % 3) - 1) * 0.025 });
+      parts.push(b);
+    }
+  }
+  return merge(parts);
+}
+
+/* ---------- Hoverboard tapered deck geometry with planar top UVs ---------- */
+function hoverboardDeckGeo(len = 1.54, width = 0.58, thick = 0.075) {
+  const s = new THREE.Shape();
+  const hw = width / 2, hl = len / 2;
+  // Tapered nose (+y in 2D shape -> mapped to -Z forward), sporty rounded tail (-y -> +Z)
+  s.moveTo(0, hl);
+  s.bezierCurveTo(hw * 0.72, hl, hw, hl * 0.62, hw, hl * 0.14);
+  s.lineTo(hw * 0.94, -hl * 0.56);
+  s.bezierCurveTo(hw * 0.88, -hl * 0.92, hw * 0.45, -hl, 0, -hl);
+  s.bezierCurveTo(-hw * 0.45, -hl, -hw * 0.88, -hl * 0.92, -hw * 0.94, -hl * 0.56);
+  s.lineTo(-hw, hl * 0.14);
+  s.bezierCurveTo(-hw, hl * 0.62, -hw * 0.72, hl, 0, hl);
+
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: thick * 0.55,
+    bevelEnabled: true,
+    bevelThickness: thick * 0.22,
+    bevelSize: 0.024,
+    bevelSegments: 2,
+    curveSegments: 14
+  });
+  // Rotate so shape lies flat in XZ plane (nose at -Z, tail at +Z, top at y = +0.08)
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, 0.02, 0);
+  // Planar top-down UVs so TEX.board[id] maps cleanly across the entire deck
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    uv.setXY(i, clamp((x + hw) / width, 0.01, 0.99), clamp(1 - (z + hl) / len, 0.01, 0.99));
+  }
+  uv.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
+}
+
+function hoverboardTrimGeo(boardId) {
+  const u = [];
+  if (boardId === 'sadu') {
+    // Burnished gold nose/tail bumpers, side accent rails & dark obsidian thruster pods
+    u.push(
+      P.rbox(0.46, 0.06, 0.10, 0.03, 0xf5b82e, { y: 0.045, z: -0.74 }),
+      P.rbox(0.42, 0.06, 0.10, 0.03, 0xf5b82e, { y: 0.045, z: 0.74 }),
+      P.box(0.05, 0.05, 1.10, 0xd62828, { x: -0.295, y: 0.045 }),
+      P.box(0.05, 0.05, 1.10, 0xd62828, { x: 0.295, y: 0.045 }),
+      // Foot grip pads
+      P.box(0.34, 0.016, 0.24, 0x1e1b24, { y: 0.082, z: -0.26 }),
+      P.box(0.34, 0.016, 0.24, 0x1e1b24, { y: 0.082, z: 0.28 })
+    );
+  } else if (boardId === 'falcon') {
+    // Swept-back metallic gold falcon tail winglets + nose crest beak + emerald-gold hull rails
+    const wingR = new THREE.Shape();
+    wingR.moveTo(0, 0); wingR.lineTo(0.24, -0.14); wingR.lineTo(0.18, -0.26); wingR.lineTo(-0.04, -0.08); wingR.closePath();
+    const wingL = new THREE.Shape();
+    wingL.moveTo(0, 0); wingL.lineTo(-0.04, -0.08); wingL.lineTo(-0.18, -0.26); wingL.lineTo(-0.24, -0.14); wingL.closePath();
+    u.push(
+      P.extrude(wingR, 0.035, 0.008, 0xf5c542, { x: 0.25, y: 0.055, z: 0.36, rx: -Math.PI / 2, rz: 0.14 }),
+      P.extrude(wingL, 0.035, 0.008, 0xf5c542, { x: -0.25, y: 0.055, z: 0.36, rx: -Math.PI / 2, rz: -0.14 }),
+      P.cone(0.09, 0.22, 4, 0xf5c542, { y: 0.05, z: -0.80, rx: -Math.PI / 2, rz: Math.PI / 4 }),
+      P.box(0.045, 0.05, 1.08, 0xf5c542, { x: -0.295, y: 0.045 }),
+      P.box(0.045, 0.05, 1.08, 0xf5c542, { x: 0.295, y: 0.045 })
+    );
+  } else {
+    // Riyadh Metro: aerodynamic side intake nacelles + cyan light rails + carbon stabilizer fin
+    u.push(
+      P.cap(0.055, 0.92, 0x1b2436, { x: -0.30, y: 0.04, z: 0.06, rx: Math.PI / 2 }, 10),
+      P.cap(0.055, 0.92, 0x1b2436, { x: 0.30, y: 0.04, z: 0.06, rx: Math.PI / 2 }, 10),
+      P.box(0.035, 0.025, 1.08, 0x38bdf8, { x: -0.32, y: 0.055 }),
+      P.box(0.035, 0.025, 1.08, 0x38bdf8, { x: 0.32, y: 0.055 }),
+      P.rbox(0.46, 0.055, 0.14, 0.025, 0x0ea5e9, { y: 0.04, z: -0.74 }),
+      P.box(0.05, 0.12, 0.32, 0x0ea5e9, { y: -0.02, z: 0.56 })
+    );
+  }
+  // Underside twin hover thruster pods (shared across all 3 boards)
+  for (const tz of [-0.40, 0.40]) {
+    u.push(
+      P.cyl(0.16, 0.12, 0.09, 16, 0x222736, { y: -0.03, z: tz }),
+      P.tor(0.135, 0.022, 8, 18, TAU, 0xc8d2e0, { y: -0.065, z: tz, rx: Math.PI / 2 })
+    );
+  }
+  return merge(u);
+}
+
+/* ---------- Shared geometry builder ---------- */
 function buildSharedGeos() {
-  const L = DIM.CAR_L, y0 = 0.45, top = 3.1;
+  const L = DIM.CAR_L, y0 = 0.48, top = 3.12;
   const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
+
+  // Metro car body + per-line details + glowing headlight/taillight quads
   const body = new THREE.BoxGeometry(DIM.TRAIN_W, top - y0, L);
   remapUV(body, [SIDE, SIDE, ROOF, ROOF, FRONT, FRONT]);
   body.translate(0, y0 + (top - y0) / 2, -L / 2);
   GEO.carBody = body;
+
   GEO.carUnder = {};
-  for (const LN of LINES) GEO.carUnder[LN.id] = carDetailGeo(L, y0, top, new THREE.Color(LN.c).getHex(), new THREE.Color(LN.dk).getHex());
-  const ang = Math.atan2(DIM.ROOF, DIM.RAMP_L), hyp = Math.hypot(DIM.ROOF, DIM.RAMP_L);
-  GEO.ramp = merge([
-    P.box(2.4, 0.22, hyp, 0x9a6a3e, { y: DIM.ROOF / 2 - 0.08, z: -DIM.RAMP_L / 2, rx: ang }),
-    ...[0.2, 0.35, 0.5, 0.65, 0.8].map((t) => P.box(2.42, 0.06, 0.3, 0x7a4e2a, { y: DIM.ROOF * t + 0.05, z: -DIM.RAMP_L * t, rx: ang })),
-    P.box(0.16, 0.36, hyp, 0xffc21f, { x: -1.2, y: DIM.ROOF / 2 + 0.04, z: -DIM.RAMP_L / 2, rx: ang }),
-    P.box(0.16, 0.36, hyp, 0xffc21f, { x: 1.2, y: DIM.ROOF / 2 + 0.04, z: -DIM.RAMP_L / 2, rx: ang }),
-    P.box(0.22, DIM.ROOF * 0.5, 0.22, 0x6b4426, { x: -1.0, y: DIM.ROOF * 0.25, z: -DIM.RAMP_L * 0.5 }),
-    P.box(0.22, DIM.ROOF * 0.5, 0.22, 0x6b4426, { x: 1.0, y: DIM.ROOF * 0.25, z: -DIM.RAMP_L * 0.5 }),
-    P.box(0.22, DIM.ROOF - 0.1, 0.22, 0x6b4426, { x: -1.0, y: (DIM.ROOF - 0.1) / 2, z: -DIM.RAMP_L + 0.2 }),
-    P.box(0.22, DIM.ROOF - 0.1, 0.22, 0x6b4426, { x: 1.0, y: (DIM.ROOF - 0.1) / 2, z: -DIM.RAMP_L + 0.2 })
+  for (const LN of LINES) {
+    GEO.carUnder[LN.id] = carDetailGeo(L, y0, top, new THREE.Color(LN.c).getHex(), new THREE.Color(LN.dk).getHex());
+  }
+  // Glowing front headlights (z = +0.065 facing player) & rear taillights (z = -L - 0.065)
+  GEO.carLightsF = merge([
+    P.cyl(0.105, 0.105, 0.04, 18, 0xffffff, { x: -0.71, y: 1.20, z: 0.055, rx: Math.PI / 2 }),
+    P.cyl(0.105, 0.105, 0.04, 18, 0xffffff, { x: 0.71, y: 1.20, z: 0.055, rx: Math.PI / 2 })
   ]);
+  GEO.carLightsR = merge([
+    P.cyl(0.085, 0.085, 0.04, 16, 0xffffff, { x: -0.71, y: 1.20, z: -L - 0.055, rx: Math.PI / 2 }),
+    P.cyl(0.085, 0.085, 0.04, 16, 0xffffff, { x: 0.71, y: 1.20, z: -L - 0.055, rx: Math.PI / 2 }),
+    P.cyl(0.055, 0.055, 0.04, 12, 0xffffff, { x: -0.95, y: 1.20, z: 0.055, rx: Math.PI / 2 }),
+    P.cyl(0.055, 0.055, 0.04, 12, 0xffffff, { x: 0.95, y: 1.20, z: 0.055, rx: Math.PI / 2 })
+  ]);
+
+  // Open-top freight railcar geometries (IDs 7, 8, 9 — same DIM.CAR_L x DIM.TRAIN_W x DIM.ROOF footprint)
+  const fTop = 3.28;
+  GEO.freightShell = freightShellGeo(L, 0.56, fTop);
+  GEO.freightUnder = {};
+  for (const F of FREIGHT_STYLES) GEO.freightUnder[F.id] = freightDetailGeo(L, 0.56, fTop, F);
+  GEO.freightCrates = freightCratesGeo(L, fTop);
+
+  // Loading Ramp: textured chevron plank deck + heavy yellow/black riveted rails + braced trestle frame
+  const ang = Math.atan2(DIM.ROOF, DIM.RAMP_L), hyp = Math.hypot(DIM.ROOF, DIM.RAMP_L);
+  const deck = new THREE.BoxGeometry(2.26, 0.18, hyp);
+  deck.rotateX(ang); deck.translate(0, DIM.ROOF / 2 - 0.05, -DIM.RAMP_L / 2);
+  GEO.rampDeck = deck;
+  GEO.ramp = merge([
+    // Side hazard guard rails
+    P.box(0.18, 0.42, hyp + 0.08, 0xffc81f, { x: -1.21, y: DIM.ROOF / 2 + 0.06, z: -DIM.RAMP_L / 2, rx: ang }),
+    P.box(0.18, 0.42, hyp + 0.08, 0xffc81f, { x: 1.21, y: DIM.ROOF / 2 + 0.06, z: -DIM.RAMP_L / 2, rx: ang }),
+    P.box(0.20, 0.10, hyp + 0.06, 0x262a36, { x: -1.21, y: DIM.ROOF / 2 + 0.25, z: -DIM.RAMP_L / 2, rx: ang }),
+    P.box(0.20, 0.10, hyp + 0.06, 0x262a36, { x: 1.21, y: DIM.ROOF / 2 + 0.25, z: -DIM.RAMP_L / 2, rx: ang }),
+    // Raised anti-slip grip cleats across ramp
+    ...[0.16, 0.32, 0.48, 0.64, 0.80, 0.92].map((t) => P.box(2.26, 0.055, 0.18, 0x5c3a1d, { y: DIM.ROOF * t + 0.055, z: -DIM.RAMP_L * t, rx: ang })),
+    // Steel ground entry wedge lip
+    P.box(2.42, 0.08, 0.36, 0x3a404f, { y: 0.04, z: -0.10 }),
+    // Sturdy timber/iron support posts & cross braces
+    P.box(0.24, DIM.ROOF * 0.48, 0.24, 0x5c3c22, { x: -1.04, y: DIM.ROOF * 0.24, z: -DIM.RAMP_L * 0.5 }),
+    P.box(0.24, DIM.ROOF * 0.48, 0.24, 0x5c3c22, { x: 1.04, y: DIM.ROOF * 0.24, z: -DIM.RAMP_L * 0.5 }),
+    P.box(2.16, 0.16, 0.16, 0x454c5c, { y: DIM.ROOF * 0.24, z: -DIM.RAMP_L * 0.5 }),
+    P.box(0.24, DIM.ROOF - 0.1, 0.24, 0x5c3c22, { x: -1.04, y: (DIM.ROOF - 0.1) / 2, z: -DIM.RAMP_L + 0.22 }),
+    P.box(0.24, DIM.ROOF - 0.1, 0.24, 0x5c3c22, { x: 1.04, y: (DIM.ROOF - 0.1) / 2, z: -DIM.RAMP_L + 0.22 }),
+    P.box(2.16, 0.18, 0.18, 0x454c5c, { y: DIM.ROOF * 0.52, z: -DIM.RAMP_L + 0.22 }),
+    P.box(2.16, 0.18, 0.18, 0x454c5c, { y: 0.45, z: -DIM.RAMP_L + 0.22 })
+  ]);
+
+  // Low Barrier (striped sawhorse barricade + glowing amber beacons + flanking Riyadh cargo crates)
   const legs = [];
-  for (const x of [-1.0, 1.0]) for (const dz of [0.14, -0.14]) legs.push(P.cyl(0.06, 0.07, 1.05, 12, 0x4a4a58, { x, y: 0.5, z: dz, rx: dz > 0 ? -0.2 : 0.2 }));
-  for (const x of [-1.0, 1.0]) legs.push(P.box(0.18, 0.12, 0.8, 0x2e2e38, { x, y: 0.06 }), P.cyl(0.06, 0.06, 0.18, 12, 0x2e2e38, { x, y: 0.06, z: 0.4, rz: Math.PI / 2 }), P.cyl(0.06, 0.06, 0.18, 12, 0x2e2e38, { x, y: 0.06, z: -0.4, rz: Math.PI / 2 }));
-  for (const x of [-0.95, 0.95]) legs.push(P.cyl(0.17, 0.19, 0.16, 24, 0x2b2b35, { x, y: 1.13, rx: Math.PI / 2 }), P.cyl(0.13, 0.13, 0.18, 24, 0xffd21f, { x, y: 1.13, rx: Math.PI / 2 }),
-    P.sph(0.07, 0xfffbe0, { x: x - 0.03, y: 1.17, z: 0.1 }, 10, 8), P.tor(0.16, 0.025, 8, 24, TAU, 0x8a8f99, { x, y: 1.13, z: 0.08 }));
+  for (const x of [-1.02, 1.02]) {
+    for (const dz of [0.16, -0.16]) legs.push(P.cyl(0.06, 0.075, 1.06, 12, 0x3b404e, { x, y: 0.50, z: dz, rx: dz > 0 ? -0.22 : 0.22 }));
+    legs.push(
+      P.rbox(0.22, 0.12, 0.86, 0.04, 0x262a34, { x, y: 0.06 }),
+      P.cyl(0.16, 0.18, 0.16, 20, 0x262a34, { x: x * 0.94, y: 1.12, rx: Math.PI / 2 }),
+      P.tor(0.15, 0.025, 8, 20, TAU, 0xb8c2d0, { x: x * 0.94, y: 1.12, z: 0.08 })
+    );
+  }
   GEO.lowFrame = merge(legs);
-  GEO.lowBoard = new THREE.BoxGeometry(2.45, 0.6, 0.14); GEO.lowBoard.translate(0, 0.72, 0);
+  GEO.lowBeacons = merge([
+    P.cyl(0.115, 0.115, 0.19, 18, 0xffffff, { x: -0.96, y: 1.12, rx: Math.PI / 2 }),
+    P.cyl(0.115, 0.115, 0.19, 18, 0xffffff, { x: 0.96, y: 1.12, rx: Math.PI / 2 })
+  ]);
+  GEO.lowBoard = new THREE.BoxGeometry(2.45, 0.62, 0.16); GEO.lowBoard.translate(0, 0.72, 0);
+  // Small wooden Riyadh cargo crates flanking the low barrier feet (within 2.45m width & 0.55m height)
+  GEO.lowCrates = merge([
+    xf(new THREE.BoxGeometry(0.46, 0.44, 0.46), { x: -0.96, y: 0.22, z: 0.02, ry: 0.14 }),
+    xf(new THREE.BoxGeometry(0.42, 0.40, 0.42), { x: 0.98, y: 0.20, z: -0.02, ry: -0.18 })
+  ]);
+  GEO.crateBox = new THREE.BoxGeometry(1, 1, 1);
+
+  // High Barrier (duck-under overhead Riyadh clearance gate)
   const hf = [];
   for (const x of [-1.22, 1.22]) {
-    for (let k = 0; k < 6; k++) hf.push(P.cyl(0.11, 0.11, 0.5, 16, k % 2 ? 0xffffff : 0xff3b30, { x, y: 0.25 + 0.5 * k + 0.05 }));
-    hf.push(P.cyl(0.34, 0.38, 0.16, 24, 0x3a3a44, { x, y: 0.08 }), P.cyl(0.13, 0.13, 0.08, 16, 0x2b2b35, { x, y: 3.12 }),
-      P.sph(0.19, 0xff3b30, { x, y: 3.28 }, 18, 14), P.cyl(0.21, 0.21, 0.05, 18, 0x2b2b35, { x, y: 3.47 }));
+    for (let k = 0; k < 6; k++) hf.push(P.cyl(0.115, 0.115, 0.50, 16, k % 2 ? 0xffffff : 0xf02b28, { x, y: 0.25 + 0.50 * k + 0.06 }));
+    hf.push(
+      P.cyl(0.32, 0.38, 0.18, 20, 0x353a46, { x, y: 0.09 }),
+      P.cyl(0.14, 0.14, 0.10, 16, 0x262a34, { x, y: 3.12 }),
+      P.cyl(0.22, 0.22, 0.05, 16, 0x262a34, { x, y: 3.46 }),
+      // Diagonal top steel gusset braces
+      P.box(0.10, 0.52, 0.10, 0x353a46, { x: x - Math.sign(x) * 0.22, y: 2.86, rz: Math.sign(x) * 0.72 })
+    );
   }
-  hf.push(P.box(0.08, 0.08, 0.3, 0x2b2b35, { x: -1.0, y: 1.9, z: -0.02 }), P.box(0.08, 0.08, 0.3, 0x2b2b35, { x: 1.0, y: 1.9, z: -0.02 }));
+  hf.push(
+    P.box(2.38, 1.12, 0.08, 0x252a36, { y: 1.90, z: -0.04 }),
+    P.box(0.10, 0.10, 0.28, 0x262a34, { x: -1.0, y: 1.90, z: -0.02 }),
+    P.box(0.10, 0.10, 0.28, 0x262a34, { x: 1.0, y: 1.90, z: -0.02 })
+  );
   GEO.highFrame = merge(hf);
-  GEO.highSign = new THREE.BoxGeometry(2.3, 1.05, 0.14); GEO.highSign.translate(0, 1.9, 0);
-  GEO.highBar = new THREE.BoxGeometry(2.7, 0.36, 0.2); GEO.highBar.translate(0, 2.65, 0);
-  // coin: star faces toward the camera; rim mapped to the gold edge of the texture
-  const coin = new THREE.CylinderGeometry(0.44, 0.44, 0.13, 36, 1);
-  const cuv = coin.attributes.uv, nSide = 37 * 2;
-  for (let i = 0; i < nSide; i++) cuv.setXY(i, 0.01, 0.5);
-  coin.rotateX(Math.PI / 2);
-  const rim = new THREE.TorusGeometry(0.445, 0.055, 10, 40);
-  const ruv = rim.attributes.uv; for (let i = 0; i < ruv.count; i++) ruv.setXY(i, 0.01, 0.5);
-  GEO.coin = merge([coin, rim]);
+  GEO.highLamps = merge([
+    P.sph(0.18, 0xffffff, { x: -1.22, y: 3.28 }, 14, 12),
+    P.sph(0.18, 0xffffff, { x: 1.22, y: 3.28 }, 14, 12)
+  ]);
+  GEO.highSign = new THREE.BoxGeometry(2.30, 1.06, 0.14); GEO.highSign.translate(0, 1.90, 0);
+  GEO.highBar = new THREE.BoxGeometry(2.74, 0.38, 0.22); GEO.highBar.translate(0, 2.66, 0);
+
+  // Gleaming chunky 3D gold coin (single merged BufferGeometry for InstancedMesh!)
+  // Thick beveled rim + recessed faces + proud embossed 3D star silhouette on both faces
+  const coinFace = new THREE.CylinderGeometry(0.45, 0.45, 0.14, 32, 1);
+  const cuv = coinFace.attributes.uv, nSide = 33 * 2;
+  for (let i = 0; i < nSide; i++) cuv.setXY(i, 0.02, 0.5);
+  coinFace.rotateX(Math.PI / 2);
+  const rim = new THREE.TorusGeometry(0.455, 0.068, 10, 32);
+  const ruv = rim.attributes.uv; for (let i = 0; i < ruv.count; i++) ruv.setXY(i, 0.02, 0.5);
+  const innerRimF = new THREE.TorusGeometry(0.35, 0.022, 6, 24); innerRimF.translate(0, 0, 0.068);
+  const irfUV = innerRimF.attributes.uv; for (let i = 0; i < irfUV.count; i++) irfUV.setXY(i, 0.5, 0.12);
+  const innerRimB = new THREE.TorusGeometry(0.35, 0.022, 6, 24); innerRimB.translate(0, 0, -0.068);
+  const irbUV = innerRimB.attributes.uv; for (let i = 0; i < irbUV.count; i++) irbUV.setXY(i, 0.5, 0.12);
+  GEO.coin = merge([coinFace, rim, innerRimF, innerRimB]);
+
   GEO.shadow = new THREE.PlaneGeometry(1, 1); GEO.shadow.rotateX(-Math.PI / 2);
+
+  // Hoverboard shared deck & per-board trim geometries
+  GEO.boardDeck = hoverboardDeckGeo(1.54, 0.58, 0.075);
+  GEO.boardTrim = {};
+  for (const B of HOVERBOARDS) GEO.boardTrim[B.id] = hoverboardTrimGeo(B.id);
+  GEO.thrusterCore = merge([
+    P.cyl(0.09, 0.07, 0.04, 14, 0xffffff, { y: -0.075, z: -0.40 }),
+    P.cyl(0.09, 0.07, 0.04, 14, 0xffffff, { y: -0.075, z: 0.40 })
+  ]);
 }
+
+/* ---------- Model factory functions ---------- */
 function makeCar(lineId) {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(GEO.carBody, MAT.train[lineId]));
-  g.add(new THREE.Mesh(GEO.carUnder[lineId], MAT.toon));
-  return g;
-}
-function makeRamp() { return new THREE.Mesh(GEO.ramp, MAT.toon); }
-function makeBarrier(type) {
-  const g = new THREE.Group();
-  if (type === 'low') { g.add(new THREE.Mesh(GEO.lowFrame, MAT.toon)); g.add(new THREE.Mesh(GEO.lowBoard, MAT.lowBoard)); }
-  else { g.add(new THREE.Mesh(GEO.highFrame, MAT.toon)); g.add(new THREE.Mesh(GEO.highSign, MAT.duck)); g.add(new THREE.Mesh(GEO.highBar, MAT.stripeYK)); }
+  // Open-top freight / cargo railcars (IDs 7, 8, 9)
+  if (lineId >= FREIGHT_START && MAT.freight[lineId]) {
+    g.add(new THREE.Mesh(GEO.freightShell, MAT.freight[lineId]));
+    g.add(new THREE.Mesh(GEO.freightUnder[lineId], MAT.toon));
+    if (lineId === FREIGHT_START + 1) g.add(new THREE.Mesh(GEO.freightCrates, MAT.crate));
+    return g;
+  }
+  // Riyadh Metro trains (IDs 1..6, safe fallback to 1 if invalid)
+  const id = MAT.train[lineId] ? lineId : 1;
+  g.add(new THREE.Mesh(GEO.carBody, MAT.train[id]));
+  g.add(new THREE.Mesh(GEO.carUnder[id], MAT.toon));
+  g.add(new THREE.Mesh(GEO.carLightsF, MAT.headlight));
+  g.add(new THREE.Mesh(GEO.carLightsR, MAT.taillight));
   return g;
 }
 
-/* pickups */
+function makeRamp() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(GEO.rampDeck, MAT.rampDeck));
+  g.add(new THREE.Mesh(GEO.ramp, MAT.toon));
+  return g;
+}
+
+function makeCrate(w = 1.0, h = 1.0, d = 1.0) {
+  const m = new THREE.Mesh(GEO.crateBox, MAT.crate);
+  m.scale.set(w, h, d);
+  m.position.y = h / 2;
+  return m;
+}
+
+function makeBarrier(type) {
+  const g = new THREE.Group();
+  if (type === 'low') {
+    g.add(new THREE.Mesh(GEO.lowFrame, MAT.toon));
+    g.add(new THREE.Mesh(GEO.lowBeacons, MAT.beacon));
+    g.add(new THREE.Mesh(GEO.lowBoard, MAT.lowBoard));
+    g.add(new THREE.Mesh(GEO.lowCrates, MAT.crate));
+  } else if (type === 'crate') {
+    g.add(makeCrate(2.1, 1.0, 0.95));
+  } else {
+    g.add(new THREE.Mesh(GEO.highFrame, MAT.toon));
+    g.add(new THREE.Mesh(GEO.highLamps, MAT.taillight));
+    g.add(new THREE.Mesh(GEO.highSign, MAT.duck));
+    g.add(new THREE.Mesh(GEO.highBar, MAT.stripeYK));
+  }
+  return g;
+}
+
+/* ---------- NEW Hoverboards ---------- */
+function makeHoverboard(boardId = 'sadu') {
+  const id = MAT.board[boardId] ? boardId : 'sadu';
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(GEO.boardDeck, MAT.board[id]));
+  g.add(new THREE.Mesh(GEO.boardTrim[id], MAT.toon));
+
+  // Glowing underside thruster cores + soft additive hover glow halos
+  const coreCol = id === 'falcon' ? 0x52ff9a : id === 'metro' ? 0x67e8f9 : 0xffd25a;
+  const glowMat = id === 'falcon' ? MAT.glowGreen : id === 'metro' ? MAT.glowCyan : MAT.glowAmber;
+  const coreMat = new THREE.MeshBasicMaterial({ color: coreCol });
+  g.add(new THREE.Mesh(GEO.thrusterCore, coreMat));
+
+  const thrusters = [];
+  for (const tz of [-0.40, 0.40]) {
+    const sp = new THREE.Sprite(glowMat);
+    sp.scale.set(0.68, 0.68, 1);
+    sp.position.set(0, -0.14, tz);
+    g.add(sp);
+    thrusters.push(sp);
+  }
+  g.userData.boardId = id;
+  g.userData.thrusters = thrusters;
+  return g;
+}
+
+/* ---------- Upgraded glowing 3D power-ups ---------- */
+const _PICKUP_TEX = {};
+function x2BadgeTex() {
+  if (!_PICKUP_TEX.x2) {
+    _PICKUP_TEX.x2 = canvasTex(256, 256, (c) => {
+      const gr = c.createRadialGradient(104, 92, 12, 128, 128, 124);
+      gr.addColorStop(0, '#c678ff'); gr.addColorStop(0.55, '#8c3bd6'); gr.addColorStop(1, '#4f1b8c');
+      c.fillStyle = gr; c.beginPath(); c.arc(128, 128, 120, 0, TAU); c.fill();
+      c.lineWidth = 14; c.strokeStyle = '#ffdf42'; c.stroke();
+      textBlock(c, '2X', 128, 134, `bold 118px ${EN_FONT}`, '#ffe359', 'center', '#261042', 16);
+    }, false);
+  }
+  return _PICKUP_TEX.x2;
+}
+
 function makePickupMesh(type) {
   const g = new THREE.Group();
-  const inner = new THREE.Group(); g.add(inner);
-  let parts = [];
+  const inner = new THREE.Group();
+  g.add(inner);
+
   if (type === 'magnet') {
-    parts = [P.tor(0.42, 0.15, 8, 16, Math.PI, 0xff2d2d, { rz: Math.PI }), P.box(0.3, 0.32, 0.3, 0xff2d2d, { x: -0.42, y: 0.12 }), P.box(0.3, 0.32, 0.3, 0xff2d2d, { x: 0.42, y: 0.12 }),
-      P.box(0.31, 0.18, 0.31, 0xeef2f6, { x: -0.42, y: 0.36 }), P.box(0.31, 0.18, 0.31, 0xeef2f6, { x: 0.42, y: 0.36 })];
+    const parts = [
+      P.tor(0.42, 0.15, 10, 20, Math.PI, 0xf02b28, { rz: Math.PI }),
+      P.rbox(0.30, 0.34, 0.30, 0.05, 0xf02b28, { x: -0.42, y: 0.14 }),
+      P.rbox(0.30, 0.34, 0.30, 0.05, 0xf02b28, { x: 0.42, y: 0.14 }),
+      P.rbox(0.32, 0.20, 0.32, 0.04, 0xeef3f8, { x: -0.42, y: 0.38 }),
+      P.rbox(0.32, 0.20, 0.32, 0.04, 0xeef3f8, { x: 0.42, y: 0.38 }),
+      P.box(0.33, 0.05, 0.33, 0x262b38, { x: -0.42, y: 0.27 }),
+      P.box(0.33, 0.05, 0.33, 0x262b38, { x: 0.42, y: 0.27 })
+    ];
+    inner.add(new THREE.Mesh(merge(parts), MAT.toon));
+    const arc = new THREE.Mesh(P.tor(0.38, 0.025, 6, 20, Math.PI * 0.85, 0x67e8f9, { y: 0.44, rz: 0.24 }), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+    inner.add(arc);
   } else if (type === 'sneakers') {
-    parts = [P.box(0.42, 0.14, 0.86, 0xffffff, { y: -0.2 }), P.box(0.4, 0.32, 0.6, 0x3cc45a, { y: 0.02, z: 0.1 }), P.box(0.4, 0.22, 0.32, 0x3cc45a, { y: -0.04, z: -0.26 }),
-      P.box(0.42, 0.07, 0.3, 0xffd21f, { y: 0.2, z: 0.2 }), P.tor(0.15, 0.045, 6, 12, TAU, 0xc0c6cf, { y: -0.36, rx: Math.PI / 2 }), P.tor(0.15, 0.045, 6, 12, TAU, 0xc0c6cf, { y: -0.47, rx: Math.PI / 2 })];
+    const parts = [
+      // Chunky white sculpted sole + heel wedge
+      P.rbox(0.44, 0.16, 0.90, 0.06, 0xffffff, { y: -0.18 }),
+      P.box(0.46, 0.05, 0.92, 0xffd21f, { y: -0.24 }),
+      // Saudi emerald high-top upper + toe box
+      P.rbox(0.42, 0.36, 0.56, 0.07, 0x16a34a, { y: 0.06, z: 0.12 }),
+      P.rbox(0.41, 0.24, 0.38, 0.07, 0x16a34a, { y: -0.02, z: -0.24 }),
+      // White laces & golden collar + wing accents
+      P.box(0.28, 0.04, 0.07, 0xffffff, { y: 0.16, z: -0.12 }),
+      P.box(0.28, 0.04, 0.07, 0xffffff, { y: 0.22, z: -0.02 }),
+      P.rbox(0.45, 0.09, 0.30, 0.03, 0xffd21f, { y: 0.24, z: 0.20 }),
+      P.box(0.04, 0.16, 0.26, 0xffd21f, { x: -0.23, y: 0.12, z: 0.24, rx: 0.35 }),
+      P.box(0.04, 0.16, 0.26, 0xffd21f, { x: 0.23, y: 0.12, z: 0.24, rx: 0.35 }),
+      // Coiled chrome bounce springs underneath
+      P.tor(0.16, 0.045, 8, 16, TAU, 0xd4dce6, { y: -0.34, rx: Math.PI / 2 }),
+      P.tor(0.16, 0.045, 8, 16, TAU, 0xd4dce6, { y: -0.45, rx: Math.PI / 2 }),
+      P.cyl(0.18, 0.18, 0.04, 14, 0x3b4252, { y: -0.52 })
+    ];
+    inner.add(new THREE.Mesh(merge(parts), MAT.toon));
   } else if (type === 'jetpack') {
-    parts = [P.cyl(0.2, 0.2, 0.84, 12, 0xff9a1f, { x: -0.22 }), P.cyl(0.2, 0.2, 0.84, 12, 0xff9a1f, { x: 0.22 }), P.sph(0.2, 0xff9a1f, { x: -0.22, y: 0.42 }), P.sph(0.2, 0xff9a1f, { x: 0.22, y: 0.42 }),
-      P.cone(0.15, 0.24, 10, 0x55555f, { x: -0.22, y: -0.53, rx: Math.PI }), P.cone(0.15, 0.24, 10, 0x55555f, { x: 0.22, y: -0.53, rx: Math.PI }), P.box(0.54, 0.54, 0.14, 0xc0c6cf, { z: 0.16 })];
+    const parts = [
+      P.cap(0.21, 1.06, 0xff8c14, { x: -0.23, y: 0.06 }, 14),
+      P.cap(0.21, 1.06, 0xff8c14, { x: 0.23, y: 0.06 }, 14),
+      P.cyl(0.225, 0.225, 0.10, 14, 0xffd21f, { x: -0.23, y: 0.24 }),
+      P.cyl(0.225, 0.225, 0.10, 14, 0xffd21f, { x: 0.23, y: 0.24 }),
+      P.cyl(0.225, 0.225, 0.10, 14, 0x262b38, { x: -0.23, y: -0.18 }),
+      P.cyl(0.225, 0.225, 0.10, 14, 0x262b38, { x: 0.23, y: -0.18 }),
+      P.cone(0.16, 0.26, 12, 0x454c5c, { x: -0.23, y: -0.52, rx: Math.PI }),
+      P.cone(0.16, 0.26, 12, 0x454c5c, { x: 0.23, y: -0.52, rx: Math.PI }),
+      P.rbox(0.56, 0.56, 0.16, 0.05, 0xc8d2e0, { y: 0.06, z: 0.14 }),
+      P.cyl(0.10, 0.10, 0.05, 14, 0xffffff, { y: 0.14, z: 0.22, rx: Math.PI / 2 })
+    ];
+    inner.add(new THREE.Mesh(merge(parts), MAT.toon));
+    const flames = merge([
+      P.cone(0.11, 0.30, 10, 0xffffff, { x: -0.23, y: -0.74, rx: Math.PI }),
+      P.cone(0.11, 0.30, 10, 0xffffff, { x: 0.23, y: -0.74, rx: Math.PI })
+    ]);
+    inner.add(new THREE.Mesh(flames, new THREE.MeshBasicMaterial({ color: 0x7dd3fc })));
+  } else if (type === 'board') {
+    const mini = makeHoverboard('sadu');
+    mini.scale.setScalar(0.65);
+    mini.rotation.set(0.35, 0.4, 0.25);
+    inner.add(mini);
+  } else {
+    // Sculpted 3D gleaming 2X star medallion (rotates in 3D!)
+    const disc = new THREE.CylinderGeometry(0.54, 0.54, 0.16, 28, 1);
+    disc.rotateX(Math.PI / 2);
+    const matX2 = new THREE.MeshToonMaterial({ map: x2BadgeTex(), gradientMap: TOON_GRAD, emissive: 0x3b126e, emissiveIntensity: 0.45 });
+    inner.add(new THREE.Mesh(disc, matX2));
+    inner.add(new THREE.Mesh(merge([
+      P.tor(0.55, 0.075, 10, 28, TAU, 0xffd21f),
+      P.cone(0.12, 0.22, 4, 0xffdf42, { y: 0.68, ry: Math.PI / 4 })
+    ]), MAT.toon));
   }
-  if (type === 'x2') {
-    const tex = canvasTex(128, 128, (c) => {
-      c.fillStyle = '#a35ce0'; c.beginPath(); c.arc(64, 64, 58, 0, TAU); c.fill(); c.lineWidth = 9; c.strokeStyle = '#fff'; c.stroke();
-      textBlock(c, '2X', 64, 68, `62px ${EN_FONT}`, '#ffd21f', 'center', '#26203a', 10);
-    }, false);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true })); sp.scale.set(1.3, 1.3, 1); inner.add(sp);
-  } else inner.add(new THREE.Mesh(merge(parts), MAT.toon));
-  const halo = new THREE.Sprite(MAT.glow); halo.scale.set(2.6, 2.6, 1); halo.position.z = 0.3; g.add(halo);
+
+  const halo = new THREE.Sprite(type === 'jetpack' ? MAT.glowCyan : MAT.glow);
+  halo.scale.set(2.7, 2.7, 1);
+  halo.position.z = 0.25;
+  g.add(halo);
   g.userData.inner = inner;
   return g;
 }
