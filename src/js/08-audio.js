@@ -80,6 +80,13 @@ const SFX = {
       osc('triangle', mtof(m), mtof(m + 0.5), t + i * 0.04, 0.16, 0.11);
       osc('sine', mtof(m + 12), 0, t + i * 0.04, 0.12, 0.05);
     });
+  },
+  boardBreak() {
+    if (!ok()) return; const t = AUD.ctx.currentTime;
+    osc('sine', 150, 38, t, 0.32, 0.55);
+    nz(t, 0.34, 0.42, 'bandpass', 2800, 380, 0.8);
+    nz(t + 0.02, 0.22, 0.22, 'highpass', 3200, 1200, 1.0);
+    [84, 88, 91].forEach((m, i) => osc('triangle', mtof(m), mtof(m - 2), t + 0.03 + i * 0.035, 0.18, 0.09));
   }
 };
 
