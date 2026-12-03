@@ -1,5 +1,12 @@
-/* ---------- Riyadh landmarks along King Fahd Road (skyscrapers at 0.6 scale) ---------- */
+/* ---------- Riyadh landmarks along the metro skyline (skyscrapers at 0.66 scale) ---------- */
 const LSC = 0.66;
+const LM_TEX = {};
+const LM_MAT = {};
+
+function lmTex(key, w, h, draw, repeat = true) {
+  if (!LM_TEX[key]) LM_TEX[key] = canvasTex(w, h, draw, repeat);
+  return LM_TEX[key];
+}
 function facadeTexMat(key, repX, repY, nightK = 0.9) {
   const t = TEX[key].clone(); t.needsUpdate = true; t.repeat.set(repX, repY);
   const n = TEX[key + 'N'].clone(); n.needsUpdate = true; n.repeat.set(repX * 0.5, repY * 0.5);
