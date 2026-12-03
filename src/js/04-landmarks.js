@@ -316,6 +316,31 @@ function getMOITex() {
   });
 }
 
+function getRafalTex() {
+  return lmTex('rafal', 512, 1024, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0.0, '#7fd0ff');
+    gr.addColorStop(0.35, '#2b79c6');
+    gr.addColorStop(0.68, '#5eb3f0');
+    gr.addColorStop(1.0, '#1d4f8c');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,250,235,0.26)';
+    for (const y0 of [H * 0.12, H * 0.56]) {
+      g.beginPath(); g.moveTo(0, y0 + 140); g.lineTo(W, y0 - 60); g.lineTo(W, y0 + 18); g.lineTo(0, y0 + 218); g.closePath(); g.fill();
+    }
+    // crisp floor-slab spandrels
+    for (let y = 0; y < H; y += 14) {
+      g.fillStyle = 'rgba(12,32,64,0.38)'; g.fillRect(0, y, W, 3);
+      g.fillStyle = 'rgba(232,246,255,0.45)'; g.fillRect(0, y + 3, W, 2);
+    }
+    // signature Burj Rafal crisp silver vertical sun-shade fins
+    for (let x = 0; x < W; x += 20) {
+      g.fillStyle = '#eef6ff'; g.fillRect(x, 0, 4, H);
+      g.fillStyle = 'rgba(15,35,70,0.32)'; g.fillRect(x + 4, 0, 2, H);
+    }
+  });
+}
+
 function lmKingdom() {
   const g = new THREE.Group();
   const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
