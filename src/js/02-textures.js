@@ -215,7 +215,14 @@ function drawFreightSide(g, W, H, F) {
   // Horizontal reinforcement belt rail
   g.fillStyle = F.dk; g.fillRect(0, H * 0.48, W, H * 0.08);
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, H * 0.47, W, H * 0.02);
+  // Subtle desert dust wear along bottom edge
+  noise(g, W, H, 1600, ['rgba(255,235,205,.12)', 'rgba(30,15,5,.14)'], 0.45, 2, 5);
+  // Stenciled cargo ID plate
+  g.fillStyle = 'rgba(15,15,20,.45)'; roundRect(g, W * 0.37, H * 0.21, W * 0.26, H * 0.22, 8); g.fill();
+  g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = 3; g.stroke();
+  textBlock(g, F.label, W * 0.5, H * 0.325, `bold ${H * 0.11 | 0}px ${AR_FONT}`, '#fff5dc');
 }
+
 
 function buildTextures() {
   // Track bed: 8.6 m across (u) x 10 m along (v): warm gravel, chunky wooden sleepers
