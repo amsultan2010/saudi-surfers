@@ -283,13 +283,14 @@ function updatePlayer(dt) {
     if (P_.grounded) {
       if (sup >= P_.y - 0.05 && sup <= P_.y + 0.7) P_.y = sup;
       else if (sup > P_.y + 0.7 && onRampAt(P_.s, P_.x)) P_.y = sup;
-      else if (sup < P_.y - 0.05) { P_.grounded = false; P_.vy = onRampAt(P_.s, P_.x) ? 0 : 0; }
+      else if (sup < P_.y - 0.05) { P_.grounded = false; P_.vy = 0; }
     }
     if (!P_.grounded) {
       P_.vy -= PHY.G * dt; P_.y += P_.vy * dt;
       if (P_.vy <= 0 && P_.y <= sup) {
         P_.y = sup; P_.vy = 0; P_.grounded = true; P_.groundY = sup; P_.landT = 0.18; SFX.land();
-        if (P_.rollBuf > 0) { P_.rolling = PHY.ROLL_T; P_.rollBuf = 0; }
+        emitFX(P_.x, sup + 0.08, -P_.s, 0xf2dfc4, 9, 'dust');
+        if (P_.rollBuf > 0) { P_.rolling = PHY.ROLL_T; P_.rollBuf = 0; emitFX(P_.x, sup + 0.15, -P_.s, 0xe8d0ad, 8, 'dust'); }
         if (P_.jumpBuf > 0) doJump();
       }
     } else P_.groundY = P_.y;
