@@ -75,32 +75,50 @@ function charMats() {
   ghutTex.repeat.set(2.2, 2.2);
   CHAR_MAT.ghutra = new THREE.MeshToonMaterial({ map: ghutTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
 
-  // Gleaming gold zari embroidery & royal brass accents
-  CHAR_MAT.gold = new THREE.MeshToonMaterial({
-    color: 0xe8ba30, emissive: 0x452b00, emissiveIntensity: 0.28, gradientMap: TOON_GRAD, side: THREE.DoubleSide
+  // Gleaming metallic gold zari embroidery & royal brass accents
+  CHAR_MAT.gold = new THREE.MeshPhongMaterial({
+    color: 0xf0be2c, emissive: 0x4a2f00, emissiveIntensity: 0.25, specular: 0xfff3b8, shininess: 95, side: THREE.DoubleSide
   });
 
-  // Flowing Diriyah bisht espresso-charcoal wool cloth with gold zari bottom/edge trim
-  const bishtTex = canvasTex(256, 256, (g, W, H) => {
-    g.fillStyle = '#201b18';
+  // Glossy specular material for sunglasses, metallic crests, polished accents
+  CHAR_MAT.gloss = new THREE.MeshPhongMaterial({
+    vertexColors: true, specular: 0xdcf2ff, shininess: 120
+  });
+
+  // Flowing 512px Diriyah bisht espresso-charcoal wool cloth with rich multi-band gold zari embroidery
+  const bishtTex = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#1e1916';
     g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,255,255,0.035)';
+    // Fine woven camel-wool ribs
+    g.fillStyle = 'rgba(255,248,235,0.038)';
     for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2);
-    // Gleaming gold zari embroidered edge bands
-    g.fillStyle = '#d9a41a';
-    g.fillRect(0, 0, 22, H);
-    g.fillRect(W - 22, 0, 22, H);
-    g.fillRect(0, H - 22, W, 22);
-    g.fillStyle = '#ffe078';
-    g.fillRect(6, 0, 6, H);
-    g.fillRect(W - 12, 0, 6, H);
-    g.fillRect(0, H - 14, W, 6);
-    // Intricate dark diamond stitch along zari border
-    g.fillStyle = '#6c4906';
-    for (let y = 8; y < H - 18; y += 16) {
-      g.fillRect(15, y, 4, 6);
-      g.fillRect(W - 19, y, 4, 6);
-    }
+    // Multi-band gold zari embroidered border along sides and hem
+    const drawZariBand = (x, y, w, h, vertical) => {
+      g.fillStyle = '#b9820c'; g.fillRect(x, y, w, h);
+      if (vertical) {
+        g.fillStyle = '#ecc034'; g.fillRect(x + 5, y, w - 10, h);
+        g.fillStyle = '#fff0a0'; g.fillRect(x + w * 0.36, y, w * 0.24, h);
+        g.fillStyle = '#6c4404';
+        for (let py = 10; py < h - 10; py += 20) {
+          g.beginPath(); g.moveTo(x + w * 0.5, py - 5); g.lineTo(x + w - 6, py); g.lineTo(x + w * 0.5, py + 5); g.lineTo(x + 6, py); g.closePath(); g.fill();
+        }
+      } else {
+        g.fillStyle = '#ecc034'; g.fillRect(x, y + 5, w, h - 10);
+        g.fillStyle = '#fff0a0'; g.fillRect(x, y + h * 0.36, w, h * 0.24);
+        g.fillStyle = '#6c4404';
+        for (let px = 10; px < w - 10; px += 20) {
+          g.beginPath(); g.moveTo(px - 5, y + h * 0.5); g.lineTo(px, y + h - 6); g.lineTo(px + 5, y + h * 0.5); g.lineTo(px, y + 6); g.closePath(); g.fill();
+        }
+      }
+    };
+    drawZariBand(0, 0, 44, H, true);
+    drawZariBand(W - 44, 0, 44, H, true);
+    drawZariBand(0, H - 44, W, 44, false);
+    // Thin secondary inner gold pinstripe
+    g.fillStyle = '#e8ba2e';
+    g.fillRect(52, 0, 5, H - 52);
+    g.fillRect(W - 57, 0, 5, H - 52);
+    g.fillRect(52, H - 57, W - 104, 5);
   }, false);
   CHAR_MAT.bishtTail = new THREE.MeshToonMaterial({ map: bishtTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
   return CHAR_MAT;
