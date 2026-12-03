@@ -45,6 +45,14 @@ function drawTrainSide(g, W, H, L) {
   // Crisp white separator pinstripe above & below livery band
   g.fillStyle = '#ffffff'; g.fillRect(0, H * 0.61, W, H * 0.025);
   g.fillStyle = L.hi; g.fillRect(0, H * 0.635, W, H * 0.02);
+  // Subtle diagonal modern speed chevrons near ends on livery band
+  g.fillStyle = 'rgba(255,255,255,.22)';
+  for (const sx of [0.06, 0.09, 0.88, 0.91]) {
+    g.beginPath();
+    g.moveTo(W * sx, H * 0.85); g.lineTo(W * (sx + 0.025), H * 0.64);
+    g.lineTo(W * (sx + 0.042), H * 0.64); g.lineTo(W * (sx + 0.017), H * 0.85);
+    g.closePath(); g.fill();
+  }
 }
 function drawTrainFront(g, W, H, L) {
   g.fillStyle = L.c; g.fillRect(0, 0, W, H);
