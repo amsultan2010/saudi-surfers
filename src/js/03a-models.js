@@ -644,8 +644,24 @@ function makePickupMesh(type) {
     ];
     inner.add(new THREE.Mesh(merge(parts), MAT.toon));
   } else if (type === 'jetpack') {
-    parts = [P.cyl(0.2, 0.2, 0.84, 12, 0xff9a1f, { x: -0.22 }), P.cyl(0.2, 0.2, 0.84, 12, 0xff9a1f, { x: 0.22 }), P.sph(0.2, 0xff9a1f, { x: -0.22, y: 0.42 }), P.sph(0.2, 0xff9a1f, { x: 0.22, y: 0.42 }),
-      P.cone(0.15, 0.24, 10, 0x55555f, { x: -0.22, y: -0.53, rx: Math.PI }), P.cone(0.15, 0.24, 10, 0x55555f, { x: 0.22, y: -0.53, rx: Math.PI }), P.box(0.54, 0.54, 0.14, 0xc0c6cf, { z: 0.16 })];
+    const parts = [
+      P.cap(0.21, 1.06, 0xff8c14, { x: -0.23, y: 0.06 }, 14),
+      P.cap(0.21, 1.06, 0xff8c14, { x: 0.23, y: 0.06 }, 14),
+      P.cyl(0.225, 0.225, 0.10, 14, 0xffd21f, { x: -0.23, y: 0.24 }),
+      P.cyl(0.225, 0.225, 0.10, 14, 0xffd21f, { x: 0.23, y: 0.24 }),
+      P.cyl(0.225, 0.225, 0.10, 14, 0x262b38, { x: -0.23, y: -0.18 }),
+      P.cyl(0.225, 0.225, 0.10, 14, 0x262b38, { x: 0.23, y: -0.18 }),
+      P.cone(0.16, 0.26, 12, 0x454c5c, { x: -0.23, y: -0.52, rx: Math.PI }),
+      P.cone(0.16, 0.26, 12, 0x454c5c, { x: 0.23, y: -0.52, rx: Math.PI }),
+      P.rbox(0.56, 0.56, 0.16, 0.05, 0xc8d2e0, { y: 0.06, z: 0.14 }),
+      P.cyl(0.10, 0.10, 0.05, 14, 0xffffff, { y: 0.14, z: 0.22, rx: Math.PI / 2 })
+    ];
+    inner.add(new THREE.Mesh(merge(parts), MAT.toon));
+    const flames = merge([
+      P.cone(0.11, 0.30, 10, 0xffffff, { x: -0.23, y: -0.74, rx: Math.PI }),
+      P.cone(0.11, 0.30, 10, 0xffffff, { x: 0.23, y: -0.74, rx: Math.PI })
+    ]);
+    inner.add(new THREE.Mesh(flames, new THREE.MeshBasicMaterial({ color: 0x7dd3fc })));
   }
   if (type === 'x2') {
     const tex = canvasTex(128, 128, (c) => {
