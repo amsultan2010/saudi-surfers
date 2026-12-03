@@ -52,6 +52,22 @@ function roundedRectShape(w, h, r) {
   s.quadraticCurveTo(-hw, -hh, -hw + rr, -hh);
   return s;
 }
+function beveledBoxGeo(w, h, d, r = 0.08, bevel = 0.04, seg = 3) {
+  const b = Math.min(bevel, d * 0.35, w * 0.25, h * 0.25);
+  const coreD = Math.max(0.005, d - b * 2);
+  const shape = roundedRectShape(Math.max(0.01, w - b * 2), Math.max(0.01, h - b * 2), Math.max(0.005, r - b * 0.5));
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth: coreD,
+    bevelEnabled: b > 0.002,
+    bevelThickness: b,
+    bevelSize: b,
+    bevelSegments: seg,
+    curveSegments: seg + 2
+  });
+  g.translate(0, 0, -coreD / 2);
+  g.computeVertexNormals();
+  return g;
+}
 // part constructors: colour + transform
 const P = {
   box: (w, h, d, col, t) => xf(tint(new THREE.BoxGeometry(w, h, d), col), t),
