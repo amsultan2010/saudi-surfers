@@ -237,14 +237,15 @@ kbd{font-family:var(--f-game);font-size:11px;padding:2px 6px;border-radius:6px;b
       </div>
     </div>
     <div class="title-bottom">
-      <div class="tap" id="tapTxt">Tap to play</div>
-      <div class="hints">
-        <span><kbd>←</kbd> <kbd>→</kbd> switch</span><span><kbd>↑</kbd> jump</span><span><kbd>↓</kbd> roll</span><span>or swipe</span>
+      <div class="wardrobe" id="wardrobe">
+        <div class="w-row" id="outfitChips" role="group" aria-label="Outfit"></div>
+        <div class="w-row" id="boardChips" role="group" aria-label="Hoverboard"></div>
       </div>
-      <div class="chips">
-        <div class="chip">Best <b id="bestTitle">0</b></div>
-        <div class="chip"><span class="coin-ico" style="width:22px;height:22px;font-size:12px">★</span><b id="bankTitle">0</b></div>
-        <button id="btnMute" class="gbtn g-blue mute" aria-label="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="muteWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="muteX" d="M16 9l6 6M22 9l-6 6" hidden/></svg></button>
+      <div class="title-cta">
+        <button id="btnPlay" class="gbtn g-green play play-pulse"><span>Play</span></button>
+      </div>
+      <div class="hints">
+        <span><kbd>←</kbd> <kbd>→</kbd></span><span><kbd>↑</kbd></span><span><kbd>↓</kbd></span><span><kbd>H</kbd> Board</span>
       </div>
     </div>
   </div>
