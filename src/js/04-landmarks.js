@@ -645,23 +645,32 @@ function lmFaisaliah() {
 }
 
 function lmLibrary() {
-  // King Fahd National Library: cube wrapped in white diamond tensile panels, original dome inside
+  // King Fahd National Library: crisp cube wrapped in 3D white diamond tensile sails crowning the heritage dome
   const g = new THREE.Group();
-  const tex = canvasTex(256, 256, (c, W, Hh) => {
-    c.fillStyle = '#3b4b5c'; c.fillRect(0, 0, W, Hh);
-    c.strokeStyle = '#f7f4ee'; c.lineWidth = 16;
-    for (let i = -2; i < 4; i++) { c.beginPath(); c.moveTo(i * 128, 0); c.lineTo(i * 128 + 256, 256); c.stroke(); c.beginPath(); c.moveTo(i * 128 + 256, 0); c.lineTo(i * 128, 256); c.stroke(); }
-    c.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.beginPath(); c.arc(i * 64 + 32, j * 64 + 32, 6, 0, TAU); c.fill(); }
-  });
-  tex.repeat.set(8, 2);
-  const fm = new THREE.MeshLambertMaterial({ map: tex });
-  const box = new THREE.Mesh(new THREE.BoxGeometry(64, 24, 64), [fm, fm, MAT.roof, MAT.roof, fm, fm]);
-  box.position.y = 12; g.add(box);
-  g.add(new THREE.Mesh(merge([
-    P.sph(16, 0xe8dfcc, { y: 24 }, 18, 10), P.cyl(17, 17, 3, 18, 0xcdbf9f, { y: 25 }), P.cyl(0.5, 0.8, 8, 6, 0xcdbf9f, { y: 42 }),
-    P.box(70, 1.2, 70, 0xd9cdb5, { y: 24.4 })
-  ]), MAT.lamb));
-  const lg = new THREE.Mesh(new THREE.BoxGeometry(65, 1.4, 65), glowMat(0xfff1d0, 0.8)); lg.position.y = 0.8; g.add(lg);
+  const tex = getLibraryTex().clone(); tex.needsUpdate = true; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(6, 2);
+  const fm = lmGlassMat('libFacade', tex, { shininess: 70, specular: 0xeaf6ff, emissive: 0x26384e, emissiveIntensity: 0.25 });
+  const roofMat = lmMetalMat('libRoof', 0xefe6d5, { shininess: 20, emissiveIntensity: 0.16 });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(64, 24, 64), [fm, fm, roofMat, roofMat, fm, fm]);
+  box.position.y = 14;
+  g.add(box);
+
+  const parts = [];
+  const glow = [];
+  // Stepped sandstone cultural plaza & grand glazed colonnade base
+  parts.push(
+    P.box(76, 2.2, 76, 0xd8c6a8, { y: 1.1 }),
+    P.box(70, 2.0, 70, 0xf2eadb, { y: 3.0 }),
+    // Deep crisp alabaster cantilevered roof cornice
+    P.box(70, 2.2, 70, 0xfbf8f2, { y: 26.8 }),
+    P.box(68, 1.0, 68, 0xd9cbb0, { y: 25.4 }),
+    // Corner white structural frame piers
+    ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([sx, sz]) => P.box(2.4, 25.5, 2.4, 0xfbf8f2, { x: sx * 32.4, y: 14.5, z: sz * 32.4 })),
+    // Lush emerald park planter strips lining the cultural square
+    P.box(68, 1.4, 4.0, 0x3eb05a, { y: 2.8, z: 36.2 }),
+    P.box(4.0, 1.4, 68, 0x3eb05a, { x: -36.2, y: 2.8 })
+  );
+
+  g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.position.y = DIM.STREET;
   g.userData = { ar: 'مكتبة الملك فهد الوطنية', en: 'King Fahd National Library', short: 'National Library', x: 60, color: '#43b02a', near: true };
   return g;
