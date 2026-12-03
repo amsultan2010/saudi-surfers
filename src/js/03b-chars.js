@@ -113,10 +113,12 @@ function handParts(r, skin, side, y, glove) {
 }
 function eyeParts(x, y, z, iris, s = 1) {
   return [
-    P.sph(0.07 * s, 0xffffff, { x, y, z, sz: 0.55 }, 20, 16),
-    P.sph(0.042 * s, iris, { x, y: y - 0.004, z: z - 0.03 * s, sz: 0.5 }, 16, 12),
-    P.sph(0.024 * s, 0x0a0606, { x, y: y - 0.004, z: z - 0.042 * s, sz: 0.5 }, 12, 10),
-    P.sph(0.011 * s, 0xffffff, { x: x + 0.014, y: y + 0.016, z: z - 0.05 * s }, 8, 6)
+    P.sph(0.076 * s, 0xffffff, { x, y, z, sz: 0.54 }, 20, 16),
+    P.sph(0.047 * s, iris, { x, y: y - 0.004, z: z - 0.032 * s, sz: 0.5 }, 16, 12),
+    P.sph(0.027 * s, 0x0a0606, { x, y: y - 0.004, z: z - 0.044 * s, sz: 0.5 }, 12, 10),
+    P.sph(0.014 * s, 0xffffff, { x: x + 0.015 * s, y: y + 0.018 * s, z: z - 0.054 * s }, 8, 6),
+    P.sph(0.008 * s, 0xffffff, { x: x - 0.014 * s, y: y - 0.014 * s, z: z - 0.05 * s }, 6, 4),
+    P.tor(0.068 * s, 0.011 * s, 6, 16, Math.PI * 0.9, 0x1c120d, { x, y: y + 0.012 * s, z: z - 0.032 * s, rz: 0.15 })
   ];
 }
 function buildRig(o) {
