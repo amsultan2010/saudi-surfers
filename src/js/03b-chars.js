@@ -985,6 +985,12 @@ function flapTails(r, t, speed) {
       const wave = Math.sin(t * (18 + sp * 6) + ph) * (0.18 + sp * 0.16);
       const sway = Math.sin(t * 13 + ph) * 0.16 + side * 0.15;
       m.rotation.set(-lift + wave, 0, sway);
+    } else {
+      // Classic shemagh / white ghutra twin tails trailing behind head
+      const lift = (u.baseX || 0.38) + sp * 0.68;
+      const wave = Math.sin(t * (15 + sp * 5) + ph) * (0.14 + sp * 0.14);
+      const sway = Math.sin(t * 10.5 + ph) * 0.12 + side * (0.08 + sp * 0.08);
+      m.rotation.set(-lift + wave, 0, sway);
     }
   }
 }
