@@ -149,8 +149,9 @@ function emitRow(s0, ps, speed, d, runT) {
   const free = lanesFree(s0);
   const early = GEN.rows < 3;
   const w = [
-    ['coins', early ? 2 : 0.6], ['barriers', 2.2], ['trains', early ? 1 : 3], ['run', early ? 0 : 1.6],
-    ['moving', GEN.rows < 6 || free.length < 3 ? 0 : 0.7 + d * 1.6], ['combo', early ? 0 : 1.8 + d]
+    ['coins', early ? 2 : 0.55], ['barriers', 2.1], ['trains', early ? 1 : 2.8], ['run', early ? 0 : 1.9],
+    ['yard', early || free.length < 3 ? 0 : 1.7 + d * 0.6],
+    ['moving', GEN.rows < 6 || free.length < 3 ? 0 : 0.8 + d * 1.6], ['combo', early ? 0 : 1.8 + d]
   ];
   let tot = 0; for (const x of w) tot += x[1];
   let r = Math.random() * tot, kind = 'coins';
