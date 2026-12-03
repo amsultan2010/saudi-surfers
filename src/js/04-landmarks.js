@@ -838,6 +838,24 @@ function lmMOI() {
     parts.push(strutBetween(p0, p1, 3.2, 2.6, 8, 0xf5efe2));
   }
 
+  // Deep waffle-coffered cantilevered roof cornice & stepped alabaster parapet
+  const topY = baseY + H;
+  parts.push(
+    P.box(102, 2.4, 102, 0xd8c8ac, { y: topY - 0.6 }),
+    P.box(106, 3.4, 106, 0xf7f2e7, { y: topY + 2.0 }),
+    P.box(98, 2.2, 98, 0xe8ddc6, { y: topY + 4.4 })
+  );
+  // Rhythmic coffered bracket teeth under the overhanging cornice on all 4 sides
+  for (let i = -4; i <= 4; i++) {
+    const u = i * 11;
+    parts.push(
+      P.box(3.4, 3.0, 4.0, 0xeae0cc, { x: u, y: topY - 1.5, z: 50 }),
+      P.box(3.4, 3.0, 4.0, 0xeae0cc, { x: u, y: topY - 1.5, z: -50 }),
+      P.box(4.0, 3.0, 3.4, 0xeae0cc, { x: 50, y: topY - 1.5, z: u }),
+      P.box(4.0, 3.0, 3.4, 0xeae0cc, { x: -50, y: topY - 1.5, z: u })
+    );
+  }
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.position.y = DIM.STREET;
   g.userData = { ar: 'وزارة الداخلية', en: 'Ministry of Interior', short: 'Ministry of Interior', x: -105, color: '#8f4fa3', near: true };
