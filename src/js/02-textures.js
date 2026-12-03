@@ -731,6 +731,21 @@ function facadeTexture(wM, hM, pal, shop, style) {
           g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(cx - ww / 2 + 10, wy + ww * 0.45, 11, wh - ww * 0.5);
           g.fillStyle = '#fff6e6'; g.fillRect(cx - 3, wy + 8, 6, wh - 8); g.fillRect(cx - ww / 2, wy + wh * 0.56, ww, 6);
           g.fillStyle = pal.dark; g.fillRect(cx - ww / 2 - 14, wy + wh + 4, ww + 28, 14);
+        } else {
+          // Framed window with vibrant louvered Riyadh wooden shutters & window sill
+          g.fillStyle = 'rgba(40,18,8,.22)'; g.fillRect(cx - ww / 2 - 26 + 6, wy + 6, ww + 52, wh + 12);
+          g.fillStyle = '#fff6e6'; g.fillRect(cx - ww / 2 - 8, wy - 8, ww + 16, wh + 16);
+          g.fillStyle = fillLinearGrad(g, cx, wy, cx, wy + wh, [[0, '#62b8ff'], [0.55, '#2772c2'], [1, '#153d73']]);
+          g.fillRect(cx - ww / 2, wy, ww, wh);
+          g.fillStyle = '#fff6e6'; g.fillRect(cx - 3, wy, 6, wh); g.fillRect(cx - ww / 2, wy + wh * 0.48, ww, 6);
+          g.fillStyle = 'rgba(255,255,255,.42)'; g.fillRect(cx - ww / 2 + 8, wy + 8, ww * 0.28, 12);
+          // Louvered wooden shutters on left & right
+          for (const sx of [cx - ww / 2 - 28, cx + ww / 2 + 4]) {
+            g.fillStyle = shutterCol; g.fillRect(sx, wy - 4, 24, wh + 8);
+            g.fillStyle = 'rgba(0,0,0,.22)';
+            for (let ly = wy + 6; ly < wy + wh; ly += 14) g.fillRect(sx + 3, ly, 18, 4);
+          }
+          g.fillStyle = pal.dark; g.fillRect(cx - ww / 2 - 14, wy + wh + 6, ww + 28, 14);
         }
       }
     }
