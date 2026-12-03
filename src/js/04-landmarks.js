@@ -670,6 +670,21 @@ function lmLibrary() {
     P.box(4.0, 1.4, 68, 0x3eb05a, { x: -36.2, y: 2.8 })
   );
 
+  // 3D architectural diamond tensile space-frame mullions proud of the two player-facing facades (-X and +Z)
+  for (let i = 0; i < 6; i++) {
+    const u0 = -30 + i * 12, u1 = u0 + 12;
+    // +Z front facade diamond ribs
+    parts.push(
+      strutBetween(new THREE.Vector3(u0, 3.2, 32.6), new THREE.Vector3(u1, 25.6, 32.6), 0.35, 0.35, 6, 0xffffff),
+      strutBetween(new THREE.Vector3(u1, 3.2, 32.6), new THREE.Vector3(u0, 25.6, 32.6), 0.35, 0.35, 6, 0xffffff)
+    );
+    // -X corridor-facing facade diamond ribs
+    parts.push(
+      strutBetween(new THREE.Vector3(-32.6, 3.2, u0), new THREE.Vector3(-32.6, 25.6, u1), 0.35, 0.35, 6, 0xffffff),
+      strutBetween(new THREE.Vector3(-32.6, 3.2, u1), new THREE.Vector3(-32.6, 25.6, u0), 0.35, 0.35, 6, 0xffffff)
+    );
+  }
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.position.y = DIM.STREET;
   g.userData = { ar: 'مكتبة الملك فهد الوطنية', en: 'King Fahd National Library', short: 'National Library', x: 60, color: '#43b02a', near: true };
