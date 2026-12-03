@@ -568,8 +568,24 @@ function lmFaisaliah() {
     }
   }
 
-  parts.push(P.box(rAt(yCap) * 1.45, 3, rAt(yCap) * 1.45, 0xcfd3d8, { y: yCap }));
-  parts.push(P.cone(3.2, 8, 4, 0xe8e4dc, { y: apex + 2, ry: Math.PI / 4 }), P.cyl(0.5, 1.4, 34, 12, 0xf2efe8, { y: apex + 20 }));
+  // Sky-deck transfer platform & central globe pedestal column
+  const capW = rAt(yCap) * Math.SQRT2 * 1.02;
+  parts.push(
+    P.box(capW, 3.6, capW, 0xe8e3d8, { y: yCap }),
+    P.box(capW * 0.86, 4.8, capW * 0.86, 0x3b71a6, { y: yCap + 3.8 }),
+    P.cyl(4.4, 6.0, globeY - yCap - globeR + 2, 16, 0xdfe4ea, { y: (yCap + globeY - globeR) * 0.5 }),
+    // Crown apex cap & stepped steel spire mast
+    P.cone(4.8, 12, 4, 0xf5f1e6, { y: apex + 3.5, ry: Math.PI / 4 }),
+    P.cyl(2.2, 2.8, 3.5, 12, 0xe4dfd2, { y: apex + 10.5 }),
+    P.cyl(0.45, 1.65, 38, 12, 0xfaf7f0, { y: apex + 29 })
+  );
+  // Crisp illuminated golden-white spire tip & crown accent collar
+  glowParts.push(
+    P.cyl(0.75, 0.95, 14, 10, 0xffe478, { y: apex + 43 }),
+    P.sph(1.9, 0xfff5c0, { y: apex + 49.5 }, 12, 10),
+    P.tor(capW * 0.56, 0.75, 8, 28, TAU, 0xffd54f, { y: yCap + 1.8, rx: Math.PI / 2 })
+  );
+
   parts.push(P.box(120, 14, 90, 0xd9cdb5, { y: 7 }), P.cone(34, 28, 4, 0x8fb2c9, { y: 28, x: 34, ry: Math.PI / 4 }));
   g.add(new THREE.Mesh(merge(parts), MAT.lamb));
   const globe = new THREE.Mesh(new THREE.SphereGeometry(12.5, 40, 28), new THREE.MeshPhongMaterial({ color: 0x8a6a3a, emissive: 0x3a2408, shininess: 90, specular: 0xffd9a0 }));
