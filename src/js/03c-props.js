@@ -293,6 +293,12 @@ function bicycle(x, z, y0, side, col, solid) {
     P.box(0.14, 0.06, 0.24, 0x6b3e22, { x, y: y0 + 0.88, z: z - 0.28 })
   );
 }
+function palmPit(x, z, y0, solid) {
+  solid.push(
+    P.cyl(0.88, 0.94, 0.18, 8, 0xd8c6a8, { x, y: y0 + 0.09, z }),
+    P.cyl(0.72, 0.72, 0.14, 8, 0x735234, { x, y: y0 + 0.12, z })
+  );
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
