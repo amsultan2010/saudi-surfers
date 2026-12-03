@@ -343,30 +343,39 @@ function getRafalTex() {
 
 function lmKingdom() {
   const g = new THREE.Group();
-  const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
-  const outer = (t) => W - (W - top) * Math.pow(t, 1.25);
+  const H = 302, W = 32, top = 25.5, inn = 21.0, h0 = 0.675 * H, DEP = 16;
+  const outer = (t) => W - (W - top) * Math.pow(t, 1.22);
+  const archY = (x) => h0 + (H - h0) * Math.pow(Math.abs(x / inn), 2.15);
+  const lens = (x) => 0.36 + 0.64 * Math.sqrt(Math.max(0, 1 - (x / (W + 0.8)) * (x / (W + 0.8))));
+
+  // Main elliptical-plan tapered tower with true sweeping inverted parabolic crown cut
   const N = 64, sh = new THREE.Shape();
   sh.moveTo(-W, 0); sh.lineTo(W, 0);
   for (let i = 1; i <= N; i++) sh.lineTo(outer(i / N), H * i / N);
-  for (let i = N - 1; i >= -N + 1; i--) { const x = inn * i / N; sh.lineTo(x, h0 + (H - h0) * Math.pow(Math.abs(x / inn), 2.2)); }
+  for (let i = N - 1; i >= -N + 1; i--) { const x = inn * i / N; sh.lineTo(x, archY(x)); }
   for (let i = N; i >= 1; i--) sh.lineTo(-outer(i / N), H * i / N);
   let geo = new THREE.ExtrudeGeometry(sh, { depth: DEP * 2, bevelEnabled: false, curveSegments: 4, steps: 1 });
   geo.translate(0, 0, -DEP);
-  const lens = (x) => 0.38 + 0.62 * Math.sqrt(Math.max(0, 1 - (x / (W + 0.5)) * (x / (W + 0.5))));
   if (geo.index) geo = geo.toNonIndexed();
   const p = geo.attributes.position, uv = geo.attributes.uv;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) * lens(x)); uv.setXY(i, (x + W) / (2 * W), y / H); }
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i);
+    p.setZ(i, p.getZ(i) * lens(x));
+    uv.setXY(i, (x + W) / (2 * W), y / H);
+  }
   geo.computeVertexNormals();
-  // smooth the curved front and back faces analytically
-  const nr = geo.attributes.normal, e = 0.01;
+  // Smooth curved front & back elliptical normals analytically
+  const nr = geo.attributes.normal, eps = 0.01;
   for (let i = 0; i < nr.count; i++) {
     if (Math.abs(nr.getZ(i)) < 0.6) continue;
     const x = p.getX(i), sg = Math.sign(p.getZ(i)) || 1;
-    const dz = sg * DEP * (lens(x + e) - lens(x - e)) / (2 * e);
-    const v = new THREE.Vector3(-dz, 0, sg).normalize(); nr.setXYZ(i, v.x, v.y, v.z);
+    const dz = sg * DEP * (lens(x + eps) - lens(x - eps)) / (2 * eps);
+    const v = new THREE.Vector3(-dz, 0, sg).normalize();
+    nr.setXYZ(i, v.x, v.y, v.z);
   }
-  const mat = new THREE.MeshPhongMaterial({ map: TEX.kingdom, shininess: 70, specular: 0x5a6676, flatShading: false });
-  g.add(new THREE.Mesh(geo, mat));
+  const glassMat = lmGlassMat('kingdomGlass', getKingdomTex(), { shininess: 105, specular: 0xe6f7ff, emissive: 0x1e4472, emissiveIntensity: 0.28 });
+  g.add(new THREE.Mesh(geo, glassMat));
+
   const by = 0.89 * H, bx = inn * Math.pow((by - h0) / (H - h0), 1 / 2.2);
   g.add(new THREE.Mesh(merge([P.box(bx * 2 + 3, 5, 12, 0x6f8196, { y: by }), P.box(bx * 2 + 3, 0.8, 12.6, 0xd7e0ea, { y: by - 2.8 }), P.box(bx * 2 + 3, 0.8, 12.6, 0xd7e0ea, { y: by + 2.8 })]), MAT.lamb));
   // curved mall podium
