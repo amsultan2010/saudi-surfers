@@ -157,7 +157,7 @@ function railSignal(x, z, y0, aspect, solid, glow) {
 }
 function heritageLamp(x, z, y0, side, solid, glow) {
   const f = -side;
-  const iron = 0x262e3a, gold = 0xdba33a;
+  const iron = 0x242d3b, gold = 0xf0b22e;
   solid.push(
     P.cyl(0.18, 0.26, 0.55, 10, iron, { x, y: y0 + 0.28, z }),
     P.cyl(0.07, 0.1, 4.7, 10, iron, { x, y: y0 + 2.85, z }),
@@ -170,7 +170,7 @@ function heritageLamp(x, z, y0, side, solid, glow) {
     P.cone(0.24, 0.26, 6, iron, { x: x + f * 0.78, y: y0 + 5.18, z }),
     P.cyl(0.14, 0.1, 0.1, 6, iron, { x: x + f * 0.78, y: y0 + 4.64, z })
   );
-  glow.push(P.cyl(0.15, 0.12, 0.36, 6, 0xfff0a6, { x: x + f * 0.78, y: y0 + 4.88, z }));
+  glow.push(P.cyl(0.15, 0.12, 0.36, 6, 0xfff3a8, { x: x + f * 0.78, y: y0 + 4.88, z }));
 }
 function thirdRail(x, side, solid) {
   // low-profile Riyadh Metro covered third-rail conductor bar along outer track edge (no overhead wires)
@@ -188,14 +188,14 @@ function thirdRail(x, side, solid) {
   }
 }
 function cafeSet(x, z, y0, seed, solid) {
-  const cols = [0x0b9a68, 0xe04235, 0x1d78c8, 0xe88a1a];
+  const cols = [0x00b06b, 0xf23830, 0x1682e8, 0xff920a];
   const col = cols[seed % cols.length];
   // round marble table + pedestal + brass dallah pot
   solid.push(
     P.cyl(0.28, 0.34, 0.06, 10, 0x2e343d, { x, y: y0 + 0.03, z }),
     P.cyl(0.05, 0.06, 0.74, 8, 0x2e343d, { x, y: y0 + 0.4, z }),
-    P.cyl(0.52, 0.52, 0.06, 12, 0xf7efe0, { x, y: y0 + 0.78, z }),
-    P.cyl(0.05, 0.08, 0.22, 8, 0xe2a82e, { x: x + 0.12, y: y0 + 0.92, z: z + 0.05 })
+    P.cyl(0.52, 0.52, 0.06, 12, 0xfff6e5, { x, y: y0 + 0.78, z }),
+    P.cyl(0.05, 0.08, 0.22, 8, 0xf2b426, { x: x + 0.12, y: y0 + 0.92, z: z + 0.05 })
   );
   // two bistro chairs
   for (const dz of [-0.66, 0.66]) {
@@ -217,26 +217,26 @@ function cafeSet(x, z, y0, seed, solid) {
 }
 function qahwaCart(x, z, y0, side, solid, glow) {
   const f = -side;
-  const wood = 0x9b5a2e, darkW = 0x69391b, gold = 0xebb02e;
+  const wood = 0xa85f2e, darkW = 0x703b1a, gold = 0xf5b824;
   // wheeled wooden cart body
   solid.push(
     P.box(1.15, 0.88, 2.0, wood, { x, y: y0 + 0.72, z }),
-    P.box(1.26, 0.1, 2.12, 0xf2e4cc, { x, y: y0 + 1.18, z }),
-    P.box(1.18, 0.14, 2.02, 0xc8262e, { x, y: y0 + 0.94, z }),
+    P.box(1.26, 0.1, 2.12, 0xfaebd2, { x, y: y0 + 1.18, z }),
+    P.box(1.18, 0.14, 2.02, 0xe0262e, { x, y: y0 + 0.94, z }),
     // spoked wooden wheels
     P.tor(0.32, 0.05, 6, 14, TAU, darkW, { x: x + f * 0.62, y: y0 + 0.34, z: z - 0.58, ry: Math.PI / 2 }),
     P.tor(0.32, 0.05, 6, 14, TAU, darkW, { x: x + f * 0.62, y: y0 + 0.34, z: z + 0.58, ry: Math.PI / 2 }),
     // golden dallah + tea samovar on counter
     P.cyl(0.08, 0.13, 0.38, 10, gold, { x: x + f * 0.15, y: y0 + 1.42, z: z - 0.35 }),
     P.cone(0.09, 0.16, 10, gold, { x: x + f * 0.15, y: y0 + 1.68, z: z - 0.35 }),
-    P.cyl(0.14, 0.16, 0.46, 10, 0xd4d9e0, { x: x + f * 0.1, y: y0 + 1.46, z: z + 0.35 }),
+    P.cyl(0.14, 0.16, 0.46, 10, 0xdce2ea, { x: x + f * 0.1, y: y0 + 1.46, z: z + 0.35 }),
     // 4 canopy posts + striped Najdi roof
     ...[-0.92, 0.92].flatMap((dz) => [-0.52, 0.52].map((dx) => P.cyl(0.03, 0.03, 1.35, 6, gold, { x: x + dx, y: y0 + 1.85, z: z + dz })))
   );
   for (let i = 0; i < 6; i++) {
-    solid.push(P.box(1.48, 0.12, 0.38, i % 2 ? 0xfff6e5 : 0xd42c2c, { x, y: y0 + 2.55, z: z - 0.95 + i * 0.38, rz: f * 0.12 }));
+    solid.push(P.box(1.48, 0.12, 0.38, i % 2 ? 0xfff9eb : 0xe82828, { x, y: y0 + 2.55, z: z - 0.95 + i * 0.38, rz: f * 0.12 }));
   }
-  glow.push(P.sph(0.1, 0xffe896, { x: x + f * 0.45, y: y0 + 2.34, z }, 8, 6));
+  glow.push(P.sph(0.1, 0xffed96, { x: x + f * 0.45, y: y0 + 2.34, z }, 8, 6));
 }
 function dateCrates(x, z, y0, seed, solid) {
   const crate = (cx, cy, cz, ry, fillCol) => {
