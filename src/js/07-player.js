@@ -430,6 +430,29 @@ function updateActors(dt, t, mode) {
   if (P_.landT > 0) { P_.landT -= dt; R.hips.position.y -= P_.landT * 0.5; }
   const baseScale = R._baseScale || (R._baseScale = R.body.scale.x || 1.15);
   R.body.scale.setScalar(P_.outfitPop > 0 ? baseScale * (1 + Math.sin((P_.outfitPop / 0.25) * Math.PI) * 0.14) : baseScale);
+  // hoverboard attachment + carving animation
+  if (R.boardAnchor && BOARD_MESH) {
+    const popS = P_.boardPop > 0 ? 1 + Math.sin((P_.boardPop / 0.28) * Math.PI) * 0.22 : 1;
+    BOARD_MESH.scale.setScalar(popS);
+    if (pose !== 'hover') R.boardAnchor.position.set(0, 0, 0);
+    if (mode === 'title') {
+      R.boardAnchor.visible = true;
+      if (pose === 'hover') {
+        BOARD_MESH.position.set(0, 0, 0);
+        BOARD_MESH.rotation.set(0.06, Math.sin(t * 2.8) * 0.14, Math.sin(t * 2.4) * 0.1);
+      } else {
+        BOARD_MESH.position.set(0.95, 1.14 + Math.sin(t * 3.1) * 0.08, -0.1);
+        BOARD_MESH.rotation.set(-0.3, 0.45 + Math.sin(t * 1.4) * 0.2, 1.12);
+      }
+    } else if (hoverActive) {
+      R.boardAnchor.visible = true;
+      BOARD_MESH.position.set(0, 0, 0);
+      const pitch = P_.grounded ? 0 : clamp(P_.vy * 0.025, -0.22, 0.32);
+      BOARD_MESH.rotation.set(pitch, -P_.lean * 0.55, -P_.lean * 0.85);
+    } else {
+      R.boardAnchor.visible = false;
+    }
+  }
   flapTails(R, t, P_.speed);
   R.jetpack.visible = P_.pw.jetpack > 0;
   for (const f of R.flames) { const k = 0.8 + Math.random() * 0.5; f.scale.set(0.45 * k, 0.95 * k, 1); }
