@@ -47,6 +47,16 @@ function buildWardrobe() {
   }
   syncWardrobeUI();
 }
+function syncWardrobeUI() {
+  for (const el of document.querySelectorAll('#outfitChips .w-chip')) {
+    const on = el.dataset.id === WARDROBE.outfit;
+    el.classList.toggle('active', on); el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  for (const el of document.querySelectorAll('#boardChips .w-chip')) {
+    const on = el.dataset.id === WARDROBE.board;
+    el.classList.toggle('active', on); el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
 function updateMuteIcon() { $('#muteWave').toggleAttribute('hidden', AUD.muted); $('#muteX').toggleAttribute('hidden', !AUD.muted); $('#btnMute').setAttribute('aria-label', AUD.muted ? 'Unmute sound' : 'Mute sound'); }
 function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 function hudUpdate(dt) {
