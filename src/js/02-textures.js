@@ -719,6 +719,18 @@ function facadeTexture(wM, hM, pal, shop, style) {
           // Timber corbel brackets & sill
           g.fillStyle = '#4f2812'; g.fillRect(cx - ww * 0.72, wy + wh + 6, ww * 1.44, 16);
           for (const bx of [-0.52, 0, 0.52]) g.fillRect(cx + bx * ww - 7, wy + wh + 22, 14, 18);
+        } else if (style === 'arch') {
+          // Najdi / Salmani arched window with crisp white limestone surround & sky glass
+          g.fillStyle = 'rgba(40,18,8,.22)';
+          g.beginPath(); g.moveTo(cx - ww / 2 - 10 + 6, wy + wh + 14); g.lineTo(cx - ww / 2 - 10 + 6, wy + ww / 2 + 6); g.arc(cx + 6, wy + ww / 2 + 6, ww / 2 + 10, Math.PI, 0); g.lineTo(cx + ww / 2 + 10 + 6, wy + wh + 14); g.fill();
+          g.fillStyle = '#fff6e6';
+          g.beginPath(); g.moveTo(cx - ww / 2 - 10, wy + wh + 8); g.lineTo(cx - ww / 2 - 10, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2 + 10, Math.PI, 0); g.lineTo(cx + ww / 2 + 10, wy + wh + 8); g.fill();
+          g.fillStyle = fillLinearGrad(g, cx, wy, cx, wy + wh, [[0, '#62b8ff'], [0.55, '#2b77c9'], [1, '#184480']]);
+          g.beginPath(); g.moveTo(cx - ww / 2, wy + wh); g.lineTo(cx - ww / 2, wy + ww / 2); g.arc(cx, wy + ww / 2, ww / 2, Math.PI, 0); g.lineTo(cx + ww / 2, wy + wh); g.fill();
+          // Window panes & white reflection
+          g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(cx - ww / 2 + 10, wy + ww * 0.45, 11, wh - ww * 0.5);
+          g.fillStyle = '#fff6e6'; g.fillRect(cx - 3, wy + 8, 6, wh - 8); g.fillRect(cx - ww / 2, wy + wh * 0.56, ww, 6);
+          g.fillStyle = pal.dark; g.fillRect(cx - ww / 2 - 14, wy + wh + 4, ww + 28, 14);
         }
       }
     }
