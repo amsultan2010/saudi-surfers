@@ -44,6 +44,21 @@ function charMats() {
   shemTex.repeat.set(2.5, 2.5);
   CHAR_MAT.shemagh = new THREE.MeshToonMaterial({ map: shemTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
 
+  // Crisp snowy-white Diriyah ghutra weave
+  const ghutTex = canvasTex(256, 256, (g, W, H) => {
+    g.fillStyle = '#fbfaf5';
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(218,210,192,0.22)';
+    for (let i = 0; i < W; i += 8) {
+      g.fillRect(i, 0, 2, H);
+      g.fillRect(0, i, W, 2);
+    }
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    for (let i = 4; i < W; i += 16) g.fillRect(i, 0, 2, H);
+  });
+  ghutTex.repeat.set(2, 2);
+  CHAR_MAT.ghutra = new THREE.MeshToonMaterial({ map: ghutTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
+
   return CHAR_MAT;
 }
 
