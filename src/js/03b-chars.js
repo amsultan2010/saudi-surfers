@@ -931,20 +931,35 @@ function poseRig(r, phase, mode, t, k = 1) {
     r.hips.position.y = r.o.hipY - 0.08;
     set(r.torso, 0.35, j * 0.25, j * 0.22);
     set(r.head, -0.2, -j * 0.3);
-  } else if (mode === 'fall') {
-    set(r.lL.hp, -0.4); set(r.lR.hp, 0.3); set(r.lL.kn, -0.3); set(r.lR.kn, -0.6);
-    set(r.aL.sh, -2.4, 0, -0.6); set(r.aR.sh, -2.2, 0, 0.6); set(r.aL.el, 0.2); set(r.aR.el, 0.2);
-    r.hips.position.y = r.o.hipY; set(r.torso, -0.4); set(r.head, -0.3);
+  } else if (mode === 'fall' || mode === 'caught') {
+    const w = Math.sin(t * 14) * 0.18;
+    set(r.lL.hp, -0.45 + w); set(r.lR.hp, 0.35 - w);
+    set(r.lL.kn, -0.35); set(r.lR.kn, -0.68);
+    set(r.aL.sh, -2.45 + w, 0, -0.65); set(r.aR.sh, -2.25 - w, 0, 0.65);
+    set(r.aL.el, 0.28); set(r.aR.el, 0.28);
+    r.hips.position.y = r.o.hipY;
+    set(r.torso, -0.42, w * 0.6); set(r.head, -0.32, -w * 0.5);
   } else if (mode === 'dance') {
-    const b = Math.sin(t * 7), b2 = Math.sin(t * 3.5);
-    set(r.lL.hp, 0.1 + Math.max(0, b) * 0.5); set(r.lR.hp, 0.1 + Math.max(0, -b) * 0.5); set(r.lL.kn, -Math.max(0, b) * 0.8); set(r.lR.kn, -Math.max(0, -b) * 0.8);
-    set(r.aL.sh, 0.3 + b * 0.6, 0, -0.5 - b2 * 0.4); set(r.aR.sh, 0.3 - b * 0.6, 0, 0.5 - b2 * 0.4); set(r.aL.el, 1.2); set(r.aR.el, 1.2);
-    r.hips.position.y = r.o.hipY + Math.abs(b) * 0.06; set(r.torso, 0.05, b2 * 0.3, b * 0.08); set(r.head, 0, b2 * 0.3, -b * 0.1);
+    const b = Math.sin(t * 6.4), b2 = Math.sin(t * 3.2), b4 = Math.abs(Math.sin(t * 3.2));
+    set(r.lL.hp, 0.14 + Math.max(0, b) * 0.42, 0, -0.08);
+    set(r.lR.hp, 0.14 + Math.max(0, -b) * 0.42, 0, 0.08);
+    set(r.lL.kn, -Math.max(0, b) * 0.65 - 0.08);
+    set(r.lR.kn, -Math.max(0, -b) * 0.65 - 0.08);
+    set(r.aL.sh, 0.38 + b * 0.52, 0, -0.48 - b2 * 0.35);
+    set(r.aR.sh, 0.48 - b * 0.52, 0, 0.48 - b2 * 0.35);
+    set(r.aL.el, 1.15 + b4 * 0.25); set(r.aR.el, 1.25 - b4 * 0.2);
+    r.hips.position.y = r.o.hipY + Math.abs(b) * 0.065;
+    set(r.hips, 0, b2 * 0.14, b * 0.05);
+    set(r.torso, 0.05, b2 * 0.26, b * 0.07);
+    set(r.head, Math.sin(t * 6.4) * 0.06, b2 * 0.22, -b * 0.09);
   } else {
-    const b = Math.sin(t * 2.2);
-    set(r.lL.hp, 0.05); set(r.lR.hp, -0.05); set(r.lL.kn, -0.05); set(r.lR.kn, -0.05);
-    set(r.aL.sh, 0.1, 0, -0.15 - b * 0.04); set(r.aR.sh, 0.1, 0, 0.15 + b * 0.04); set(r.aL.el, 0.3); set(r.aR.el, 0.3);
-    r.hips.position.y = r.o.hipY + b * 0.015; set(r.torso, 0.02 + b * 0.02); set(r.head, 0, Math.sin(t * 0.7) * 0.3);
+    const b = Math.sin(t * 2.4);
+    set(r.lL.hp, 0.06, 0, -0.05); set(r.lR.hp, -0.04, 0, 0.05);
+    set(r.lL.kn, -0.08); set(r.lR.kn, -0.08);
+    set(r.aL.sh, 0.1, 0, -0.16 - b * 0.04); set(r.aR.sh, 0.1, 0, 0.16 + b * 0.04);
+    set(r.aL.el, 0.34); set(r.aR.el, 0.34);
+    r.hips.position.y = r.o.hipY + b * 0.018;
+    set(r.torso, 0.03 + b * 0.02); set(r.head, 0, Math.sin(t * 0.8) * 0.28);
   }
 }
 function flapTails(r, t, speed) {
