@@ -25,6 +25,28 @@ function hoverAccentHex() {
   const b = getHoverboards().find((x) => x.id === WARDROBE.board) || getHoverboards()[0];
   return new THREE.Color((b && b.accent) || '#0ea5e9').getHex();
 }
+function makeFallbackHoverboard(boardId) {
+  const g = new THREE.Group();
+  const cols = { sadu: [0xd62828, 0xf6efe4, 0xffd21f], falcon: [0x008c45, 0xf8d24a, 0x16213f], metro: [0x0ea5e9, 0xeef6ff, 0x1d4ed8] };
+  const [main, trim, glow] = cols[boardId] || cols.sadu;
+  const deck = merge([
+    P.box(0.56, 0.075, 1.32, main, { y: 0.04 }),
+    P.cyl(0.28, 0.28, 0.075, 16, main, { y: 0.04, z: -0.66, sz: 0.72 }),
+    P.cyl(0.28, 0.28, 0.075, 16, main, { y: 0.04, z: 0.66, sz: 0.72 }),
+    P.box(0.42, 0.02, 1.12, trim, { y: 0.082 }),
+    P.box(0.46, 0.03, 0.16, glow, { y: 0.086, z: -0.35 }),
+    P.box(0.46, 0.03, 0.16, glow, { y: 0.086, z: 0.35 }),
+    P.cyl(0.14, 0.11, 0.05, 14, glow, { y: -0.015, z: -0.45 }),
+    P.cyl(0.14, 0.11, 0.05, 14, glow, { y: -0.015, z: 0.45 })
+  ]);
+  g.add(new THREE.Mesh(deck, MAT.toon));
+  return g;
+}
+function buildBoardMesh(boardId) {
+  const m = typeof makeHoverboard === 'function' ? makeHoverboard(boardId) : makeFallbackHoverboard(boardId);
+  castAll(m, false);
+  return m;
+}
 
 function initActors() {
   RIG = makeRunner(); scene.add(RIG.root); castAll(RIG.root, false);
