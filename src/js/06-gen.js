@@ -89,6 +89,15 @@ function coinLine(lane, s0, n, step, y = 1.0) { for (let i = 0; i < n; i++) addC
 function coinArc(lane, sc, base, peak, step = 2.1) {
   for (let i = -3; i <= 3; i++) { const u = i / 3.4; addCoin(LX(lane), base + 0.9 + peak * (1 - u * u), sc + i * step); }
 }
+function coinRamp(lane, sRampStart, roofLen) {
+  // smooth rising arc up the ramp onto the train roof
+  for (let i = 0; i < 4; i++) {
+    const u = (i + 0.5) / 4;
+    addCoin(LX(lane), 0.95 + DIM.ROOF * u + Math.sin(u * Math.PI) * 0.25, sRampStart + u * DIM.RAMP_L);
+  }
+  const nRoof = Math.max(2, Math.floor((roofLen - 1.5) / 3.0));
+  coinLine(lane, sRampStart + DIM.RAMP_L + 1.5, nRoof, 3.0, DIM.ROOF + 1.0);
+}
 
 function clearObjects() {
   for (const t of OBJ.trains) for (const c of t.cars) releaseCar(t.line, c);
