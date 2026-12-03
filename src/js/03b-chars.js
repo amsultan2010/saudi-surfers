@@ -1711,12 +1711,66 @@ function poseRig(r, phase, mode, t, k = 1) {
     // Proud forward jetpack flight lean (negative rx -> tilted forward into the wind!)
     set(r.torso, -0.48, -bank * 0.25, -bank * 0.2);
     set(r.head, 0.44, bank * 0.2, -bank * 0.15);
+  } else if (mode === 'stumble') {
+    // Dramatic off-balance recovery flail
+    const j = Math.sin(t * 22), j2 = Math.cos(t * 16);
+    set(r.lL.hp, 0.68 * j); set(r.lR.hp, -0.58 * j);
+    set(r.lL.kn, -0.92); set(r.lR.kn, -0.78);
+    setAnkle(r.lL, 0.25 * j); setAnkle(r.lR, -0.25 * j);
+    set(r.aL.sh, -0.85 + j * 0.55, 0, -1.18 + j2 * 0.2);
+    set(r.aR.sh, 0.78 - j * 0.55, 0, 1.18 - j2 * 0.2);
+    set(r.aL.el, 0.58); set(r.aR.el, 0.58);
+    r.hips.position.y = r.o.hipY - 0.09;
+    set(r.torso, 0.28 + j2 * 0.12, j * 0.28, j * 0.24);
+    set(r.head, -0.18, -j * 0.34, -j * 0.14);
+  } else if (mode === 'fall' || mode === 'caught') {
+    // Dramatic startled tumble / caught animation
+    const w = Math.sin(t * 15) * 0.22;
+    set(r.lL.hp, -0.35 + w, 0, -0.12); set(r.lR.hp, 0.42 - w, 0, 0.12);
+    set(r.lL.kn, -0.42 - Math.abs(w) * 0.5); set(r.lR.kn, -0.78);
+    setAnkle(r.lL, -0.35); setAnkle(r.lR, 0.25);
+    set(r.aL.sh, 2.35 + w, 0, -0.68); set(r.aR.sh, 2.15 - w, 0, 0.68);
+    set(r.aL.el, 0.35 + Math.abs(w)); set(r.aR.el, 0.35 + Math.abs(w));
+    r.hips.position.y = r.o.hipY;
+    set(r.torso, 0.36, w * 0.7, w * 0.3);
+    set(r.head, -0.26, -w * 0.6);
+  } else if (mode === 'dance') {
+    // Charismatic, lively Subway Surfers title showcase groove
+    const b = Math.sin(t * 6.2), b2 = Math.sin(t * 3.1), b4 = Math.abs(Math.sin(t * 3.1));
+    const pop = Math.abs(b);
+    set(r.lL.hp, 0.12 + Math.max(0, b) * 0.38, 0, -0.09);
+    set(r.lR.hp, 0.12 + Math.max(0, -b) * 0.38, 0, 0.09);
+    set(r.lL.kn, -Math.max(0, b) * 0.66 - 0.10);
+    set(r.lR.kn, -Math.max(0, -b) * 0.66 - 0.10);
+    setAnkle(r.lL, Math.max(0, b) * 0.36 - 0.04, 0, 0.06);
+    setAnkle(r.lR, Math.max(0, -b) * 0.36 - 0.04, 0, -0.06);
+    set(r.aL.sh, 0.36 + b * 0.48, 0.14 * b2, -0.46 - b2 * 0.32);
+    set(r.aR.sh, 0.46 - b * 0.48, 0.14 * b2, 0.46 - b2 * 0.32);
+    set(r.aL.el, 1.18 + b4 * 0.28); set(r.aR.el, 1.28 - b4 * 0.22);
+    r.hips.position.y = r.o.hipY - 0.02 + pop * 0.072;
+    r.hips.scale.set(1 + (1 - pop) * 0.028, 1 - (1 - pop) * 0.028, 1 + (1 - pop) * 0.028);
+    set(r.hips, -0.02, b2 * 0.18, b * 0.06);
+    set(r.torso, -0.05 + b * 0.04, b2 * 0.24, -b * 0.07);
+    set(r.head, 0.05 + Math.sin(t * 6.2) * 0.06, -b2 * 0.18, -b * 0.08);
+  } else {
+    // Expressive idle ready-stance (authoritative chest-out stance for police officer)
+    const b = Math.sin(t * 2.5);
+    set(r.lL.hp, 0.06, 0, r.isGuard ? -0.09 : -0.05);
+    set(r.lR.hp, -0.04, 0, r.isGuard ? 0.09 : 0.05);
+    set(r.lL.kn, -0.10); set(r.lR.kn, -0.10);
+    setAnkle(r.lL, 0.04); setAnkle(r.lR, 0.04);
+    set(r.aL.sh, 0.10, 0, (r.isGuard ? -0.24 : -0.16) - b * 0.04);
+    set(r.aR.sh, 0.10, 0, (r.isGuard ? 0.24 : 0.16) + b * 0.04);
+    set(r.aL.el, r.isGuard ? 0.48 : 0.36); set(r.aR.el, r.isGuard ? 0.48 : 0.36);
+    r.hips.position.y = r.o.hipY + b * 0.020;
+    set(r.torso, (r.isGuard ? 0.04 : -0.03) + b * 0.02);
+    set(r.head, 0.02, Math.sin(t * 0.9) * 0.26, Math.sin(t * 1.25) * 0.04);
   }
 }
 
 function flapTails(r, t, speed) {
   if (!r.tails || !r.tails.length) return;
-  const sp = Math.min(1, Math.max(0, speed) / 24);
+  const sp = clamp(speed / 24, 0, 1.35);
   for (let i = 0; i < r.tails.length; i++) {
     const m = r.tails[i];
     const u = m.userData || {};
@@ -1725,23 +1779,23 @@ function flapTails(r, t, speed) {
     const side = u.side || 0;
     const baseY = u.baseY || 0;
     if (kind === 'bisht') {
-      // Grand flowing Diriyah bisht cloak billow (negative rx streams backward toward +Z)
-      const lift = (u.baseX || 0.25) + sp * 0.62;
-      const wave = Math.sin(t * (9.5 + sp * 4.5) + ph) * (0.11 + sp * 0.14);
-      const sway = Math.sin(t * 6.5 + ph) * (0.06 + sp * 0.08) + side * (0.06 + sp * 0.12);
-      m.rotation.set(-lift + wave, baseY + side * sp * 0.14, sway);
+      // Grand flowing multi-harmonic Diriyah bisht cloak billow (negative rx streams backward toward +Z)
+      const lift = (u.baseX || 0.26) + sp * 0.64;
+      const wave = Math.sin(t * (9.2 + sp * 4.8) + ph) * (0.11 + sp * 0.14) + Math.sin(t * 17.5 + ph * 1.7) * 0.035 * sp;
+      const sway = Math.sin(t * 6.2 + ph) * (0.06 + sp * 0.09) + side * (0.07 + sp * 0.13);
+      m.rotation.set(-lift + wave, baseY + side * sp * 0.15 + Math.cos(t * 7.5 + ph) * 0.05, sway);
     } else if (kind === 'bandana') {
-      // Quick snappy street bandana flutter
-      const lift = (u.baseX || 0.5) + sp * 0.72;
-      const wave = Math.sin(t * (18 + sp * 6) + ph) * (0.18 + sp * 0.16);
-      const sway = Math.sin(t * 13 + ph) * 0.16 + side * 0.15;
-      m.rotation.set(-lift + wave, 0, sway);
+      // Quick snappy street bandana airstream flutter
+      const lift = (u.baseX || 0.52) + sp * 0.72;
+      const wave = Math.sin(t * (18.5 + sp * 6.5) + ph) * (0.17 + sp * 0.15) + Math.sin(t * 29 + ph) * 0.04 * sp;
+      const sway = Math.sin(t * 13.5 + ph) * 0.16 + side * (0.14 + sp * 0.10);
+      m.rotation.set(-lift + wave, Math.sin(t * 11 + ph) * 0.10, sway);
     } else {
-      // Classic shemagh / white ghutra twin tails trailing behind head
+      // Classic shemagh / white ghutra curved tails streaming fluidly behind head
       const lift = (u.baseX || 0.38) + sp * 0.68;
-      const wave = Math.sin(t * (15 + sp * 5) + ph) * (0.14 + sp * 0.14);
-      const sway = Math.sin(t * 10.5 + ph) * 0.12 + side * (0.08 + sp * 0.08);
-      m.rotation.set(-lift + wave, 0, sway);
+      const wave = Math.sin(t * (14.5 + sp * 5.2) + ph) * (0.13 + sp * 0.14) + Math.sin(t * 24 + ph * 1.4) * 0.035 * sp;
+      const sway = Math.sin(t * 10.2 + ph) * 0.12 + side * (0.08 + sp * 0.09);
+      m.rotation.set(-lift + wave, Math.cos(t * 9.0 + ph) * 0.06, sway);
     }
   }
 }
