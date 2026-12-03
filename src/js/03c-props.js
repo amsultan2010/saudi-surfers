@@ -660,14 +660,25 @@ function makeCorridorMosque(seed) {
   g.userData = { len: d, w };
   return g;
 }
+
 function lowDesigns() {
   const out = [], styles = ['mash', 'arch', 'shut'];
-  for (let i = 0; i < 14; i++) out.push({ w: rand(10, 13), h: rand(8.6, 13), d: rand(12, 21), pal: WALLS[(i * 3) % WALLS.length], shop: SHOPS[i % SHOPS.length], style: styles[(i * 2) % 3] });
+  for (let i = 0; i < 14; i++) {
+    out.push({
+      w: rand(9.4, 11.0), h: rand(7.6, 12.2), d: rand(11.5, 16.2),
+      pal: WALLS[(i * 3) % WALLS.length], shop: SHOPS[i % SHOPS.length], style: styles[(i * 2) % 3], seed: i
+    });
+  }
   return out;
 }
 function streetDesigns() {
   const out = [], styles = ['mash', 'arch', 'shut'];
-  for (let i = 0; i < 8; i++) out.push({ w: rand(12, 16), h: rand(10, 16), d: rand(16, 24), pal: WALLS[i % WALLS.length], shop: SHOPS[(i * 3) % SHOPS.length], style: styles[i % 3] });
+  for (let i = 0; i < 8; i++) {
+    out.push({
+      w: rand(10.0, 12.5), h: rand(8.6, 12.6), d: rand(12.5, 17.5),
+      pal: WALLS[i % WALLS.length], shop: SHOPS[(i * 3) % SHOPS.length], style: styles[i % 3], seed: i + 10
+    });
+  }
   return out;
 }
 
