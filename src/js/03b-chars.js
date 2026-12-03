@@ -264,16 +264,33 @@ function handParts(r, skin, side, y, glove) {
   return p;
 }
 
-function eyeParts(x, y, z, iris, s = 1) {
+/* ---------- expressive Pixar/Subway Surfers eyes & sculpted head ---------- */
+function eyeParts(x, y, z, iris, s = 1, side = 1) {
+  const irisHi = new THREE.Color(iris).lerp(new THREE.Color(0xf6b962), 0.36).getHex();
+  const irisDk = new THREE.Color(iris).multiplyScalar(0.55).getHex();
   return [
-    P.sph(0.076 * s, 0xffffff, { x, y, z, sz: 0.54 }, 20, 16),
-    P.sph(0.047 * s, iris, { x, y: y - 0.004, z: z - 0.032 * s, sz: 0.5 }, 16, 12),
-    P.sph(0.027 * s, 0x0a0606, { x, y: y - 0.004, z: z - 0.044 * s, sz: 0.5 }, 12, 10),
-    P.sph(0.014 * s, 0xffffff, { x: x + 0.015 * s, y: y + 0.018 * s, z: z - 0.054 * s }, 8, 6),
-    P.sph(0.008 * s, 0xffffff, { x: x - 0.014 * s, y: y - 0.014 * s, z: z - 0.05 * s }, 6, 4),
-    P.tor(0.068 * s, 0.011 * s, 6, 16, Math.PI * 0.9, 0x1c120d, { x, y: y + 0.012 * s, z: z - 0.032 * s, rz: 0.15 })
+    // Smooth glossy almond sclera
+    P.sph(0.078 * s, 0xfdfdff, { x, y, z, sx: 1.04, sy: 1.08, sz: 0.52 }, 24, 18),
+    // Subtle dark outer limbal ring for cartoon pop
+    P.sph(0.053 * s, irisDk, { x, y: y - 0.004 * s, z: z - 0.028 * s, sy: 1.06, sz: 0.48 }, 20, 16),
+    // Rich warm iris core + lower amber bounce ring
+    P.sph(0.045 * s, iris, { x, y: y - 0.005 * s, z: z - 0.034 * s, sy: 1.04, sz: 0.46 }, 18, 14),
+    P.sph(0.030 * s, irisHi, { x, y: y - 0.017 * s, z: z - 0.039 * s, sx: 1.15, sy: 0.72, sz: 0.44 }, 14, 10),
+    // Crisp deep pupil
+    P.sph(0.026 * s, 0x0b0708, { x, y: y - 0.004 * s, z: z - 0.044 * s, sy: 1.05, sz: 0.45 }, 16, 12),
+    // Twin bright specular catchlights (big upper-right + tiny lower-left)
+    P.sph(0.0155 * s, 0xffffff, { x: x + 0.017 * s, y: y + 0.020 * s, z: z - 0.054 * s }, 10, 8),
+    P.sph(0.0085 * s, 0xffffff, { x: x - 0.015 * s, y: y - 0.015 * s, z: z - 0.051 * s }, 8, 6),
+    // Curved expressive upper eyelid lash line
+    tubeCurve([
+      [x - 0.078 * s * side, y + 0.014 * s, z - 0.018 * s],
+      [x - 0.032 * s * side, y + 0.064 * s, z - 0.038 * s],
+      [x + 0.036 * s * side, y + 0.066 * s, z - 0.038 * s],
+      [x + 0.082 * s * side, y + 0.022 * s, z - 0.016 * s]
+    ], 0.0125 * s, 0x1a110c, null, 18, 8, false, true)
   ];
 }
+
 function runnerFaceParts(skin) {
   return [
     P.cyl(0.082, 0.095, 0.14, 20, skin, { y: 0.03 }),
