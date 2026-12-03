@@ -544,6 +544,30 @@ function lmFaisaliah() {
     ));
   }
 
+  // Open steel lattice crown above & below The Globe (zero beams clipping through the sphere!)
+  const ringHeights = [yCap, 0.825 * H, 0.895 * H];
+  for (let ti = 0; ti < ringHeights.length; ti++) {
+    const ty = ringHeights[ti], tr = rAt(ty) * 1.035;
+    for (let k = 0; k < 4; k++) {
+      const a0 = Math.PI / 4 + k * Math.PI / 2, a1 = a0 + Math.PI / 2;
+      const q0 = new THREE.Vector3(Math.cos(a0) * tr, ty, Math.sin(a0) * tr);
+      const q1 = new THREE.Vector3(Math.cos(a1) * tr, ty, Math.sin(a1) * tr);
+      parts.push(strutBetween(q0, q1, 1.05, 1.05, 8, 0xf2ede2));
+      if (ti >= 1 && ti < ringHeights.length - 1) {
+        const ny = ringHeights[ti + 1], nr = rAt(ny) * 1.035;
+        const n0 = new THREE.Vector3(Math.cos(a0) * nr, ny, Math.sin(a0) * nr);
+        const n1 = new THREE.Vector3(Math.cos(a1) * nr, ny, Math.sin(a1) * nr);
+        parts.push(strutBetween(q0, n1, 0.65, 0.65, 6, 0xe8e2d5));
+        parts.push(strutBetween(q1, n0, 0.65, 0.65, 6, 0xe8e2d5));
+      }
+      if (ti === 0) {
+        // V-braces rising from yCap deck corners up to globe cradle collar
+        const my = globeY - globeR - 1.5, mr = 5.4;
+        parts.push(strutBetween(q0, new THREE.Vector3(Math.cos(a0) * mr, my, Math.sin(a0) * mr), 0.75, 0.9, 6, 0xe8e2d5));
+      }
+    }
+  }
+
   parts.push(P.box(rAt(yCap) * 1.45, 3, rAt(yCap) * 1.45, 0xcfd3d8, { y: yCap }));
   parts.push(P.cone(3.2, 8, 4, 0xe8e4dc, { y: apex + 2, ry: Math.PI / 4 }), P.cyl(0.5, 1.4, 34, 12, 0xf2efe8, { y: apex + 20 }));
   parts.push(P.box(120, 14, 90, 0xd9cdb5, { y: 7 }), P.cone(34, 28, 4, 0x8fb2c9, { y: 28, x: 34, ry: Math.PI / 4 }));
