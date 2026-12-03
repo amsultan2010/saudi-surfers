@@ -378,7 +378,7 @@ function coinsUpdate(dt) {
     const dx = Math.abs(c.x - P_.x), dy = Math.abs(c.y - py);
     const hitS = c.s > P_.prevS - 0.7 && c.s < P_.s + 0.8;
     if (dx < 0.95 && dy < 1.35 && hitS) {
-      P_.coins++; P_.score += 5 * mult(); SFX.coin(); spark(c.x, c.y, -c.s); kill(c); continue;
+      P_.coins++; P_.score += 5 * mult(); SFX.coin(); spark(c.x, c.y, -c.s); emitFX(c.x, c.y, -c.s, 0xffd21f, 5, 'coin'); kill(c); continue;
     }
     if (ds < 230) {
       _cp.set(c.x, c.y, -c.s); _cm.compose(_cp, _cq, _cs); COINS.mesh.setMatrixAt(n++, _cm);
