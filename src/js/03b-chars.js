@@ -396,13 +396,13 @@ function buildRig(o) {
   head.add(new THREE.Mesh(merge(o.headParts), M));
   const arm = (side) => {
     const sh = new THREE.Group(); sh.position.set(side * o.shX, o.shY, 0); torso.add(sh);
-    const upParts = [...limb(o.armR, o.armR * 0.9, o.upLen, o.sleeve)];
+    const upParts = [...sculptLimb(o.armR * 1.04, o.armR * 0.88, o.upLen, o.sleeve, 28, 0.11, 0.36)];
     if (o.armUpperExtra) upParts.push(...o.armUpperExtra(side));
     sh.add(new THREE.Mesh(merge(upParts), M));
     const el = new THREE.Group(); el.position.y = -o.upLen; sh.add(el);
     const loParts = [
-      ...limb(o.armR * 0.9, o.armR * 0.8, o.loLen, o.lowerArm),
-      P.tor(o.armR * 0.86, o.armR * 0.18, 8, 24, TAU, o.cuff || o.lowerArm, { y: -o.loLen + 0.025, rx: Math.PI / 2 }),
+      ...sculptLimb(o.armR * 0.89, o.armR * 0.72, o.loLen, o.lowerArm, 28, 0.10, 0.30),
+      P.tor(o.armR * 0.80, o.armR * 0.18, 10, 26, TAU, o.cuff || o.lowerArm, { y: -o.loLen + 0.025, rx: Math.PI / 2 }),
       ...handParts(o.armR * 0.96, o.skin, side, -o.loLen - 0.015, o.glove)
     ];
     if (o.armLowerExtra) loParts.push(...o.armLowerExtra(side, -o.loLen));
@@ -411,17 +411,21 @@ function buildRig(o) {
   };
   const leg = (side) => {
     const hp = new THREE.Group(); hp.position.set(side * o.legX, -0.04, 0); hips.add(hp);
-    const thParts = [...limb(o.legR, o.legR * 0.92, o.thLen, o.pants)];
+    const thParts = [...sculptLimb(o.legR * 1.05, o.legR * 0.89, o.thLen, o.pants, 30, 0.10, 0.35)];
     if (o.legUpperExtra) thParts.push(...o.legUpperExtra(side, -o.thLen));
     hp.add(new THREE.Mesh(merge(thParts), M));
     const kn = new THREE.Group(); kn.position.y = -o.thLen; hp.add(kn);
-    const shParts = [...limb(o.legR * 0.92, o.legR * 0.82, o.shLen, o.pantsLow), ...o.foot(-o.shLen, side)];
+    const shParts = [...sculptLimb(o.legR * 0.90, o.legR * 0.74, o.shLen, o.pantsLow, 30, 0.13, 0.34)];
     if (o.legLowerExtra) shParts.push(...o.legLowerExtra(side, -o.shLen));
     kn.add(new THREE.Mesh(merge(shParts), M));
-    return { hp, kn };
+    // Dedicated ankle pivot at y = -o.shLen for natural foot push-off & flat hoverboard planting
+    const an = new THREE.Group(); an.position.y = -o.shLen; kn.add(an);
+    an.add(new THREE.Mesh(merge(o.foot(0, side)), M));
+    return { hp, kn, an };
   };
   return { root, body, boardAnchor, hips, torso, head, aL: arm(-1), aR: arm(1), lL: leg(-1), lR: leg(1), o };
 }
+
 function setRunnerBoard(rig, boardMesh) {
   if (!rig || !rig.boardAnchor) return;
   while (rig.boardAnchor.children.length) rig.boardAnchor.remove(rig.boardAnchor.children[0]);
@@ -432,6 +436,7 @@ function setRunnerBoard(rig, boardMesh) {
   }
   rig.boardMesh = boardMesh || null;
 }
+
 function attachRunnerGear(rig) {
   // Upgraded Riyadh twin-thruster jetpack
   const jp = new THREE.Group();
