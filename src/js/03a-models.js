@@ -426,7 +426,19 @@ function buildSharedGeos() {
     P.box(0.20, 0.10, hyp + 0.06, 0x262a36, { x: -1.21, y: DIM.ROOF / 2 + 0.25, z: -DIM.RAMP_L / 2, rx: ang }),
     P.box(0.20, 0.10, hyp + 0.06, 0x262a36, { x: 1.21, y: DIM.ROOF / 2 + 0.25, z: -DIM.RAMP_L / 2, rx: ang }),
     // Raised anti-slip grip cleats across ramp
+    ...[0.16, 0.32, 0.48, 0.64, 0.80, 0.92].map((t) => P.box(2.26, 0.055, 0.18, 0x5c3a1d, { y: DIM.ROOF * t + 0.055, z: -DIM.RAMP_L * t, rx: ang })),
+    // Steel ground entry wedge lip
+    P.box(2.42, 0.08, 0.36, 0x3a404f, { y: 0.04, z: -0.10 }),
+    // Sturdy timber/iron support posts & cross braces
+    P.box(0.24, DIM.ROOF * 0.48, 0.24, 0x5c3c22, { x: -1.04, y: DIM.ROOF * 0.24, z: -DIM.RAMP_L * 0.5 }),
+    P.box(0.24, DIM.ROOF * 0.48, 0.24, 0x5c3c22, { x: 1.04, y: DIM.ROOF * 0.24, z: -DIM.RAMP_L * 0.5 }),
+    P.box(2.16, 0.16, 0.16, 0x454c5c, { y: DIM.ROOF * 0.24, z: -DIM.RAMP_L * 0.5 }),
+    P.box(0.24, DIM.ROOF - 0.1, 0.24, 0x5c3c22, { x: -1.04, y: (DIM.ROOF - 0.1) / 2, z: -DIM.RAMP_L + 0.22 }),
+    P.box(0.24, DIM.ROOF - 0.1, 0.24, 0x5c3c22, { x: 1.04, y: (DIM.ROOF - 0.1) / 2, z: -DIM.RAMP_L + 0.22 }),
+    P.box(2.16, 0.18, 0.18, 0x454c5c, { y: DIM.ROOF * 0.52, z: -DIM.RAMP_L + 0.22 }),
+    P.box(2.16, 0.18, 0.18, 0x454c5c, { y: 0.45, z: -DIM.RAMP_L + 0.22 })
   ]);
+
   const legs = [];
   for (const x of [-1.0, 1.0]) for (const dz of [0.14, -0.14]) legs.push(P.cyl(0.06, 0.07, 1.05, 12, 0x4a4a58, { x, y: 0.5, z: dz, rx: dz > 0 ? -0.2 : 0.2 }));
   for (const x of [-1.0, 1.0]) legs.push(P.box(0.18, 0.12, 0.8, 0x2e2e38, { x, y: 0.06 }), P.cyl(0.06, 0.06, 0.18, 12, 0x2e2e38, { x, y: 0.06, z: 0.4, rz: Math.PI / 2 }), P.cyl(0.06, 0.06, 0.18, 12, 0x2e2e38, { x, y: 0.06, z: -0.4, rz: Math.PI / 2 }));
