@@ -434,14 +434,21 @@ function buildTextures() {
     }
   }, false);
 
-  // Coin face: gold with an embossed star
-  TEX.coin = canvasTex(128, 128, (g, W, H) => {
-    const gr = g.createRadialGradient(50, 44, 6, 64, 64, 64); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.55, '#ffcc1f'); gr.addColorStop(1, '#f39a00');
-    g.fillStyle = '#e88a00'; g.fillRect(0, 0, W, H);
-    g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 62, 0, TAU); g.fill();
-    g.strokeStyle = '#ffe36b'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 48, 0, TAU); g.stroke();
-    const star = (r1, r2, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; g.lineTo(64 + Math.cos(a) * r, 66 + Math.sin(a) * r); } g.closePath(); g.fill(); };
-    star(34, 15, '#e08600'); star(30, 13, '#ffd84a');
+  // 7. Gleaming gold coin face (256x256 rich warm Subway Surfers gold + bold embossed star contrast)
+  TEX.coin = canvasTex(256, 256, (g, W, H) => {
+    // Edge rim band (sampled at u=0.02 for torus/cylinder rim) in rich burnished amber-gold
+    g.fillStyle = '#c26500'; g.fillRect(0, 0, W, H);
+    const gr = g.createRadialGradient(94, 80, 12, 128, 128, 126);
+    gr.addColorStop(0, '#ffe873'); gr.addColorStop(0.32, '#ffc21a'); gr.addColorStop(0.72, '#e88a00'); gr.addColorStop(1, '#b55600');
+    g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 124, 0, TAU); g.fill();
+    // Bold recessed dark-amber groove + crisp bright gold inner bevel ring
+    g.strokeStyle = '#8f3f00'; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 102, 0, TAU); g.stroke();
+    g.strokeStyle = '#ffdf5e'; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 92, 0, TAU); g.stroke();
+    // Subtle glossy diagonal specular band across face
+    g.save(); g.beginPath(); g.arc(128, 128, 88, 0, TAU); g.clip();
+    g.fillStyle = 'rgba(255,248,200,.24)';
+    g.beginPath(); g.moveTo(28, 192); g.lineTo(142, 26); g.lineTo(182, 26); g.lineTo(68, 192); g.fill();
+    g.restore();
   }, false);
   // Barriers
   TEX.lowBoard = canvasTex(256, 96, (g, W, H) => {
