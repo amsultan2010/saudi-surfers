@@ -85,6 +85,22 @@ function setRunnerOutfit(outfitId) {
     spark(PL.x || 0, (PL.y || 0) + 1.1, -(PL.s || 0), col);
   }
 }
+function setHoverboardType(boardId, preview = true) {
+  const list = getHoverboards();
+  const item = list.find((b) => b.id === boardId) || list[0];
+  WARDROBE.board = item.id;
+  LS.set('board', item.id);
+  if (RIG) mountBoardOnRig(RIG, item.id);
+  if (preview) {
+    PL.boardPreviewT = 3.2;
+    PL.boardPop = 0.28;
+    const col = new THREE.Color(item.accent || '#0ea5e9').getHex();
+    if (PL.s != null) {
+      emitFX(PL.x || 0, (PL.y || 0) + 0.45, -(PL.s || 0), col, 16, 'hover');
+      spark(PL.x || 0, (PL.y || 0) + 0.55, -(PL.s || 0), col);
+    }
+  }
+}
 
 function initActors() {
   RIG = makeRunner(); scene.add(RIG.root); castAll(RIG.root, false);
