@@ -612,6 +612,33 @@ function makeModernShop(seed) {
   g.userData = { len: d, w };
   return g;
 }
+
+function makeCorridorMosque(seed) {
+  // compact neighborhood Riyadh mosque right along the corridor (hall 7.4m, dome 12.6m, minaret at rear)
+  const w = 11.4, d = 17.5, fx = -w / 2;
+  const wall = 0xf5ebd7, trim = 0xd19f62, dome = seed % 2 ? 0x2ba894 : 0xf4f0e6, gold = 0xe8b22c;
+  const solid = [], glow = [];
+  solid.push(P.box(w, 7.2, d, wall, { y: 3.6 }), P.box(w + 0.4, 0.45, d + 0.4, trim, { y: 7.35 }));
+  // Najdi shurfat crenellations along roof
+  const ns = 12;
+  for (let i = 0; i < ns; i++) {
+    const zz = -d / 2 + (i + 0.5) * d / ns;
+    solid.push(P.cone(0.36, 0.76, 4, trim, { x: fx + 0.16, y: 7.9, z: zz, ry: Math.PI / 4 }));
+  }
+  // pointed arched Najdi arcade along the sidewalk facade
+  for (let i = -2; i <= 2; i++) {
+    const az = i * 3.1;
+    solid.push(
+      P.box(0.28, 3.3, 1.7, 0x4b3b2e, { x: fx - 0.04, y: 2.1, z: az }),
+      P.cyl(0.85, 0.85, 0.28, 12, 0x4b3b2e, { x: fx - 0.04, y: 3.75, z: az, rz: Math.PI / 2 }),
+      P.box(0.32, 3.4, 0.26, trim, { x: fx - 0.12, y: 2.15, z: az - 0.98 })
+    );
+  }
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(merge(solid), MAT.toon));
+  g.userData = { len: d, w };
+  return g;
+}
 function lowDesigns() {
   const out = [], styles = ['mash', 'arch', 'shut'];
   for (let i = 0; i < 14; i++) out.push({ w: rand(10, 13), h: rand(8.6, 13), d: rand(12, 21), pal: WALLS[(i * 3) % WALLS.length], shop: SHOPS[i % SHOPS.length], style: styles[(i * 2) % 3] });
