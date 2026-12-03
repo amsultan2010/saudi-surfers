@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "bash ./build.sh && rm -rf dist && mkdir -p dist && cp index.html dist/index.html",
+  "buildCommand": "bash ./build.sh && rm -rf dist && mkdir -p dist && cp index.html favicon.svg favicon.png apple-touch-icon.png dist/ && (cp -f og-image.png dist/ 2>/dev/null || true)",
   "outputDirectory": "dist",
   "headers": [
     {
