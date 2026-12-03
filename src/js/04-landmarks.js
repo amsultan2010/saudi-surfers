@@ -506,21 +506,44 @@ function lmFaisaliah() {
   g.add(new THREE.Mesh(flatGeo(body), bodyMat));
 
   const parts = [];
+  const goldParts = [];
+  const glowParts = [];
+  const globeY = 0.735 * H, globeR = 11.4;
+
+  // 4 sweeping sculptural curved ivory corner mega-columns from base all the way to apex
+  const steps = 18;
   for (let k = 0; k < 4; k++) {
     const a = Math.PI / 4 + k * Math.PI / 2;
-    const p0 = new THREE.Vector3(Math.cos(a) * R0 * 1.02, 0, Math.sin(a) * R0 * 1.02), p1 = new THREE.Vector3(0, apex, 0);
-    const len = p0.distanceTo(p1);
-    const leg = new THREE.CylinderGeometry(1.6, 2.4, len, 10);
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
-    leg.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q)); const mid = p0.clone().add(p1).multiplyScalar(0.5); leg.translate(mid.x, mid.y, mid.z);
-    parts.push(tint(leg, 0xf2efe8));
-    // diagonal braces in the open crown
-    const b0 = new THREE.Vector3(Math.cos(a) * rAt(yCap) * 1.4, yCap, Math.sin(a) * rAt(yCap) * 1.4);
-    const a2 = a + Math.PI / 2, b1 = new THREE.Vector3(Math.cos(a2) * rAt(0.86 * H) * 1.4, 0.86 * H, Math.sin(a2) * rAt(0.86 * H) * 1.4);
-    const bl = b0.distanceTo(b1), br = new THREE.CylinderGeometry(0.7, 0.7, bl, 8);
-    br.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b1.clone().sub(b0).normalize())));
-    const bm = b0.clone().add(b1).multiplyScalar(0.5); br.translate(bm.x, bm.y, bm.z); parts.push(tint(br, 0xe8e4dc));
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (let s = 0; s < steps; s++) {
+      const y0 = (s / steps) * apex, y1 = ((s + 1) / steps) * apex;
+      const r0 = rAt(y0) * 1.035, r1 = rAt(y1) * 1.035;
+      const p0 = new THREE.Vector3(ca * r0, y0, sa * r0);
+      const p1 = new THREE.Vector3(ca * r1, y1, sa * r1);
+      const rad0 = lerp(2.85, 1.35, s / steps), rad1 = lerp(2.85, 1.35, (s + 1) / steps);
+      parts.push(strutBetween(p0, p1, rad1, rad0, 10, 0xf7f3ea));
+    }
+
+    // Center vertical architectural spine fin climbing each of the 4 shaft faces
+    const af = k * Math.PI / 2;
+    const fSteps = 10;
+    for (let s = 0; s < fSteps; s++) {
+      const y0 = (s / fSteps) * yCap, y1 = ((s + 1) / fSteps) * yCap;
+      const d0 = rAt(y0) * Math.SQRT1_2 + 0.5, d1 = rAt(y1) * Math.SQRT1_2 + 0.5;
+      const p0 = new THREE.Vector3(Math.cos(af) * d0, y0, Math.sin(af) * d0);
+      const p1 = new THREE.Vector3(Math.cos(af) * d1, y1, Math.sin(af) * d1);
+      parts.push(strutBetween(p0, p1, 0.85, 0.95, 6, 0xefe9dc));
+    }
+
+    // Horizontal radial cradle arms anchoring the Golden Globe directly to the 4 corner arches
+    const grLeg = rAt(globeY) * 1.035;
+    parts.push(strutBetween(
+      new THREE.Vector3(ca * (globeR - 0.5), globeY, sa * (globeR - 0.5)),
+      new THREE.Vector3(ca * grLeg, globeY, sa * grLeg),
+      0.85, 0.85, 8, 0xf2ede2
+    ));
   }
+
   parts.push(P.box(rAt(yCap) * 1.45, 3, rAt(yCap) * 1.45, 0xcfd3d8, { y: yCap }));
   parts.push(P.cone(3.2, 8, 4, 0xe8e4dc, { y: apex + 2, ry: Math.PI / 4 }), P.cyl(0.5, 1.4, 34, 12, 0xf2efe8, { y: apex + 20 }));
   parts.push(P.box(120, 14, 90, 0xd9cdb5, { y: 7 }), P.cone(34, 28, 4, 0x8fb2c9, { y: 28, x: 34, ry: Math.PI / 4 }));
