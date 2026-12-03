@@ -471,6 +471,32 @@ function makeStreetBuilding(design) {
     det.push(P.box(1.15, 0.06, 0.06, iron, { x: fx - 0.58, y: 3.65, z: sz, rz: 0.45 }));
   }
 
+  // 3D wooden mashrabiya balcony bay on upper floor
+  if (h >= 8.2) {
+    const bz = seed % 2 ? -d * 0.2 : d * 0.2;
+    const bw = Math.min(3.6, d * 0.3), by = 6.2;
+    det.push(
+      P.box(0.72, 2.05, bw, wood, { x: fx - 0.34, y: by, z: bz }),
+      P.box(0.84, 0.16, bw + 0.24, woodLt, { x: fx - 0.38, y: by - 1.05, z: bz }),
+      P.box(0.92, 0.18, bw + 0.3, darkHex, { x: fx - 0.4, y: by + 1.08, z: bz, rz: -0.18 })
+    );
+    for (let k = -2; k <= 2; k++) {
+      det.push(P.box(0.08, 1.7, 0.1, woodLt, { x: fx - 0.71, y: by, z: bz + k * (bw * 0.19) }));
+    }
+    for (const cz of [-bw * 0.36, bw * 0.36]) {
+      det.push(P.box(0.55, 0.26, 0.18, wood, { x: fx - 0.26, y: by - 1.24, z: bz + cz, rz: 0.35 }));
+    }
+    // second upper window frame with shutters
+    const wz = -bz;
+    det.push(
+      P.box(0.14, 2.0, 1.55, 0xfff8eb, { x: fx - 0.06, y: by, z: wz }),
+      P.box(0.18, 1.72, 1.22, 0x2f74c2, { x: fx - 0.07, y: by, z: wz }),
+      P.box(0.1, 1.72, 0.44, awCol, { x: fx - 0.1, y: by, z: wz - 0.92, ry: 0.25 }),
+      P.box(0.1, 1.72, 0.44, awCol, { x: fx - 0.1, y: by, z: wz + 0.92, ry: -0.25 }),
+      P.box(0.26, 0.12, 1.75, trimHex, { x: fx - 0.12, y: by - 1.0, z: wz })
+    );
+  }
+
   g.add(new THREE.Mesh(merge(det), MAT.toon));
   g.userData = { len: d, w };
   return g;
