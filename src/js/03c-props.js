@@ -717,12 +717,12 @@ function buildAutoGeos() { AUTO_GEOS = []; }
 
 /* ---------- overhead themed Najdi/Diriyah Souq Archways (bottom clearance = 7.85m >= 7.2m) ---------- */
 const SOUQ_ARCH_NAMES = [
-  ['سوق الرياض', 'RIYADH SOUQ', '#9c3621'],
-  ['الدرعية التاريخية', 'DIRIYAH GATE', '#8a4c24'],
-  ['محطة العليا', 'OLAYA STATION', '#0c7c59'],
-  ['سوق الزل', 'SOUQ AL ZAL', '#b5541a'],
-  ['طريق الملك فهد', 'KING FAHD RD', '#1464a0'],
-  ['بوليفارد الرياض', 'RIYADH BLVD', '#7a338a']
+  ['سوق الرياض', 'RIYADH SOUQ', '#b8341c'],
+  ['الدرعية التاريخية', 'DIRIYAH GATE', '#a8541c'],
+  ['محطة العليا', 'OLAYA STATION', '#089166'],
+  ['سوق الزل', 'SOUQ AL ZAL', '#cf5c14'],
+  ['طريق الملك فهد', 'KING FAHD RD', '#1274c4'],
+  ['بوليفارد الرياض', 'RIYADH BLVD', '#8a32a6']
 ];
 function souqArchTex(ar, en, bg) {
   return canvasTex(1024, 256, (g, W, H) => {
@@ -743,7 +743,7 @@ function makeGantry(signIdx) {
   // Ornate Najdi/Diriyah wooden & mudbrick Souq Archway inspired by Screenshot 2 (SALOON arch)
   const g = new THREE.Group();
   const [ar, en, bg] = SOUQ_ARCH_NAMES[signIdx % SOUQ_ARCH_NAMES.length];
-  const mud = 0xe8c494, mudDk = 0xc48b52, wood = 0x6b3a1c, woodLt = 0x99582c, gold = 0xe6ad32, iron = 0x242a34;
+  const mud = 0xefd09c, mudDk = 0xd18c48, wood = 0x753e1c, woodLt = 0xad622e, gold = 0xf5b824, iron = 0x242a34;
   const clearY = 7.85; // >= 7.2m: clears train roof (3.4) + jump (2.3) + runner (1.75)
   const parts = [], glow = [];
 
@@ -859,16 +859,16 @@ function makeBridge(i) {
   }
   // upper bridge deck parapets + Riyadh Metro blue stripe + ornamental bridge lamps
   parts.push(
-    P.box(W, 0.28, D + 0.5, 0x1d9bf0, { y: yDeck + 0.08, z: -D / 2 }),
-    P.box(W, 1.15, 0.42, 0xdcc7a4, { y: yTop + 0.52, z: -0.22 }),
-    P.box(W, 1.15, 0.42, 0xdcc7a4, { y: yTop + 0.52, z: -D + 0.22 }),
-    P.box(W, 0.22, 0.56, 0xf4ead8, { y: yTop + 1.16, z: -0.22 }),
-    P.box(W, 0.22, 0.56, 0xf4ead8, { y: yTop + 1.16, z: -D + 0.22 })
+    P.box(W, 0.28, D + 0.5, 0x12a4ff, { y: yDeck + 0.08, z: -D / 2 }),
+    P.box(W, 1.15, 0.42, 0xe5cca2, { y: yTop + 0.52, z: -0.22 }),
+    P.box(W, 1.15, 0.42, 0xe5cca2, { y: yTop + 0.52, z: -D + 0.22 }),
+    P.box(W, 0.22, 0.56, 0xfaefdb, { y: yTop + 1.16, z: -0.22 }),
+    P.box(W, 0.22, 0.56, 0xfaefdb, { y: yTop + 1.16, z: -D + 0.22 })
   );
   const glow = [];
   for (const lx of [-5.8, 5.8]) {
-    parts.push(P.cyl(0.08, 0.1, 2.4, 8, 0x262e3a, { x: lx, y: yTop + 2.3, z: -0.22 }));
-    glow.push(P.sph(0.2, 0xfff0a6, { x: lx, y: yTop + 3.55, z: -0.22 }, 8, 6));
+    parts.push(P.cyl(0.08, 0.1, 2.4, 8, 0x242d3b, { x: lx, y: yTop + 2.3, z: -0.22 }));
+    glow.push(P.sph(0.2, 0xfff3a6, { x: lx, y: yTop + 3.55, z: -0.22 }, 8, 6));
   }
   g.add(new THREE.Mesh(merge(parts), MAT.toon));
   g.add(new THREE.Mesh(merge(glow), MAT.emissiveVC));
