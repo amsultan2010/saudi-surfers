@@ -32,7 +32,30 @@ function roundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 
-/* ---------- Riyadh Metro trains (sleek pearl shell + vibrant line livery + panoramic dark window band) ---------- */
+/* ---------- Authentic Riyadh Metro trains (slanted curved shield front, line-color U-collar, continuous dark glass band, curved multi-stripe swooshes) ---------- */
+function drawRiyadhMetroEmblem(g, cx, cy, sz, col = '#ffffff') {
+  // Iconic crisp geometric double-chevron arrow emblem (from real Riyadh Metro nose glass)
+  g.save();
+  g.translate(cx, cy);
+  g.strokeStyle = col;
+  g.lineWidth = Math.max(2.5, sz * 0.16);
+  g.lineCap = 'square';
+  g.lineJoin = 'miter';
+  // Top horizontal bar + angled Z/arrow chevron + bottom bar
+  g.beginPath();
+  g.moveTo(-sz * 0.62, -sz * 0.44);
+  g.lineTo(sz * 0.62, -sz * 0.44);
+  g.moveTo(-sz * 0.62, sz * 0.44);
+  g.lineTo(sz * 0.62, sz * 0.44);
+  g.moveTo(-sz * 0.18, -sz * 0.44);
+  g.lineTo(sz * 0.34, 0);
+  g.lineTo(-sz * 0.24, sz * 0.44);
+  g.moveTo(-sz * 0.52, 0);
+  g.lineTo(sz * 0.26, 0);
+  g.stroke();
+  g.restore();
+}
+
 function drawTrainSide(g, W, H, L) {
   // Pearl-white upper aluminum shell
   g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [
