@@ -534,6 +534,24 @@ function makeStreetBuilding(design) {
   g.userData = { len: d, w };
   return g;
 }
+
+const MODERN_SHOPS = [
+  ['كافيه الرياض', 'RIYADH CAFE', '#0d8a6a'],
+  ['محمصة نجد', 'NAJD ROASTERY', '#c95c24'],
+  ['تمور ملكية', 'ROYAL DATES', '#8c3b1e'],
+  ['عطور العود', 'OUD BOUTIQUE', '#1c4f8a'],
+  ['مكتبة العليا', 'OLAYA BOOKS', '#6b3fa0'],
+  ['سوق الفن', 'ART SOUQ', '#0b7a8c']
+];
+function modernSignTex(ar, en, accent) {
+  return canvasTex(512, 192, (g, W, H) => {
+    g.fillStyle = '#1b2230'; roundRect(g, 4, 4, W - 8, H - 8, 16); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 4; roundRect(g, 10, 10, W - 20, H - 20, 12); g.stroke();
+    g.fillStyle = accent; g.fillRect(16, H - 20, W - 32, 9);
+    textBlock(g, ar, W * 0.5, H * 0.36, `62px ${AR_FONT}`, '#ffffff');
+    textBlock(g, en, W * 0.5, H * 0.72, `34px ${EN_FONT}`, '#ffe066');
+  }, false);
+}
 function lowDesigns() {
   const out = [], styles = ['mash', 'arch', 'shut'];
   for (let i = 0; i < 14; i++) out.push({ w: rand(10, 13), h: rand(8.6, 13), d: rand(12, 21), pal: WALLS[(i * 3) % WALLS.length], shop: SHOPS[i % SHOPS.length], style: styles[(i * 2) % 3] });
