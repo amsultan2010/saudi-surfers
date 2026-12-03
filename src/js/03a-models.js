@@ -78,40 +78,21 @@ function pushBogies(u, L, springCol = 0xff9a1f, heavy = false) {
     }
   }
 }
-/* metro car details: rounded corners, headlights, wipers, couplers, bogies, roof units, gangway */
+
+/* ---------- Upgraded Riyadh Metro car details ---------- */
 function carDetailGeo(L, y0, top, lc, ld) {
-  const u = [
-    P.box(2.1, 0.45, L - 0.8, 0x34343f, { y: 0.24, z: -L / 2 }),
-    roofDome(2.5, L - 0.1, 0.3, 0x9aa2b0, top, -L / 2),
-    P.box(2.56, 0.1, L - 0.2, 0xd8dee6, { y: top - 0.02, z: -L / 2 }),
-    P.box(0.06, 0.06, L - 0.3, 0x7d8592, { x: -1.24, y: top + 0.06, z: -L / 2 }), P.box(0.06, 0.06, L - 0.3, 0x7d8592, { x: 1.24, y: top + 0.06, z: -L / 2 })
-  ];
-  for (const z of [0, -L]) {
-    const f = z === 0 ? 1 : -1;
-    for (const x of [-1.25, 1.25]) u.push(P.cyl(0.13, 0.13, top - y0, 16, lc, { x: x * 0.97, y: (top + y0) / 2, z: z - f * 0.1 }));
-    u.push(P.cyl(0.13, 0.13, 2.3, 16, lc, { y: top - 0.05, z: z - f * 0.1, rz: Math.PI / 2 }));
-    for (const x of [-0.82, 0.82]) {
-      u.push(P.cyl(0.19, 0.19, 0.08, 24, 0x2a2a33, { x, y: 1.02, z: z + f * 0.02, rx: Math.PI / 2 }));
-      u.push(P.cyl(0.14, 0.14, 0.1, 24, f > 0 ? 0xfff6c2 : 0xff3b30, { x, y: 1.02, z: z + f * 0.04, rx: Math.PI / 2 }));
-      u.push(P.tor(0.17, 0.02, 8, 24, TAU, 0xdfe4ea, { x, y: 1.02, z: z + f * 0.06 }));
-    }
-    u.push(P.box(0.04, 0.6, 0.03, 0x1b1b22, { x: -0.5, y: 2.05, z: z + f * 0.02, rz: 0.5 }), P.box(0.04, 0.6, 0.03, 0x1b1b22, { x: 0.55, y: 2.05, z: z + f * 0.02, rz: -0.5 }));
-    u.push(P.box(2.3, 0.12, 0.08, ld, { y: 0.5, z: z + f * 0.03 }));
-    u.push(P.cyl(0.11, 0.13, 0.4, 14, 0x2a2a33, { y: 0.48, z: z + f * 0.2, rx: Math.PI / 2 }), P.box(0.4, 0.25, 0.14, 0x3a3a44, { y: 0.48, z: z + f * 0.42 }));
-  }
-  for (let k = 0; k < 6; k++) u.push(P.box(1.8 - (k % 2) * 0.12, 2.3, 0.07, k % 2 ? 0x2a2a33 : 0x45454f, { y: 1.75, z: -L - 0.04 - k * 0.07 }));
-  for (const zc of [-L * 0.27, -L * 0.73]) {
-    u.push(P.box(1.3, 0.16, 2.0, 0x8e95a3, { y: top + 0.25, z: zc }), P.cyl(0.3, 0.3, 1.8, 24, 0xb3bac6, { y: top + 0.45, z: zc, rx: Math.PI / 2 }));
-    for (let g = 0; g < 5; g++) u.push(P.box(1.0, 0.02, 0.06, 0x5d6370, { y: top + 0.76, z: zc - 0.6 + g * 0.3 }));
-  }
-  for (const zb of [-2.15, -L + 2.15]) {
-    u.push(P.box(2.2, 0.3, 2.6, 0x41414d, { y: 0.42, z: zb }));
-    for (const x of [-0.95, 0.95]) for (const dz of [-0.6, 0.6]) u.push(P.cyl(0.08, 0.08, 0.3, 10, 0xff9a1f, { x, y: 0.55, z: zb + dz }));
-    for (const dz of [-0.75, 0.75]) {
-      u.push(P.cyl(0.32, 0.32, 2.3, 24, 0x22222a, { y: 0.32, z: zb + dz, rz: Math.PI / 2 }));
-      for (const x of [-1.16, 1.16]) u.push(P.cyl(0.2, 0.2, 0.04, 20, 0xc0c6cf, { x, y: 0.32, z: zb + dz, rz: Math.PI / 2 }), P.cyl(0.06, 0.06, 0.06, 10, 0x55555f, { x: x * 1.02, y: 0.32, z: zb + dz, rz: Math.PI / 2 }));
-    }
-  }
+  const u = [];
+  pushBogies(u, L, lc, false);
+
+  // Sleek aerodynamic curved roofline + crisp dark recessed center roof channel (flush <= DIM.ROOF 3.4)
+  u.push(
+    roofDome(2.50, L - 0.14, 0.24, 0xedf2f8, top, -L / 2),
+    P.box(1.44, 0.06, L - 0.34, 0x3b4354, { y: top + 0.21, z: -L / 2 }),
+    P.box(2.54, 0.08, L - 0.22, 0xe2e8f0, { y: top - 0.01, z: -L / 2 }),
+    P.box(0.07, 0.06, L - 0.36, lc, { x: -1.16, y: top + 0.09, z: -L / 2 }),
+    P.box(0.07, 0.06, L - 0.36, lc, { x: 1.16, y: top + 0.09, z: -L / 2 })
+  );
+
   return merge(u);
 }
 function buildSharedGeos() {
