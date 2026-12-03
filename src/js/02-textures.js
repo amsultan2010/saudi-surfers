@@ -576,23 +576,23 @@ function buildTextures() {
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   }, false);
 
-  // Tower glass (shared by background towers)
+  // 11. Tower glass (shared by background Riyadh towers)
   const glass = (key, base, hi, frame) => {
     TEX[key] = canvasTex(256, 256, (g, W, H) => {
       const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, hi); gr.addColorStop(0.55, base); gr.addColorStop(1, hi);
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(0, H * 0.7); g.lineTo(W * 0.5, 0); g.lineTo(W * 0.72, 0); g.lineTo(0, H); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(0, H * 0.7); g.lineTo(W * 0.5, 0); g.lineTo(W * 0.72, 0); g.lineTo(0, H); g.fill();
       g.fillStyle = frame;
       for (let i = 0; i <= 8; i++) g.fillRect(i * 32 - 2, 0, 4, H);
       for (let r = 0; r < 4; r++) g.fillRect(0, r * 64 + 56, W, 8);
     });
   };
-  glass('fGlassBlue', '#4aa3e8', '#a9dcff', '#e9f6ff');
-  glass('fGlassTeal', '#2fc0b4', '#a2f0e6', '#effffb');
-  glass('fGlassDark', '#3a5d92', '#7fa6d8', '#dfeaff');
+  glass('fGlassBlue', '#3e9ee8', '#a9dcff', '#e9f6ff');
+  glass('fGlassTeal', '#25bdb0', '#a2f0e6', '#effffb');
+  glass('fGlassDark', '#34588c', '#7fa6d8', '#dfeaff');
   glass('fGlassBronze', '#d9a35a', '#ffe0a8', '#fff3dc');
   glass('fGlassSilver', '#9fb2c8', '#eef4fa', '#ffffff');
-  glass('fGlassSky', '#7fc0ee', '#e6f6ff', '#ffffff');
+  glass('fGlassSky', '#74bcee', '#e6f6ff', '#ffffff');
   for (const k of ['fGlassBlue', 'fGlassTeal', 'fGlassDark', 'fGlassBronze', 'fGlassSilver', 'fGlassSky']) TEX[k + 'N'] = TEX[k];
 }
 
