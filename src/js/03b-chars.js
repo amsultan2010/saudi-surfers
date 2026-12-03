@@ -240,6 +240,22 @@ function attachRunnerGear(rig) {
   const shd = new THREE.Mesh(GEO.shadow, MAT.shadow); shd.scale.set(1.25, 1, 1.45); shd.renderOrder = 1; rig.shadow = shd;
 }
 
+/* ---------- footwear builders (sole bottom aligned cleanly at y - 0.11 -> ground y = 0) ---------- */
+function sandalFoot(y, cuffCol, soleCol, strapCol, buckleCol, skin) {
+  return [
+    lathe([[0.0, -0.01], [0.102, -0.01], [0.112, 0.08], [0.0, 0.09]], cuffCol, { y: y + 0.01, sz: 0.88 }),
+    P.sph(0.086, skin, { y: y - 0.04, z: -0.06, sx: 1.05, sy: 0.56, sz: 1.85 }, 18, 12),
+    ...[-0.044, -0.015, 0.015, 0.044].map((tx, i) => P.sph(0.022, skin, { x: tx, y: y - 0.055, z: -0.205 + Math.abs(i - 1.5) * 0.012 }, 8, 6)),
+    // Sporty cushioned midsole + stitched leather outsole
+    P.cyl(0.128, 0.132, 0.036, 26, 0xf2eee6, { y: y - 0.075, z: -0.068, sz: 1.82, sx: 0.88 }),
+    P.cyl(0.13, 0.13, 0.024, 26, soleCol, { y: y - 0.10, z: -0.068, sz: 1.84, sx: 0.89 }),
+    // Double traditional cross-straps + metallic clasp
+    P.tor(0.088, 0.025, 8, 20, Math.PI, strapCol, { y: y - 0.068, z: -0.118, sx: 1.12 }),
+    P.tor(0.088, 0.025, 8, 20, Math.PI, strapCol, { y: y - 0.068, z: -0.008, sx: 1.12 }),
+    P.box(0.055, 0.02, 0.045, buckleCol, { y: y - 0.036, z: -0.118 })
+  ];
+}
+
 function makeRunner() {
   const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
   const rig = buildRig({
