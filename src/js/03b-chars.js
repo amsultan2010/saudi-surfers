@@ -902,18 +902,35 @@ function poseRig(r, phase, mode, t, k = 1) {
     set(r.aR.sh, -0.20 - carve * 0.12, 0, 1.26 + carve * 0.12); set(r.aR.el, 0.24);
     set(r.head, -0.10, -0.82, -carve * 0.05);
   } else if (mode === 'jump') {
-    set(r.lL.hp, 1.2); set(r.lR.hp, 0.25); set(r.lL.kn, -1.7); set(r.lR.kn, -0.8);
-    set(r.aL.sh, 2.7, 0, -0.35); set(r.aR.sh, -0.6, 0, 0.6); set(r.aL.el, 0.3); set(r.aR.el, 1.1);
-    r.hips.position.y = r.o.hipY; set(r.torso, 0.1); set(r.head, 0.1);
+    set(r.lL.hp, 1.35, 0, -0.08); set(r.lR.hp, -0.25, 0, 0.08);
+    set(r.lL.kn, -1.85); set(r.lR.kn, -0.72);
+    set(r.aL.sh, 2.75, 0, -0.38); set(r.aR.sh, -0.72, 0, 0.65);
+    set(r.aL.el, 0.25); set(r.aR.el, 1.05);
+    r.hips.position.y = r.o.hipY + 0.05;
+    set(r.torso, 0.12, 0.12, -0.05);
+    set(r.head, -0.12, -0.08, 0);
   } else if (mode === 'roll') {
-    set(r.lL.hp, 2.0); set(r.lR.hp, 2.0); set(r.lL.kn, -2.4); set(r.lR.kn, -2.4);
-    set(r.aL.sh, 1.6, 0, -0.2); set(r.aR.sh, 1.6, 0, 0.2); set(r.aL.el, 1.6); set(r.aR.el, 1.6);
-    set(r.torso, 0.9); set(r.head, 0.4);
-    r.body.position.y = 0.55; r.hips.position.y = 0.02; r.body.rotation.x = -t * TAU * 1.6;
+    set(r.lL.hp, 2.1); set(r.lR.hp, 2.1); set(r.lL.kn, -2.45); set(r.lR.kn, -2.45);
+    set(r.aL.sh, 1.7, 0, -0.22); set(r.aR.sh, 1.7, 0, 0.22); set(r.aL.el, 1.7); set(r.aR.el, 1.7);
+    set(r.torso, 0.95); set(r.head, 0.45);
+    r.body.position.y = 0.54; r.hips.position.y = 0.02; r.body.rotation.x = -t * TAU * 1.65;
   } else if (mode === 'fly') {
-    set(r.lL.hp, 0.3 + s * 0.15); set(r.lR.hp, 0.2 - s * 0.15); set(r.lL.kn, -0.5); set(r.lR.kn, -0.6);
-    set(r.aL.sh, -0.3, 0, -0.6); set(r.aR.sh, -0.3, 0, 0.6); set(r.aL.el, 0.6); set(r.aR.el, 0.6);
-    r.hips.position.y = r.o.hipY; set(r.torso, 0.35); set(r.head, -0.3);
+    const fl = Math.sin(t * 10);
+    set(r.lL.hp, -0.25 + fl * 0.14, 0, -0.08); set(r.lR.hp, -0.35 - fl * 0.14, 0, 0.08);
+    set(r.lL.kn, -0.35); set(r.lR.kn, -0.45);
+    set(r.aL.sh, -0.42, 0, -0.75 + fl * 0.06); set(r.aR.sh, -0.42, 0, 0.75 - fl * 0.06);
+    set(r.aL.el, 0.45); set(r.aR.el, 0.45);
+    r.hips.position.y = r.o.hipY + fl * 0.04;
+    set(r.torso, 0.44); set(r.head, -0.38);
+  } else if (mode === 'stumble') {
+    const j = Math.sin(t * 22);
+    set(r.lL.hp, 0.65 * j); set(r.lR.hp, -0.55 * j);
+    set(r.lL.kn, -0.9); set(r.lR.kn, -0.75);
+    set(r.aL.sh, -0.9 + j * 0.5, 0, -1.1); set(r.aR.sh, 0.8 - j * 0.5, 0, 1.1);
+    set(r.aL.el, 0.6); set(r.aR.el, 0.6);
+    r.hips.position.y = r.o.hipY - 0.08;
+    set(r.torso, 0.35, j * 0.25, j * 0.22);
+    set(r.head, -0.2, -j * 0.3);
   } else if (mode === 'fall') {
     set(r.lL.hp, -0.4); set(r.lR.hp, 0.3); set(r.lL.kn, -0.3); set(r.lR.kn, -0.6);
     set(r.aL.sh, -2.4, 0, -0.6); set(r.aR.sh, -2.2, 0, 0.6); set(r.aL.el, 0.2); set(r.aR.el, 0.2);
