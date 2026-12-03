@@ -297,6 +297,41 @@ function freightCratesGeo(L, top) {
   }
   return merge(parts);
 }
+
+/* ---------- Hoverboard tapered deck geometry with planar top UVs ---------- */
+function hoverboardDeckGeo(len = 1.54, width = 0.58, thick = 0.075) {
+  const s = new THREE.Shape();
+  const hw = width / 2, hl = len / 2;
+  // Tapered nose (+y in 2D shape -> mapped to -Z forward), sporty rounded tail (-y -> +Z)
+  s.moveTo(0, hl);
+  s.bezierCurveTo(hw * 0.72, hl, hw, hl * 0.62, hw, hl * 0.14);
+  s.lineTo(hw * 0.94, -hl * 0.56);
+  s.bezierCurveTo(hw * 0.88, -hl * 0.92, hw * 0.45, -hl, 0, -hl);
+  s.bezierCurveTo(-hw * 0.45, -hl, -hw * 0.88, -hl * 0.92, -hw * 0.94, -hl * 0.56);
+  s.lineTo(-hw, hl * 0.14);
+  s.bezierCurveTo(-hw, hl * 0.62, -hw * 0.72, hl, 0, hl);
+
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: thick * 0.55,
+    bevelEnabled: true,
+    bevelThickness: thick * 0.22,
+    bevelSize: 0.024,
+    bevelSegments: 2,
+    curveSegments: 14
+  });
+  // Rotate so shape lies flat in XZ plane (nose at -Z, tail at +Z, top at y = +0.08)
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, 0.02, 0);
+  // Planar top-down UVs so TEX.board[id] maps cleanly across the entire deck
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    uv.setXY(i, clamp((x + hw) / width, 0.01, 0.99), clamp(1 - (z + hl) / len, 0.01, 0.99));
+  }
+  uv.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
+}
 function buildSharedGeos() {
   const L = DIM.CAR_L, y0 = 0.45, top = 3.1;
   const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
