@@ -1017,6 +1017,16 @@ function lmKAFD() {
   arch.push(P.box(wSlopeL, 2.8, 30, 0xf2f8fc, { x: 42, y: (wH1 + wH2) * 0.5 + 1.2, z: 42, rz: wAng }));
   glowCyan.push(P.box(wSlopeL + 0.6, 1.3, 30.8, 0x52f2ff, { x: 42, y: (wH1 + wH2) * 0.5 + 2.7, z: 42, rz: wAng }));
 
+  // 5. STEPPED GEOMETRIC ZIG-ZAG CANTILEVER TOWER (far right of cluster)
+  for (let i = 0; i < 19; i++) {
+    const sx = 104 + Math.sin(i * 0.85) * 4.5, sz = 24 + Math.cos(i * 0.7) * 3.0;
+    arch.push(
+      P.box(28, 8.2, 26, i % 2 ? 0x3b6e9c : 0x5da2d6, { x: sx, y: 12 + i * 9.5, z: sz }),
+      P.box(30.2, 1.4, 28.2, 0xf2f6fa, { x: sx, y: 16.6 + i * 9.5, z: sz })
+    );
+  }
+  glowGold.push(P.box(30.8, 1.2, 28.8, 0xffd54f, { x: 104, y: 193.5, z: 24 }));
+
   g.add(new THREE.Mesh(merge(arch), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowCyan), lmAccentMat(0x4ef4ff)));
   g.add(new THREE.Mesh(merge(glowGold), lmAccentMat(0xffd858)));
