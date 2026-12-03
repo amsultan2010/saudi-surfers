@@ -768,11 +768,26 @@ function makeFalcon() {
     // Dorsal dark mantle & cream chest plumage
     P.sph(0.25, dark, { y: 0.09, z: 0.02, sx: 0.96, sy: 0.62, sz: 1.35 }, 22, 14),
     P.sph(0.245, cream, { y: -0.07, z: -0.10, sx: 0.95, sy: 0.76, sz: 1.22 }, 24, 16),
-    P.sph(0.2, brown, { y: 0.12, z: -0.52 }, 28, 20), P.sph(0.17, cream, { y: 0.05, z: -0.6 }, 20, 14),
-    P.sph(0.05, 0x111111, { x: -0.11, y: 0.17, z: -0.63 }, 12, 10), P.sph(0.05, 0x111111, { x: 0.11, y: 0.17, z: -0.63 }, 12, 10),
-    P.tor(0.05, 0.012, 6, 14, TAU, yel, { x: -0.115, y: 0.17, z: -0.63, ry: Math.PI / 2 }), P.tor(0.05, 0.012, 6, 14, TAU, yel, { x: 0.115, y: 0.17, z: -0.63, ry: Math.PI / 2 }),
-    P.sph(0.05, yel, { y: 0.12, z: -0.7 }, 12, 10),
-    P.cone(0.055, 0.16, 12, 0x3a3a40, { y: 0.07, z: -0.78, rx: -Math.PI / 2 - 0.5 }),
+    // Sculpted raptor head, fierce brow & signature Peregrine/Saker dark malar cheek stripes
+    P.sph(0.215, brown, { y: 0.13, z: -0.54, sy: 0.94, sz: 1.08 }, 28, 20),
+    P.sph(0.18, dark, { y: 0.19, z: -0.52, sx: 0.96, sy: 0.65, sz: 1.02 }, 20, 14),
+    P.sph(0.175, cream, { y: 0.055, z: -0.61, sy: 0.88 }, 20, 14),
+    P.box(0.036, 0.12, 0.06, dark, { x: -0.135, y: 0.075, z: -0.64, rz: 0.25 }),
+    P.box(0.036, 0.12, 0.06, dark, { x: 0.135, y: 0.075, z: -0.64, rz: -0.25 }),
+    // Expressive dark raptor eyes with white catchlights & bright golden orbital rings
+    P.sph(0.054, 0x0d0b0c, { x: -0.118, y: 0.175, z: -0.645 }, 14, 12),
+    P.sph(0.054, 0x0d0b0c, { x: 0.118, y: 0.175, z: -0.645 }, 14, 12),
+    P.sph(0.015, 0xffffff, { x: -0.135, y: 0.195, z: -0.68 }, 8, 6),
+    P.sph(0.015, 0xffffff, { x: 0.102, y: 0.195, z: -0.68 }, 8, 6),
+    P.tor(0.056, 0.014, 6, 16, TAU, gold, { x: -0.122, y: 0.175, z: -0.645, ry: Math.PI / 2 }),
+    P.tor(0.056, 0.014, 6, 16, TAU, gold, { x: 0.122, y: 0.175, z: -0.645, ry: Math.PI / 2 }),
+    // Fierce overhanging brow ridges
+    P.box(0.032, 0.025, 0.12, dark, { x: -0.12, y: 0.225, z: -0.64, rz: -0.28 }),
+    P.box(0.032, 0.025, 0.12, dark, { x: 0.12, y: 0.225, z: -0.64, rz: 0.28 }),
+    // Curved golden cere & sharp hooked raptor beak
+    P.sph(0.058, gold, { y: 0.125, z: -0.715, sy: 0.9 }, 14, 10),
+    P.cone(0.055, 0.13, 12, gold, { y: 0.095, z: -0.78, rx: -Math.PI / 2 - 0.35 }),
+    P.cone(0.034, 0.11, 10, beakTip, { y: 0.038, z: -0.835, rx: -Math.PI / 2 - 0.95 }),
     P.box(0.04, 0.12, 0.04, yel, { x: -0.08, y: -0.24, z: 0.05, rx: 0.6 }), P.box(0.04, 0.12, 0.04, yel, { x: 0.08, y: -0.24, z: 0.05, rx: 0.6 })
   ];
   for (let i = 0; i < 7; i++) {
