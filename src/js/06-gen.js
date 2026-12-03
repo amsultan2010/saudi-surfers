@@ -226,6 +226,43 @@ function emitRow(s0, ps, speed, d, runT) {
       } else coinLine(l, s0, Math.max(4, Math.floor(maxEnd / 3)), 3);
     }
     len = Math.max(10, maxEnd);
+  } else if (kind === 'yard') {
+    // classic 3-track Subway Surfers rail yard mixing Riyadh Metro trains + open-top freight cars
+    const lRamp = pick(free);
+    const others = free.filter((x) => x !== lRamp);
+    const lMid = others.find((x) => Math.abs(x - lRamp) === 1) ?? others[0];
+    const lFar = others.find((x) => x !== lMid);
+    const st1 = s0 + DIM.RAMP_L;
+    const t1 = addTrain(lRamp, st1, randi(1, 2), { ramp: true, preferFreight: chance(0.5) });
+    usedLanes.add(lRamp);
+    coinRamp(lRamp, s0, t1.len);
+    let end = st1 + t1.len;
+    // adjacent freight car staggered forward so runner can hop sideways onto its roof
+    const st2 = st1 + rand(5, 11);
+    const t2 = addTrain(lMid, st2, randi(2, 3), { preferFreight: true });
+    usedLanes.add(lMid);
+    end = Math.max(end, st2 + t2.len);
+    const crossStart = Math.max(st1 + 2, st2 + 1);
+    const crossLen = Math.min(12, Math.max(8, t1.s + t1.len - crossStart));
+    if (crossStart + crossLen < st2 + t2.len) {
+      coinLaneArc(lRamp, lMid, crossStart, crossLen, DIM.ROOF + 1.0, 0.85);
+      const rem = st2 + t2.len - (crossStart + crossLen + 2);
+      if (rem > 5) coinLine(lMid, crossStart + crossLen + 2, Math.floor(rem / 3), 3, DIM.ROOF + 1.0);
+    }
+    if (lFar != null) {
+      if (chance(0.65)) {
+        const st3 = s0 + rand(8, 18);
+        const t3 = addTrain(lFar, st3, randi(1, 3), { freight: true });
+        usedLanes.add(lFar);
+        end = Math.max(end, st3 + t3.len);
+      } else {
+        const bs = s0 + rand(12, 24);
+        const tp = chance(0.5) ? 'low' : 'high';
+        addBarrier(lFar, bs, tp); usedLanes.add(lFar);
+        if (tp === 'low') coinArc(lFar, bs, 0, 1.5); else coinDuckLine(lFar, bs);
+      }
+    }
+    len = end - s0;
   } else if (kind === 'run') {
     // roof run: ramp, then a chain of trains with small hop gaps; neighbours keep you up top
     const l = pick(free);
