@@ -1,11 +1,11 @@
-/* ---------- procedural textures (bright cartoon palette) ---------- */
+/* ---------- procedural textures (vibrant stylized Riyadh Subway Surfers palette) ---------- */
 const LINES = [
-  { id: 1, name: 'Blue', c: '#1d9bf0', dk: '#0f6fb3', dest: 'OLAYA' },
-  { id: 2, name: 'Red', c: '#ff4b3e', dk: '#c42a22', dest: 'KING SAUD UNI' },
-  { id: 3, name: 'Orange', c: '#ff9a1f', dk: '#d06a00', dest: 'JEDDAH RD' },
-  { id: 4, name: 'Yellow', c: '#ffcc1a', dk: '#d79a00', dest: 'AIRPORT' },
-  { id: 5, name: 'Green', c: '#3cc45a', dk: '#23903c', dest: 'NATIONAL MUSEUM' },
-  { id: 6, name: 'Purple', c: '#a35ce0', dk: '#7535ad', dest: 'KAFD' }
+  { id: 1, name: 'Blue',   c: '#1592f2', dk: '#0b5da8', hi: '#68c3ff', dest: 'OLAYA',     ar: 'العليا' },
+  { id: 2, name: 'Red',    c: '#f03a30', dk: '#ad1d17', hi: '#ff7b73', dest: 'KSU',       ar: 'الجامعة' },
+  { id: 3, name: 'Orange', c: '#ff8c14', dk: '#c45c00', hi: '#ffbe66', dest: 'JEDDAH RD', ar: 'طريق جدة' },
+  { id: 4, name: 'Yellow', c: '#ffcb14', dk: '#c98c00', hi: '#ffe570', dest: 'AIRPORT',   ar: 'المطار' },
+  { id: 5, name: 'Green',  c: '#22b84f', dk: '#137d33', hi: '#6be68d', dest: 'MUSEUM',    ar: 'المتحف' },
+  { id: 6, name: 'Purple', c: '#9a4ce0', dk: '#6526a3', hi: '#c78cff', dest: 'KAFD',      ar: 'كافد' }
 ];
 const AR_FONT = "'Lalezar','Geeza Pro','Noto Kufi Arabic',sans-serif";
 const EN_FONT = "'Lilita One','Arial Rounded MT Bold','Trebuchet MS',sans-serif";
