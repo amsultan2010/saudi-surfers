@@ -278,6 +278,41 @@ function buildTextures() {
       bg.addColorStop(1, 'rgba(65,42,30,0)');
       g.fillStyle = bg; g.fillRect(cu - 1.3 * pxm, 0, 2.6 * pxm, H);
     }
+
+    // Chunky timber/concrete sleepers (14 per 10 m)
+    for (const lx of lanes) {
+      const cu = (lx + 4.3) * pxm;
+      const sw = 2.28 * pxm, sh = 0.34 * pvm;
+      for (let k = 0; k < 14; k++) {
+        const v = (k + 0.5) * (H / 14);
+        // Crisp cast shadow below sleeper
+        g.fillStyle = 'rgba(35,18,10,.52)';
+        g.fillRect(cu - sw / 2 + 4, v - sh / 2 + 7, sw, sh);
+        // Main sleeper timber body
+        g.fillStyle = '#7b4c30';
+        g.fillRect(cu - sw / 2, v - sh / 2, sw, sh);
+        // Sunlit upper bevel highlight
+        g.fillStyle = '#a46c47';
+        g.fillRect(cu - sw / 2, v - sh / 2, sw, sh * 0.28);
+        // Lower dark bevel edge
+        g.fillStyle = '#57321d';
+        g.fillRect(cu - sw / 2, v + sh * 0.3, sw, sh * 0.2);
+        // Subtle wood grain streaks
+        g.fillStyle = 'rgba(45,20,10,.32)';
+        g.fillRect(cu - sw * 0.44, v - 2, sw * 0.35, 3);
+        g.fillRect(cu + sw * 0.05, v + 3, sw * 0.36, 3);
+        // Steel tie plates + rail clip bolts where twin rails cross
+        for (const rx of [-0.72, 0.72]) {
+          const ru = cu + rx * pxm;
+          g.fillStyle = '#393e4a';
+          g.fillRect(ru - 0.14 * pxm, v - sh * 0.42, 0.28 * pxm, sh * 0.84);
+          g.fillStyle = '#8b95a6';
+          for (const bx of [-0.09, 0.09]) for (const by of [-0.26, 0.26]) {
+            g.fillRect(ru + bx * pxm - 2, v + by * sh - 2, 4, 4);
+          }
+        }
+      }
+    }
   });
   // Platform paving (tile = 4 m)
   TEX.paver = canvasTex(256, 256, (g, W, H) => {
