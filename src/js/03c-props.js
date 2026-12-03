@@ -349,6 +349,28 @@ function buildSegmentGeos() {
       // drainage grates along the trackside gutter
       for (const gz of [-8, -24, -40, -56]) drainGrate(s * 4.15, gz, solid);
 
+      // trackside electrical / signaling relay cabinet
+      if ((s < 0 && variant !== 2) || (s > 0 && variant !== 0)) {
+        electricBox(s * 5.05, variant === 1 ? -22 : -52, 0.36, s, solid, glow);
+      }
+
+      // glowing red/green railway traffic signal posts right beside tracks (Screenshot 1!)
+      const sigSide = variant % 2 === 0 ? 1 : -1;
+      if (s === sigSide) railSignal(s * 4.68, variant === 2 ? -36 : -26, 0.36, variant % 2, solid, glow);
+      if (variant === 1 && s === -sigSide) railSignal(s * 4.68, -54, 0.36, 1, solid, glow);
+
+      // ornate Riyadh heritage streetlamps lining both sidewalks
+      heritageLamp(s * 5.55, -7, 0.36, s, solid, glow);
+      heritageLamp(s * 5.55, -37, 0.36, s, solid, glow);
+
+      // lush date palms in stone tree pits (positioned nicely along the promenade)
+      const pz = s > 0 ? (variant === 0 ? -28 : variant === 1 ? -19 : -32) : (variant === 0 ? -52 : variant === 1 ? -48 : -20);
+      palmPit(s * 6.45, pz, 0.36, solid);
+      palm(s * 6.45, pz, 5.6 + ((variant * 3 + (s > 0 ? 1 : 0)) % 3) * 0.55, 0.44, -s * 0.05, variant * 1.9 + s, solid, leaves, 0.88);
+
+      // bougainvillea planters
+      bougainvilleaPlanter(s * 5.8, variant === 1 ? -11 : -42, 0.36, solid);
+
     }
     return { solid: merge(solid), leaves: merge(leaves), glow: merge(glow) };
   };
