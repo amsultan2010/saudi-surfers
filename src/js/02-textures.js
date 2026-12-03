@@ -392,6 +392,20 @@ function buildTextures() {
     g.strokeStyle = '#734517'; g.lineWidth = 5;
     g.beginPath(); g.moveTo(58, 26); g.lineTo(W - 26, H - 58); g.moveTo(26, 58); g.lineTo(W - 58, H - 26); g.stroke();
     g.restore();
+    // Outer chunky timber frame
+    g.strokeStyle = '#a86c28'; g.lineWidth = 48; g.strokeRect(24, 24, W - 48, H - 48);
+    g.strokeStyle = '#6c3f14'; g.lineWidth = 6; g.strokeRect(48, 48, W - 96, H - 96); g.strokeRect(3, 3, W - 6, H - 6);
+    // Iron corner brackets & nails
+    g.fillStyle = '#3c414d';
+    for (const [cx, cy] of [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]]) {
+      g.fillRect(cx - 20, cy - 20, 40, 40);
+      g.fillStyle = '#9aa3b2'; g.beginPath(); g.arc(cx, cy, 6, 0, TAU); g.fill();
+      g.fillStyle = '#3c414d';
+    }
+    // Stenciled Riyadh Dates badge
+    g.fillStyle = 'rgba(25,55,35,.78)'; roundRect(g, W * 0.20, H * 0.36, W * 0.60, H * 0.28, 12); g.fill();
+    textBlock(g, 'تمور الرياض', W * 0.5, H * 0.46, `bold 52px ${AR_FONT}`, '#ffe580');
+    textBlock(g, 'RIYADH DATES', W * 0.5, H * 0.58, `bold 28px ${EN_FONT}`, '#ffffff');
   }, false);
 
   // Coin face: gold with an embossed star
