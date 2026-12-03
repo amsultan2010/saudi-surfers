@@ -617,83 +617,13 @@ function makeRunnerBisht(CM) {
   return rig;
 }
 
-function makeRunner() {
-  const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
-  const rig = buildRig({
-    hipY: 1.0, pants: white, pantsLow: white, skin, sleeve: white, lowerArm: white, cuff: 0xeef0f3,
-    legX: 0.12, legR: 0.105, thLen: 0.44, shLen: 0.44,
-    shX: 0.33, shY: 0.52, armR: 0.085, upLen: 0.3, loLen: 0.27, neckY: 0.62,
-    foot: (y) => [
-      lathe([[0.0, -0.02], [0.1, -0.02], [0.11, 0.06], [0.0, 0.07]], white, { y: y + 0.0, sz: 0.85 }),
-      P.sph(0.085, skin, { y: y - 0.05, z: -0.06, sx: 1.05, sy: 0.55, sz: 1.9 }, 20, 14),
-      ...[-0.045, -0.015, 0.015, 0.045].map((tx, i) => P.sph(0.022, skin, { x: tx, y: y - 0.065, z: -0.21 + Math.abs(i - 1.5) * 0.012 }, 8, 6)),
-      P.cyl(0.13, 0.13, 0.045, 28, sandal, { y: y - 0.1, z: -0.07, sz: 1.8, sx: 0.85 }),
-      P.cyl(0.125, 0.125, 0.02, 28, 0x4a2610, { y: y - 0.125, z: -0.07, sz: 1.8, sx: 0.85 }),
-      P.tor(0.085, 0.024, 8, 20, Math.PI, strap, { y: y - 0.08, z: -0.12, sx: 1.12 }),
-      P.tor(0.085, 0.024, 8, 20, Math.PI, strap, { y: y - 0.08, z: 0.0, sx: 1.12 }),
-      P.tor(0.03, 0.01, 6, 12, TAU, 0xc89b5a, { y: y - 0.05, z: -0.12 })
-    ],
-    hipParts: [
-      lathe([[0, 0.12], [0.27, 0.12], [0.29, 0.02], [0.32, -0.2], [0.355, -0.44], [0.38, -0.56], [0.0, -0.56]], white, { sz: 0.78 }),
-      P.box(0.012, 0.6, 0.012, shade, { x: 0.3, y: -0.24, rz: -0.08 }), P.box(0.012, 0.6, 0.012, shade, { x: -0.3, y: -0.24, rz: 0.08 })
-    ],
-    torsoParts: [
-      lathe([[0, 0], [0.28, 0], [0.3, 0.2], [0.32, 0.44], [0.29, 0.56], [0.16, 0.65], [0.11, 0.72], [0, 0.72]], white, { sz: 0.7 }),
-      P.box(0.04, 0.32, 0.015, shade, { y: 0.48, z: -0.222 }),
-      ...[0.6, 0.53, 0.46, 0.39].map((y) => P.sph(0.014, 0xbfc4cc, { y, z: -0.232 }, 8, 6)),
-      P.cyl(0.118, 0.12, 0.07, 28, white, { y: 0.73 }), P.tor(0.118, 0.012, 6, 28, TAU, shade, { y: 0.765, rx: Math.PI / 2 }),
-      P.box(0.12, 0.11, 0.015, shade, { x: -0.15, y: 0.44, z: -0.214 }), P.box(0.12, 0.015, 0.02, 0xc9ccd2, { x: -0.15, y: 0.495, z: -0.218 })
-    ],
-    headParts: [
-      P.cyl(0.08, 0.09, 0.14, 20, skin, { y: 0.02 }),
-      P.sph(0.27, skin, { y: 0.23, sy: 1.04 }, 40, 30),
-      P.sph(0.062, skin, { x: -0.27, y: 0.22, sx: 0.55 }, 14, 10), P.sph(0.062, skin, { x: 0.27, y: 0.22, sx: 0.55 }, 14, 10),
-      P.sph(0.035, 0xb8794f, { x: -0.285, y: 0.22, sx: 0.4 }, 10, 8), P.sph(0.035, 0xb8794f, { x: 0.285, y: 0.22, sx: 0.4 }, 10, 8),
-      ...eyeParts(-0.095, 0.26, -0.215, 0x5a3a22), ...eyeParts(0.095, 0.26, -0.215, 0x5a3a22),
-      P.tor(0.06, 0.012, 6, 16, Math.PI * 0.8, 0x2a1a12, { x: -0.098, y: 0.315, z: -0.24, rz: 0.3 }), P.tor(0.06, 0.012, 6, 16, Math.PI * 0.8, 0x2a1a12, { x: 0.098, y: 0.315, z: -0.24, rz: 0.3 }),
-      P.sph(0.042, 0xc58a5c, { y: 0.2, z: -0.265, sy: 1.15, sz: 0.9 }, 14, 12),
-      P.tor(0.058, 0.013, 8, 18, Math.PI, 0x8a3a2a, { y: 0.14, z: -0.245, rz: Math.PI }),
-      P.sph(0.05, 0xe8a07a, { x: -0.16, y: 0.18, z: -0.2, sz: 0.4 }, 10, 8), P.sph(0.05, 0xe8a07a, { x: 0.16, y: 0.18, z: -0.2, sz: 0.4 }, 10, 8)
-    ]
-  });
-  // shemagh: crown, folded brim over the forehead, drape down the back and shoulders; double igal with cords
-  const sh = merge([
-    P.geo(new THREE.SphereGeometry(0.292, 40, 20, 0, TAU, 0, Math.PI * 0.5), 0xffffff, { y: 0.26, sy: 1.06 }),
-    P.geo(new THREE.CylinderGeometry(0.297, 0.33, 0.46, 40, 3, true, -Math.PI * 0.6, Math.PI * 1.2), 0xffffff, { y: 0.04 }),
-    P.geo(new THREE.TorusGeometry(0.29, 0.03, 8, 40, Math.PI * 1.3), 0xffffff, { y: 0.34, rx: Math.PI / 2, rz: -Math.PI * 0.15 + Math.PI }),
-    P.geo(new THREE.CylinderGeometry(0.31, 0.36, 0.2, 40, 1, true, -Math.PI * 0.75, Math.PI * 1.5), 0xffffff, { y: -0.24 })
-  ]);
-  rig.head.add(new THREE.Mesh(sh, MAT.shemagh));
-  rig.head.add(new THREE.Mesh(merge([
-    P.tor(0.228, 0.032, 14, 48, TAU, 0x141418, { y: 0.43, rx: Math.PI / 2 }), P.tor(0.228, 0.032, 14, 48, TAU, 0x141418, { y: 0.485, rx: Math.PI / 2 }),
-    P.cyl(0.012, 0.012, 0.4, 8, 0x141418, { x: -0.04, y: 0.25, z: 0.25, rx: 0.15 }), P.cyl(0.012, 0.012, 0.4, 8, 0x141418, { x: 0.04, y: 0.25, z: 0.25, rx: 0.15 }),
-    P.sph(0.03, 0x141418, { x: -0.04, y: 0.05, z: 0.28 }, 10, 8), P.sph(0.03, 0x141418, { x: 0.04, y: 0.05, z: 0.28 }, 10, 8)
-  ]), MAT.toon));
-  const tails = new THREE.Group(); tails.position.set(0, -0.3, 0.3); rig.head.add(tails);
-  const tailGeo = new THREE.PlaneGeometry(0.42, 0.24, 4, 6); tailGeo.translate(0, -0.12, 0);
-  const t1 = new THREE.Mesh(tailGeo, MAT.shemagh); tails.add(t1); rig.tails = [t1];
-  // jetpack
-  const jp = new THREE.Group();
-  jp.add(new THREE.Mesh(merge([
-    P.cyl(0.14, 0.14, 0.62, 24, 0xff9a1f, { x: -0.15 }), P.cyl(0.14, 0.14, 0.62, 24, 0xff9a1f, { x: 0.15 }),
-    P.sph(0.14, 0xff9a1f, { x: -0.15, y: 0.31 }, 24, 14), P.sph(0.14, 0xff9a1f, { x: 0.15, y: 0.31 }, 24, 14),
-    P.tor(0.142, 0.02, 6, 24, TAU, 0xffffff, { x: -0.15, y: 0.1, rx: Math.PI / 2 }), P.tor(0.142, 0.02, 6, 24, TAU, 0xffffff, { x: 0.15, y: 0.1, rx: Math.PI / 2 }),
-    P.cone(0.11, 0.17, 20, 0x55555f, { x: -0.15, y: -0.38, rx: Math.PI }), P.cone(0.11, 0.17, 20, 0x55555f, { x: 0.15, y: -0.38, rx: Math.PI })
-  ]), MAT.toon));
-  const flames = [];
-  for (const fx of [-0.15, 0.15]) {
-    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xff8a1e, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    f.position.set(fx, -0.62, 0); f.scale.set(0.5, 0.9, 1); jp.add(f); flames.push(f);
-  }
-  jp.position.set(0, 0.32, 0.27); jp.visible = false; rig.torso.add(jp);
-  rig.jetpack = jp; rig.flames = flames;
-  rig.springs = [];
-  for (const L of [rig.lL, rig.lR]) {
-    const s = new THREE.Mesh(merge([0, 1, 2].map((k) => P.tor(0.1, 0.028, 10, 20, TAU, 0xc0c6cf, { y: -0.6 - k * 0.05, rx: Math.PI / 2 }))), MAT.toon);
-    s.visible = false; L.kn.add(s); rig.springs.push(s);
-  }
-  const shd = new THREE.Mesh(GEO.shadow, MAT.shadow); shd.scale.set(1.2, 1, 1.4); shd.renderOrder = 1; rig.shadow = shd;
-  rig.body.scale.setScalar(1.15);
+function makeRunner(outfitId = 'thobe') {
+  const CM = charMats();
+  const id = outfitId === 'street' || outfitId === 'bisht' ? outfitId : 'thobe';
+  const rig = id === 'street' ? makeRunnerStreet(CM) : id === 'bisht' ? makeRunnerBisht(CM) : makeRunnerThobe(CM);
+  rig.outfitId = id;
+  attachRunnerGear(rig);
+  rig.body.scale.setScalar(1.14);
   return rig;
 }
 
