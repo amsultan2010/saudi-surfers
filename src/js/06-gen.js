@@ -264,16 +264,27 @@ function emitRow(s0, ps, speed, d, runT) {
     }
     len = end - s0;
   } else if (kind === 'run') {
-    // roof run: ramp, then a chain of trains with small hop gaps; neighbours keep you up top
+    // roof run: ramp, then a chain of trains with hop gaps + sweeping coin arcs across gaps
     const l = pick(free);
-    let s = s0 + DIM.RAMP_L, k = randi(2, 3);
-    addTrain(l, s, randi(2, 3), { ramp: true }); usedLanes.add(l);
-    let end = OBJ.trains[OBJ.trains.length - 1].s + OBJ.trains[OBJ.trains.length - 1].len;
-    coinLine(l, s0 + 1, 3, 2.4, 1.6);
-    for (let i = 1; i < k; i++) { const st = end + rand(2.2, 3.2); const t = addTrain(l, st, randi(1, 3)); end = st + t.len; }
-    coinLine(l, s0 + DIM.RAMP_L + 2, Math.floor((end - s0 - DIM.RAMP_L) / 3.2), 3.2, DIM.ROOF + 1.0);
+    const s = s0 + DIM.RAMP_L, k = randi(2, 3);
+    const first = addTrain(l, s, randi(2, 3), { ramp: true }); usedLanes.add(l);
+    let end = first.s + first.len;
+    coinRamp(l, s0, first.len - 2);
+    for (let i = 1; i < k; i++) {
+      const gap = rand(2.6, 3.6);
+      const st = end + gap;
+      const t = addTrain(l, st, randi(1, 3), { preferFreight: i === 1 && chance(0.55) });
+      coinArc(l, end + gap * 0.5, DIM.ROOF, 1.45, 1.75);
+      if (t.len > 14) coinLine(l, st + 6, Math.floor((t.len - 8) / 3.2), 3.2, DIM.ROOF + 1.0);
+      end = st + t.len;
+    }
     for (const o of free.filter((x) => x !== l)) {
-      if (chance(0.7)) { const st = s0 + rand(6, 16); const t = addTrain(o, st, randi(2, 4)); usedLanes.add(o); end = Math.max(end, st + t.len); }
+      if (chance(0.72)) {
+        const st = s0 + rand(6, 16);
+        const t = addTrain(o, st, randi(2, 4));
+        usedLanes.add(o);
+        end = Math.max(end, st + t.len);
+      }
     }
     len = end - s0;
   } else if (kind === 'moving') {
