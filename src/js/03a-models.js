@@ -93,6 +93,14 @@ function carDetailGeo(L, y0, top, lc, ld) {
     P.box(0.07, 0.06, L - 0.36, lc, { x: 1.16, y: top + 0.09, z: -L / 2 })
   );
 
+  // Side lower aerodynamic skirts & metallic door step treads
+  for (const s of [-1, 1]) {
+    u.push(P.box(0.06, 0.14, L - 0.6, ld, { x: s * 1.25, y: y0 + 0.06, z: -L / 2 }));
+    for (const dz of [-L * 0.25, -L * 0.75]) {
+      u.push(P.box(0.09, 0.05, 1.72, 0xcbd5e1, { x: s * 1.26, y: y0 + 0.01, z: dz }));
+    }
+  }
+
   return merge(u);
 }
 function buildSharedGeos() {
