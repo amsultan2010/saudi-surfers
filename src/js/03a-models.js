@@ -254,6 +254,32 @@ function freightDetailGeo(L, y0, top, F) {
     for (const cz of [-2.4, -6.5, -10.6]) {
       u.push(P.box(2.22, 0.06, 0.14, 0x262a34, { y: top + 0.06, z: cz }));
     }
+  } else {
+    // Plump stacked burlap coffee & cardamom sacks + crimson-gold Sadu woven tie-down straps
+    const sackCols = [0xdcc08c, 0xc9a063, 0xe5cc9c, 0xbe9052, 0xe0aa46];
+    u.push(P.box(2.08, 0.32, L - 0.5, 0x8b5a2b, { y: top - 0.48, z: -L / 2 }));
+    for (let row = 0; row < 8; row++) {
+      const cz = -1.0 - row * 1.56;
+      for (const sx of [-0.52, 0.52]) {
+        const col = sackCols[(row * 2 + (sx > 0 ? 1 : 0)) % sackCols.length];
+        u.push(P.cap(0.36, 1.38, col, {
+          x: sx, y: top - 0.16 + ((row + (sx > 0 ? 1 : 0)) % 2) * 0.05, z: cz,
+          rx: Math.PI / 2, rz: (row % 2 ? 0.06 : -0.06), sy: 0.72
+        }, 10));
+      }
+      // Top center sack bridging the seam
+      u.push(P.cap(0.34, 1.34, sackCols[(row + 2) % sackCols.length], {
+        x: (row % 2 ? 0.06 : -0.06), y: top + 0.01, z: cz,
+        rx: Math.PI / 2, rz: (row % 2 ? -0.04 : 0.04), sy: 0.62
+      }, 10));
+    }
+    // Vibrant Sadu crimson-gold cargo straps holding the sacks down
+    for (const cz of [-2.5, -6.5, -10.5]) {
+      u.push(
+        P.box(2.24, 0.05, 0.24, 0xc81d25, { y: top + 0.09, z: cz }),
+        P.box(2.26, 0.055, 0.08, 0xf5b82e, { y: top + 0.095, z: cz })
+      );
+    }
   }
   return merge(u);
 }
