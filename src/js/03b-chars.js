@@ -255,6 +255,27 @@ function sandalFoot(y, cuffCol, soleCol, strapCol, buckleCol, skin) {
     P.box(0.055, 0.02, 0.045, buckleCol, { y: y - 0.036, z: -0.118 })
   ];
 }
+function sneakerFoot(y, upperCol, accentCol) {
+  return [
+    // Striped athletic sock peeking above high-top collar
+    P.cyl(0.09, 0.092, 0.07, 18, 0xfbfaf6, { y: y + 0.055 }),
+    P.tor(0.092, 0.012, 6, 18, TAU, accentCol, { y: y + 0.065, rx: Math.PI / 2 }),
+    // Padded high-top ankle collar
+    P.tor(0.105, 0.032, 10, 22, TAU, 0xffffff, { y: y + 0.015, rx: Math.PI / 2 }),
+    P.cyl(0.102, 0.11, 0.095, 22, upperCol, { y: y - 0.02 }),
+    // Chunky sculpted sneaker upper & toe box
+    P.sph(0.118, upperCol, { y: y - 0.042, z: -0.065, sx: 1.0, sy: 0.66, sz: 1.88 }, 20, 14),
+    P.sph(0.102, 0xffffff, { y: y - 0.052, z: -0.185, sx: 1.0, sy: 0.56, sz: 1.05 }, 16, 12),
+    // Side stripe swoosh accents
+    P.box(0.018, 0.042, 0.16, accentCol, { x: -0.11, y: y - 0.048, z: -0.055, rx: -0.14 }),
+    P.box(0.018, 0.042, 0.16, accentCol, { x: 0.11, y: y - 0.048, z: -0.055, rx: -0.14 }),
+    // Crisp laces across tongue
+    ...[0, 1, 2].map((k) => P.box(0.095, 0.014, 0.018, 0xffffff, { y: y - 0.002 - k * 0.02, z: -0.115 - k * 0.025 })),
+    // Thick vulcanized white midsole + dark rubber tread
+    P.cyl(0.138, 0.142, 0.044, 28, 0xfafaf8, { y: y - 0.08, z: -0.072, sz: 1.85, sx: 0.92 }),
+    P.cyl(0.139, 0.139, 0.018, 28, 0x222530, { y: y - 0.105, z: -0.072, sz: 1.86, sx: 0.93 })
+  ];
+}
 
 function makeRunner() {
   const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
