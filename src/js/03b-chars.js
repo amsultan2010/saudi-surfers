@@ -483,7 +483,27 @@ function makeRunnerStreet(CM) {
       P.box(0.062, 0.62, 0.032, blk, { x: 0.0, y: 0.36, z: -0.258, rz: -0.58 }),
       P.box(0.072, 0.055, 0.04, gold, { x: -0.09, y: 0.42, z: -0.264, rz: -0.58 })
     ],
-    headParts: runnerFaceParts(skin)
+    headParts: [
+      ...runnerFaceParts(skin),
+      // Stylized dark wavy Saudi youth hair tucked cleanly underneath cap rim (zero crown poke-through)
+      P.sph(0.282, 0x1a1412, { y: 0.275, z: 0.015, sy: 0.94 }, 28, 20),
+      P.sph(0.055, 0x1a1412, { x: -0.115, y: 0.378, z: -0.228, sx: 1.25, sy: 0.58 }, 12, 10),
+      P.sph(0.058, 0x1a1412, { x: 0.0, y: 0.385, z: -0.238, sx: 1.35, sy: 0.58 }, 12, 10),
+      P.sph(0.055, 0x1a1412, { x: 0.115, y: 0.378, z: -0.228, sx: 1.25, sy: 0.58 }, 12, 10),
+      P.sph(0.058, 0x1a1412, { x: -0.252, y: 0.285, z: -0.09, sy: 1.35 }, 10, 8),
+      P.sph(0.058, 0x1a1412, { x: 0.252, y: 0.285, z: -0.09, sy: 1.35 }, 10, 8),
+      // Iconic backwards Subway Surfers crimson & emerald street cap tilted cleanly UP in front (rx > 0)
+      P.geo(new THREE.SphereGeometry(0.318, 36, 18, 0, TAU, 0, Math.PI * 0.47), crim, { y: 0.34, rx: 0.18, sy: 0.96 }),
+      P.tor(0.312, 0.024, 8, 36, TAU, green, { y: 0.365, rx: Math.PI / 2 + 0.18 }),
+      // Front cap patch (gold/white emblem)
+      P.box(0.11, 0.072, 0.026, cream, { y: 0.495, z: -0.262, rx: -0.18 }),
+      P.box(0.065, 0.038, 0.03, gold, { y: 0.495, z: -0.268, rx: -0.18 }),
+      // Cap top button
+      P.sph(0.032, gold, { y: 0.635, z: 0.06 }, 10, 8),
+      // Bold curved backwards visor pointing cleanly to +Z (super readable from behind!)
+      P.cyl(0.24, 0.26, 0.026, 26, green, { y: 0.31, z: 0.34, rx: 0.22, sx: 1.05, sz: 0.92 }),
+      P.cyl(0.22, 0.23, 0.012, 24, gold, { y: 0.298, z: 0.345, rx: 0.22, sx: 1.0, sz: 0.88 })
+    ]
   });
   return rig;
 }
