@@ -128,13 +128,19 @@ function merge(list) {
 }
 
 /* ---------- materials ---------- */
+// Crisp 5-band Subway Surfers cel-shading ramp: rich shadow, vibrant mids, bright highlight pop
 const TOON_GRAD = (() => {
-  const d = new Uint8Array([112, 112, 112, 255, 160, 160, 160, 255, 205, 205, 205, 255, 240, 240, 240, 255]);
-  const t = new THREE.DataTexture(d, 4, 1, THREE.RGBAFormat);
+  const bands = [92, 138, 184, 224, 255];
+  const d = new Uint8Array(bands.length * 4);
+  for (let i = 0; i < bands.length; i++) {
+    const v = bands[i];
+    d[i * 4] = v; d[i * 4 + 1] = v; d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(d, bands.length, 1, THREE.RGBAFormat);
   t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
   return t;
 })();
-const NIGHT_MATS = []; // materials whose emissive brightens at night: {m, base}
+const NIGHT_MATS = []; // materials whose emissive brightens at night: {m, s}
 function toonVC(opts = {}) { return new THREE.MeshToonMaterial(Object.assign({ vertexColors: true, gradientMap: TOON_GRAD }, opts)); }
 function lambVC(opts = {}) { return new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, opts)); }
 function nightGlow(m, strength = 1) { NIGHT_MATS.push({ m, s: strength }); return m; }
