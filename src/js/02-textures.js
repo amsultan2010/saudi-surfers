@@ -476,6 +476,12 @@ function buildTextures() {
         g.fillStyle = '#d62828';
         g.beginPath(); g.arc(W / 2, y, 10, 0, TAU); g.fill();
       }
+      // Subtle woven thread lines
+      g.fillStyle = 'rgba(255,255,255,.08)';
+      for (let y = 0; y < H; y += 8) g.fillRect(0, y, W, 2);
+      // Nose/tail Sadu cross bands
+      drawSaduPattern(g, 0, 18, W, 62);
+      drawSaduPattern(g, 0, H - 80, W, 62);
     }, false)
   };
 
