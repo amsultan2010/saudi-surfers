@@ -686,60 +686,60 @@ function buildTextures() {
 
   // 5. Wooden Riyadh Cargo Crate texture (for freight car 8 & barriers/props)
   TEX.crate = canvasTex(512, 512, (g, W, H) => {
-    g.fillStyle = '#cf9348'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#de9b43'; g.fillRect(0, 0, W, H);
     // Horizontal wooden slats
     for (let i = 0; i < 6; i++) {
       const y = i * (H / 6);
-      g.fillStyle = i % 2 ? '#d99e52' : '#c6883e';
+      g.fillStyle = i % 2 ? '#eba94f' : '#d49038';
       g.fillRect(0, y + 3, W, H / 6 - 6);
-      g.fillStyle = '#7d4d1d'; g.fillRect(0, y, W, 5);
+      g.fillStyle = '#854e18'; g.fillRect(0, y, W, 5);
     }
-    noise(g, W, H, 1800, ['rgba(120,65,18,.22)', 'rgba(255,225,175,.18)'], 0.5, 2, 7);
+    noise(g, W, H, 1800, ['rgba(125,65,15,.22)', 'rgba(255,230,175,.20)'], 0.5, 2, 7);
     // Diagonal wooden cross-brace
     g.save();
-    g.strokeStyle = '#b47832'; g.lineWidth = 44;
+    g.strokeStyle = '#c47f2d'; g.lineWidth = 44;
     g.beginPath(); g.moveTo(42, 42); g.lineTo(W - 42, H - 42); g.stroke();
-    g.strokeStyle = '#734517'; g.lineWidth = 5;
+    g.strokeStyle = '#754312'; g.lineWidth = 5;
     g.beginPath(); g.moveTo(58, 26); g.lineTo(W - 26, H - 58); g.moveTo(26, 58); g.lineTo(W - 58, H - 26); g.stroke();
     g.restore();
     // Outer chunky timber frame
-    g.strokeStyle = '#a86c28'; g.lineWidth = 48; g.strokeRect(24, 24, W - 48, H - 48);
-    g.strokeStyle = '#6c3f14'; g.lineWidth = 6; g.strokeRect(48, 48, W - 96, H - 96); g.strokeRect(3, 3, W - 6, H - 6);
+    g.strokeStyle = '#b87223'; g.lineWidth = 48; g.strokeRect(24, 24, W - 48, H - 48);
+    g.strokeStyle = '#6e3d0f'; g.lineWidth = 6; g.strokeRect(48, 48, W - 96, H - 96); g.strokeRect(3, 3, W - 6, H - 6);
     // Iron corner brackets & nails
-    g.fillStyle = '#3c414d';
+    g.fillStyle = '#363c4a';
     for (const [cx, cy] of [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]]) {
       g.fillRect(cx - 20, cy - 20, 40, 40);
-      g.fillStyle = '#9aa3b2'; g.beginPath(); g.arc(cx, cy, 6, 0, TAU); g.fill();
-      g.fillStyle = '#3c414d';
+      g.fillStyle = '#b4bfd1'; g.beginPath(); g.arc(cx, cy, 6, 0, TAU); g.fill();
+      g.fillStyle = '#363c4a';
     }
     // Stenciled Riyadh Dates badge
-    g.fillStyle = 'rgba(25,55,35,.78)'; roundRect(g, W * 0.20, H * 0.36, W * 0.60, H * 0.28, 12); g.fill();
-    textBlock(g, 'تمور الرياض', W * 0.5, H * 0.46, `bold 52px ${AR_FONT}`, '#ffe580');
+    g.fillStyle = 'rgba(12,78,42,.86)'; roundRect(g, W * 0.20, H * 0.36, W * 0.60, H * 0.28, 12); g.fill();
+    textBlock(g, 'تمور الرياض', W * 0.5, H * 0.46, `bold 52px ${AR_FONT}`, '#ffeb6b');
     textBlock(g, 'RIYADH DATES', W * 0.5, H * 0.58, `bold 28px ${EN_FONT}`, '#ffffff');
   }, false);
 
   // 6. Loading ramp deck with grip slats & glowing directional chevron arrows
   TEX.rampDeck = canvasTex(512, 512, (g, W, H) => {
-    g.fillStyle = '#9a683a'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ad7036'; g.fillRect(0, 0, W, H);
     // Transverse planks
     for (let y = 0; y < H; y += 32) {
-      g.fillStyle = (y / 32) % 2 ? '#a97543' : '#8d5d32';
+      g.fillStyle = (y / 32) % 2 ? '#be7e3f' : '#9c622d';
       g.fillRect(0, y + 3, W, 26);
-      g.fillStyle = '#5c381b'; g.fillRect(0, y, W, 4);
+      g.fillStyle = '#633915'; g.fillRect(0, y, W, 4);
     }
-    noise(g, W, H, 1500, ['rgba(255,220,170,.16)', 'rgba(50,25,10,.22)'], 0.5, 2, 5);
+    noise(g, W, H, 1500, ['rgba(255,225,170,.18)', 'rgba(55,25,8,.22)'], 0.5, 2, 5);
     // Side yellow/black hazard edges
-    g.fillStyle = '#ffd21f'; g.fillRect(0, 0, 34, H); g.fillRect(W - 34, 0, 34, H);
-    g.fillStyle = '#1f232e';
+    g.fillStyle = '#ffd514'; g.fillRect(0, 0, 34, H); g.fillRect(W - 34, 0, 34, H);
+    g.fillStyle = '#1b1f2b';
     for (let y = -34; y < H + 34; y += 64) {
       g.beginPath(); g.moveTo(0, y); g.lineTo(34, y + 26); g.lineTo(34, y + 52); g.lineTo(0, y + 26); g.fill();
       g.beginPath(); g.moveTo(W - 34, y); g.lineTo(W, y + 26); g.lineTo(W, y + 52); g.lineTo(W - 34, y + 26); g.fill();
     }
     // Bold upward directional chevron arrows
     for (const cy of [H * 0.24, H * 0.52, H * 0.80]) {
-      g.strokeStyle = 'rgba(40,20,5,.5)'; g.lineWidth = 28; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(40,18,4,.55)'; g.lineWidth = 28; g.lineCap = 'round'; g.lineJoin = 'round';
       g.beginPath(); g.moveTo(W * 0.28, cy + 44); g.lineTo(W * 0.5, cy - 28); g.lineTo(W * 0.72, cy + 44); g.stroke();
-      g.strokeStyle = '#ffdf42'; g.lineWidth = 18;
+      g.strokeStyle = '#ffe536'; g.lineWidth = 18;
       g.beginPath(); g.moveTo(W * 0.28, cy + 40); g.lineTo(W * 0.5, cy - 32); g.lineTo(W * 0.72, cy + 40); g.stroke();
     }
   }, false);
