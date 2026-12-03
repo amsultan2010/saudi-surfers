@@ -294,75 +294,62 @@ function blockedFar(side, s, pad = 0) {
   if (side > 0 && Math.abs(s - WORLD.kafdS) < 68) return WORLD.kafdS + 68;
   return 0;
 }
-function spawnCar(c, ps, initial) {
-  const lanes = [MX + 1.8, MX + 5.45, MX + 9.1];
-  c.x = c.side * pick(lanes);
-  if (c.side > 0) { c.v = rand(15, 25); c.s = ps + (initial ? rand(-10, 500) : rand(250, 600)); c.m.rotation.y = 0; }
-  else { c.v = -rand(20, 30); c.s = ps + (initial ? rand(40, 800) : rand(500, 950)); c.m.rotation.y = Math.PI; }
-  c.m.geometry = pick(AUTO_GEOS);
-}
+
 function updateWorld(dt, ps, behind = 14) {
   const cs = ps - behind;
-  if (WORLD.titleMark) WORLD.titleMark.visible = behind > 100;
+  const showTitleSky = behind > 100;
+  if (WORLD.titleMark) WORLD.titleMark.visible = showTitleSky;
+  for (const tm of WORLD.titleSkyline) tm.visible = showTitleSky;
+
   WORLD.ground.position.set(0, -0.03, -ps);
-  const far = (typeof TOUCH !== 'undefined' && TOUCH) ? 560 : 1e9;
+  const far = (typeof TOUCH !== 'undefined' && TOUCH) ? 460 : 620;
   for (const r of WORLD.segs) { if (r.s + SEG < cs) { r.s += NSEG * SEG; r.g.position.z = -r.s; } r.g.visible = r.s - ps < far; }
-  for (const r of WORLD.via) if (r.s + SEG < cs) { r.s += NSEG * SEG; r.g.position.z = -r.s; }
-  for (const t of WORLD.viaTrains) {
-    t.s += t.v * dt;
-    if (t.v > 0 && (t.s < cs - 80 || t.s > ps + 900)) t.s = t.s < cs - 80 ? ps + rand(500, 800) : cs - 70;
-    if (t.v < 0 && t.s < cs - 80) t.s = ps + rand(600, 1000);
-    t.g.position.z = t.v > 0 ? -t.s - t.len : -t.s;
+
+  for (const b of WORLD.bridges) if (b.s + b.len < cs - 5 && WS.nextBridge < ps + 560) {
+    b.s = WS.nextBridge; b.g.position.z = -b.s; b.g.visible = true; WS.nextBridge += rand(290, 400);
   }
-  for (const b of WORLD.bridges) if (b.s + b.len < cs - 5 && WS.nextBridge < ps + 800) {
-    b.s = WS.nextBridge; b.g.position.z = -b.s; b.g.visible = true; WS.nextBridge += rand(520, 760);
+  for (const g of WORLD.gantries) if (g.s + g.len < cs - 5 && WS.nextGantry < ps + 540) {
+    if (WORLD.bridges.some((b) => b.g.visible && Math.abs(b.s - WS.nextGantry) < 42)) WS.nextGantry += 55;
+    g.s = WS.nextGantry; g.g.position.z = -g.s; g.g.visible = true; WS.nextGantry += rand(175, 245);
   }
+
   for (const side of [-1, 1]) {
     for (const r of WORLD.shops) {
       if (r.s > -1e8 && r.s + r.len > cs) continue;
       let s = WS.nextShop[side];
-      for (const b of WORLD.bridges) if (b.s > -1e8 && s + r.len > b.s - 4 && s < b.s + b.len + 4) s = b.s + b.len + 4;
-      if (s > ps + 760) break;
+      // keep flanking shopfronts clean around arched overpass bridge piers
+      for (const b of WORLD.bridges) if (b.s > -1e8 && s + r.len > b.s - 2 && s < b.s + b.len + 2) s = b.s + b.len + 2;
+      if (s > ps + 480) break;
       r.s = s; r.g.visible = true;
-      const base = side < 0 ? 31.6 : SX + 1.4;
-      r.g.position.set(side * (base + r.w / 2), 0.05, -(s + r.len / 2));
+      r.g.position.set(side * (SX + r.w / 2), 0.36, -(s + r.len / 2));
+      r.g.rotation.y = side > 0 ? 0 : Math.PI;
       const q = Math.random();
-      WS.nextShop[side] = s + r.len + (q < 0.7 ? rand(0.4, 3) : q < 0.9 ? rand(5, 10) : rand(25, 45));
+      WS.nextShop[side] = s + r.len + (q < 0.78 ? rand(0.35, 2.4) : rand(4.5, 8.5));
       break;
     }
     for (const r of WORLD.side) {
       if (r.s > -1e8 && r.s + r.len > cs) continue;
       let s = WS.next[side];
-      const blk = blockedFar(side, s + r.len / 2, 10); if (blk) s = blk;
-      if (s > ps + 820) break;
+      const blk = blockedFar(side, s + r.len / 2, 12); if (blk) s = blk;
+      if (s > ps + 560) break;
       r.s = s; r.side = side; r.g.visible = true;
-      const base = side < 0 ? 52 : 46;
-      const x = side * (base + r.w + rand(0, 14));
-      r.g.position.set(x, 0, -(s + r.len / 2));
+      const x = side * (25 + r.w + rand(0, 10));
+      r.g.position.set(x, 0.05, -(s + r.len / 2));
       r.g.rotation.y = r.kind === 'billboard' ? -side * 0.45 : side > 0 ? 0 : Math.PI;
-      WS.next[side] = s + r.len + rand(18, 55);
+      WS.next[side] = s + r.len + rand(6, 22);
       break;
     }
     for (const t of WORLD.towers) {
       if (t.side !== side || t.s + t.len > cs) continue;
       let s = WS.nextT[side];
-      const blk = blockedFar(side, s); if (blk) s = blk;
-      if (s > ps + 1150) continue;
+      const blk = blockedFar(side, s, 18); if (blk) s = blk;
+      if (s > ps + 1050) continue;
       t.s = s; t.g.visible = true;
-      t.g.position.set(side * rand(70, 230), 0, -(s + t.len / 2));
-      WS.nextT[side] = s + t.len * 0.6 + rand(15, 55);
+      t.g.position.set(side * rand(72, 210), 0, -(s + t.len / 2));
+      WS.nextT[side] = s + t.len * 0.65 + rand(22, 60);
     }
   }
-  for (const g of WORLD.gantries) if (g.s < cs - 5 && WS.nextGantry < ps + 700) {
-    if (WORLD.bridges.some((b) => Math.abs(b.s - WS.nextGantry) < 40)) WS.nextGantry += 60;
-    g.s = WS.nextGantry; g.g.position.z = -g.s; g.g.visible = true; WS.nextGantry += rand(260, 400);
-  }
-  for (const c of WORLD.cars) {
-    c.s += c.v * dt;
-    if (c.side > 0 && (c.s < cs - 20 || c.s > ps + 750)) { if (c.s > ps + 750) { c.s = cs - 15; c.v = rand(24, 30); } else spawnCar(c, ps, false); }
-    if (c.side < 0 && c.s < cs - 20) spawnCar(c, ps, false);
-    c.m.position.set(c.x, 0.05, -c.s);
-  }
+
   for (const m of WORLD.marks) {
     if (!m.g.visible) continue;
     if (!m.announced && ps > m.s - 150) { m.announced = true; WS.landmarksPassed++; if (window.onLandmark) onLandmark(m.info); }
