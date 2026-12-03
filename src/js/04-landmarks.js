@@ -295,6 +295,27 @@ function getLibraryTex() {
   });
 }
 
+function getMOITex() {
+  return lmTex('moi', 512, 512, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0, '#ffe3a3'); gr.addColorStop(0.45, '#c98e46'); gr.addColorStop(0.85, '#8c5a26'); gr.addColorStop(1, '#e6b86e');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // crisp diagonal sunlit amber reflection
+    g.fillStyle = 'rgba(255,248,220,0.28)';
+    g.beginPath(); g.moveTo(0, H * 0.6); g.lineTo(W * 0.7, 0); g.lineTo(W, 0); g.lineTo(W * 0.2, H); g.closePath(); g.fill();
+    // strong limestone/sandstone horizontal floor spandrels
+    for (let y = 0; y < H; y += 42) {
+      g.fillStyle = '#f2e6cf'; g.fillRect(0, y, W, 11);
+      g.fillStyle = 'rgba(70,40,15,0.35)'; g.fillRect(0, y + 11, W, 4);
+    }
+    // fluted vertical architectural mullions
+    for (let x = 0; x < W; x += 24) {
+      g.fillStyle = '#ecdcc0'; g.fillRect(x, 0, 4, H);
+      g.fillStyle = 'rgba(65,38,14,0.24)'; g.fillRect(x + 4, 0, 2, H);
+    }
+  });
+}
+
 function lmKingdom() {
   const g = new THREE.Group();
   const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
