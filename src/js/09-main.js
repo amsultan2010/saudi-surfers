@@ -150,15 +150,16 @@ function onKey(e) {
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(k)) e.preventDefault();
   if (e.repeat) return;
   if (k === 'm' || k === 'M') { audioInit(); setMuted(!AUD.muted); updateMuteIcon(); return; }
-  if (G.state === 'title') { if (k === 'Enter' || k === ' ' || k === 'ArrowUp') startRun(false); return; }
-  if (G.state === 'over') { if (k === 'Enter' || k === ' ') startRun(true); return; }
-  if (G.state === 'paused') { if (k === 'p' || k === 'P' || k === 'Escape' || k === 'Enter') resume(); return; }
+  if (G.state === 'title') { if (k === 'Enter' || k === ' ' || k === 'ArrowUp') { e.preventDefault(); startRun(false); } return; }
+  if (G.state === 'over') { if (k === 'Enter' || k === ' ') { e.preventDefault(); startRun(true); } return; }
+  if (G.state === 'paused') { if (k === 'p' || k === 'P' || k === 'Escape' || k === 'Enter') { e.preventDefault(); resume(); } return; }
   if (G.state !== 'run' && G.state !== 'intro') return;
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') act('left');
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') act('right');
   else if (k === 'ArrowUp' || k === 'w' || k === 'W') act('up');
   else if (k === 'ArrowDown' || k === 's' || k === 'S') act('down');
   else if (k === ' ') act('up');
+  else if (k === 'h' || k === 'H' || k === 'b' || k === 'B' || k === 'Shift') activateHoverboard();
   else if (k === 'p' || k === 'P' || k === 'Escape') pause();
 }
 const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
