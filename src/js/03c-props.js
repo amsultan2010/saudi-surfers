@@ -827,21 +827,42 @@ function makeGantry(signIdx) {
   g.userData.len = 2.4;
   return g;
 }
-/* concrete overpass crossing the highway */
-const BRIDGE_NAMES = [['الدائري الشمالي', 'Northern Ring Rd'], ['طريق العروبة', 'Al Urubah Rd'], ['طريق التحلية', 'Tahlia St'], ['طريق الملك عبدالله', 'King Abdullah Rd']];
+
+/* ---------- Riyadh Metro arched stone/modern overpass bridge (inspired by Screenshot 1!) ---------- */
+const BRIDGE_NAMES = [
+  ['محطة العليا', 'Olaya Metro Overpass'],
+  ['طريق العروبة', 'Al Urubah Bridge'],
+  ['طريق التحلية', 'Tahlia St Overpass'],
+  ['طريق الملك عبدالله', 'King Abdullah Bridge']
+];
 function makeBridge(i) {
   const g = new THREE.Group();
   const [ar, en] = BRIDGE_NAMES[i % BRIDGE_NAMES.length];
-  const D = 16, y0 = 11.4, y1 = 13.2;
-  const face = new THREE.MeshToonMaterial({ map: bridgeTex(ar, en), gradientMap: TOON_GRAD });
-  const plain = new THREE.MeshToonMaterial({ color: 0xe6d6bd, gradientMap: TOON_GRAD });
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(110, y1 - y0, D), [plain, plain, plain, new THREE.MeshToonMaterial({ color: 0xa89a86, gradientMap: TOON_GRAD }), face, face]);
-  deck.position.set(0, (y0 + y1) / 2, -D / 2); g.add(deck);
-  const parts = [P.box(110, 1.0, 0.4, 0xd6c4a6, { y: y1 + 0.5, z: -0.2 }), P.box(110, 1.0, 0.4, 0xd6c4a6, { y: y1 + 0.5, z: -D + 0.2 })];
-  for (const x of [-RX - 1.5, RX + 1.5, -40, 40]) { parts.push(P.cyl(1.1, 1.3, y0, 20, 0xd9cdb8, { x, y: y0 / 2, z: -D * 0.3 }), P.cyl(1.1, 1.3, y0, 20, 0xd9cdb8, { x, y: y0 / 2, z: -D * 0.7 }), P.box(3, 1, D * 0.8, 0xd9cdb8, { x, y: y0 - 0.5, z: -D / 2 })); }
+  const D = 10.5;
+  const W = 46; // bridges tightly between flanking corridor buildings & beyond
+  const yDeck = 8.9, yTop = 10.35;
+  const archSpan = 4.95, ySpring = 5.7, yCrown = 8.45; // over outer track x=±2.6, arch soffit y = 7.98m >= 7.2m!
+
+  // sculpted 3D arched portal spandrel extruded across bridge depth D
+  const sh = new THREE.Shape();
+  sh.moveTo(-archSpan - 1.5, 0);
+  sh.lineTo(-archSpan, 0);
+  sh.lineTo(-archSpan, ySpring);
+  const N = 24;
+  for (let k = 0; k <= N; k++) {
+    const ang = Math.PI - (k / N) * Math.PI;
+    sh.lineTo(Math.cos(ang) * archSpan, ySpring + Math.sin(ang) * (yCrown - ySpring));
+  }
+  sh.lineTo(archSpan, 0);
+  sh.lineTo(archSpan + 1.5, 0);
+  sh.lineTo(archSpan + 1.5, yDeck);
+  sh.lineTo(-archSpan - 1.5, yDeck);
+  sh.closePath();
+  const archGeo = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 8 });
+  archGeo.translate(0, 0, -D);
+
+  const parts = [tint(archGeo, 0xe8d9be)];
   g.add(new THREE.Mesh(merge(parts), MAT.toon));
-  const shade = new THREE.Mesh(new THREE.PlaneGeometry(2 * RX, D + 4), new THREE.MeshBasicMaterial({ color: 0x2a1a10, transparent: true, opacity: 0.16, depthWrite: false }));
-  shade.rotation.x = -Math.PI / 2; shade.position.set(0, 0.4, -D / 2); shade.renderOrder = 1; g.add(shade);
   g.userData.len = D;
   return g;
 }
