@@ -71,6 +71,14 @@ function hudUpdate(dt) {
     const v = PL.pw[k]; PW_EL[k].el.hidden = !(v > 0);
     if (v > 0) PW_EL[k].fill.style.transform = `scaleX(${clamp(v / DUR[k], 0, 1)})`;
   }
+  const hb = $('#btnHover');
+  if (hb) {
+    const on = PL.pw.hover > 0, cd = !on && PL.hoverCd > 0;
+    hb.classList.toggle('is-active', on);
+    hb.classList.toggle('is-cd', cd);
+    if (on) $('#hbFill').style.transform = `scaleX(${clamp(PL.pw.hover / DUR.hover, 0, 1)})`;
+    $('#hbCd').textContent = cd ? String(Math.ceil(PL.hoverCd)) : '';
+  }
   const nx = nextMarkInfo(PL.s);
   if (nx) { $('#nextTxt').innerHTML = `${nx.info.short} <b>${Math.max(0, Math.round(nx.s - 150 - PL.s))} m</b>`; $('#nextDot').style.background = nx.info.color; }
 }
