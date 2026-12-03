@@ -360,7 +360,26 @@ function makeRunnerThobe(CM) {
       // Subtle crisp hem stitch
       P.tor(0.36, 0.009, 6, 36, TAU, shade, { y: -0.52, rx: Math.PI / 2, sy: 0.78 })
     ],
-    torsoParts: [P.box(0.1, 0.1, 0.1, white)],
+    torsoParts: [
+      lathe([[0, 0], [0.285, 0], [0.305, 0.2], [0.325, 0.44], [0.295, 0.56], [0.165, 0.65], [0.115, 0.72], [0, 0.72]], white, { sz: 0.72 }),
+      // Crisp stitched placket + 4 pearlescent buttons
+      P.box(0.048, 0.34, 0.016, shade, { y: 0.48, z: -0.228 }),
+      ...[0.61, 0.535, 0.46, 0.385].map((by) => P.sph(0.015, 0xc2c8d2, { y: by, z: -0.239 }, 8, 6)),
+      // Mandarin stand collar with twin buttons
+      P.cyl(0.122, 0.124, 0.075, 28, white, { y: 0.735 }),
+      P.tor(0.123, 0.012, 6, 28, TAU, shade, { y: 0.77, rx: Math.PI / 2 }),
+      P.sph(0.014, 0xc2c8d2, { x: -0.024, y: 0.73, z: -0.125 }, 8, 6),
+      P.sph(0.014, 0xc2c8d2, { x: 0.024, y: 0.73, z: -0.125 }, 8, 6),
+      // Tailored chest pocket + sleek metallic pen clip
+      P.box(0.125, 0.115, 0.016, shade, { x: -0.15, y: 0.44, z: -0.222 }),
+      P.box(0.125, 0.016, 0.02, 0xc6ccd6, { x: -0.15, y: 0.498, z: -0.226 }),
+      P.cyl(0.008, 0.008, 0.065, 8, gold, { x: -0.11, y: 0.51, z: -0.232 }),
+      // Neat leather daypack shoulder straps contoured snugly over shoulders
+      P.box(0.045, 0.34, 0.022, 0x6b3f24, { x: -0.205, y: 0.44, z: -0.192, rz: 0.08 }),
+      P.box(0.045, 0.34, 0.022, 0x6b3f24, { x: 0.205, y: 0.44, z: -0.192, rz: -0.08 }),
+      P.box(0.050, 0.05, 0.24, 0x6b3f24, { x: -0.205, y: 0.59, z: 0.0 }),
+      P.box(0.050, 0.05, 0.24, 0x6b3f24, { x: 0.205, y: 0.59, z: 0.0 })
+    ],
     headParts: runnerFaceParts(skin)
   });
   return rig;
