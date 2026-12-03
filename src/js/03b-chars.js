@@ -289,6 +289,20 @@ function addHeadscarf(rig, clothMat, goldAgal) {
     P.geo(new THREE.CylinderGeometry(0.33, 0.385, 0.22, 40, 1, true, -Math.PI * 0.68, Math.PI * 1.36), 0xffffff, { y: -0.20 })
   ]);
   rig.head.add(new THREE.Mesh(sh, clothMat));
+  // Peeking crisp white taqiyah skullcap trim cleanly above eyebrows
+  rig.head.add(new THREE.Mesh(merge([
+    P.tor(0.282, 0.014, 6, 32, Math.PI * 0.65, 0xffffff, { y: 0.375, z: -0.01, rx: Math.PI / 2 + 0.14, rz: Math.PI * 1.175 })
+  ]), MAT.toon));
+  // Thick braided double black Agal + compact trailing cords & tassels tucked cleanly above daypack
+  const agalParts = [
+    P.tor(0.236, 0.035, 14, 48, TAU, 0x131318, { y: 0.475, rx: Math.PI / 2 + 0.10 }),
+    P.tor(0.236, 0.035, 14, 48, TAU, 0x131318, { y: 0.532, rx: Math.PI / 2 + 0.10 }),
+    P.cyl(0.012, 0.012, 0.30, 8, 0x131318, { x: -0.04, y: 0.32, z: 0.258, rx: 0.10 }),
+    P.cyl(0.012, 0.012, 0.30, 8, 0x131318, { x: 0.04, y: 0.32, z: 0.258, rx: 0.10 }),
+    P.sph(0.028, goldAgal ? 0xe5b324 : 0x131318, { x: -0.04, y: 0.16, z: 0.275 }, 10, 8),
+    P.sph(0.028, goldAgal ? 0xe5b324 : 0x131318, { x: 0.04, y: 0.16, z: 0.275 }, 10, 8)
+  ];
+  rig.head.add(new THREE.Mesh(merge(agalParts), MAT.toon));
   return [];
 }
 
