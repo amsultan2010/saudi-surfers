@@ -749,6 +749,20 @@ function facadeTexture(wM, hM, pal, shop, style) {
         }
       }
     }
+
+    // Ornate Najdi stepped triangular parapet frieze along top
+    const ty = Math.max(46, AH - gf - floors * 3.4 * py - 4);
+    g.fillStyle = pal.trim; g.fillRect(0, 0, W, ty);
+    g.fillStyle = pal.dark;
+    for (let x = 0; x < W; x += 48) {
+      g.beginPath(); g.moveTo(x, ty - 2); g.lineTo(x + 24, ty - 34); g.lineTo(x + 48, ty - 2); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#fff4de'; g.fillRect(0, ty - 2, W, 7);
+    noise(g, W, AH, 2200, ['rgba(0,0,0,.06)', 'rgba(255,255,255,.09)'], 0.5, 1.5, 4);
+
+    // Bottom 1/8 strip: left half = pal.wall (for roof PATCH), right half = pure white (for vertex-colored 3D awnings/merlons!)
+    g.fillStyle = pal.wall; g.fillRect(0, AH, W * 0.5, H - AH);
+    g.fillStyle = '#ffffff'; g.fillRect(W * 0.5, AH, W * 0.5, H - AH);
   }, false);
 }
 
