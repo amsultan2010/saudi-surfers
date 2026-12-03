@@ -172,6 +172,33 @@ function heritageLamp(x, z, y0, side, solid, glow) {
   );
   glow.push(P.cyl(0.15, 0.12, 0.36, 6, 0xfff0a6, { x: x + f * 0.78, y: y0 + 4.88, z }));
 }
+function catenaryPortal(z, solid, glow) {
+  const steel = 0x3b4454, steelLt = 0x5c677a, gold = 0xd6a042, yBeam = 8.15, yTop = 8.82;
+  for (const s of [-1, 1]) {
+    const px = s * 5.05;
+    solid.push(
+      P.box(0.54, 0.72, 0.54, 0xc9beac, { x: px, y: 0.72, z }),
+      P.box(0.22, 8.2, 0.24, steel, { x: px, y: 5.1, z }),
+      P.box(0.3, 0.14, 0.3, gold, { x: px, y: 1.5, z }),
+      P.box(0.3, 0.14, 0.3, gold, { x: px, y: yBeam - 0.18, z }),
+      P.cone(0.18, 0.32, 4, gold, { x: px, y: 9.35, z, ry: Math.PI / 4 }),
+      // diagonal corner knee brace (clear of trains)
+      P.box(0.1, 1.35, 0.1, steelLt, { x: px - s * 0.42, y: yBeam - 0.48, z, rz: s * 0.78 })
+    );
+  }
+  // overhead twin lattice truss beams spanning x = -5.15..+5.15
+  solid.push(
+    P.box(10.4, 0.16, 0.18, steel, { x: 0, y: yBeam, z }),
+    P.box(10.4, 0.18, 0.2, steelLt, { x: 0, y: yTop, z })
+  );
+  for (let i = -3; i <= 3; i++) {
+    const x = i * 1.45;
+    solid.push(
+      P.box(0.08, yTop - yBeam, 0.08, steelLt, { x, y: (yBeam + yTop) / 2, z }),
+      P.box(0.07, 0.92, 0.07, steel, { x: x + 0.72, y: (yBeam + yTop) / 2, z, rz: i % 2 ? 0.95 : -0.95 })
+    );
+  }
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
