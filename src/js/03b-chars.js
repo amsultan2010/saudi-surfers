@@ -1283,6 +1283,24 @@ function makeGuard() {
     ]
   });
 
+  // Glossy specular overlay mesh on head: aviator sunglasses (teardrop lenses, metal bridge/temples) + glossy black cap visor
+  const glossParts = [
+    // Curved aviator teardrop dark lenses with metallic frames
+    P.extrude(lensShape(-1), 0.016, 0.005, 0x0e1828, { x: -0.106, y: 0.264, z: -0.278, ry: 0.16 }, 2, 10),
+    P.extrude(lensShape(1), 0.016, 0.005, 0x0e1828, { x: 0.106, y: 0.264, z: -0.278, ry: -0.16 }, 2, 10),
+    // Crisp sky-blue diagonal specular reflection glints across lenses
+    P.rbox(0.052, 0.014, 0.008, 0.004, 0x99d6ff, { x: -0.122, y: 0.286, z: -0.292, ry: 0.16, rz: 0.52 }, 0.002, 2),
+    P.rbox(0.052, 0.014, 0.008, 0.004, 0x99d6ff, { x: 0.090, y: 0.286, z: -0.292, ry: -0.16, rz: 0.52 }, 0.002, 2),
+    // Sleek metallic aviator double brow-bar, nose bridge & thin curved temple arms wrapping over ears
+    tubeCurve([[-0.215, 0.304, -0.246], [0, 0.312, -0.290], [0.215, 0.304, -0.246]], 0.010, metal, null, 18, 8, false, true),
+    tubeCurve([[-0.036, 0.286, -0.286], [0, 0.292, -0.292], [0.036, 0.286, -0.286]], 0.009, metal, null, 10, 6),
+    tubeCurve([[-0.205, 0.292, -0.252], [-0.284, 0.286, -0.14], [-0.288, 0.278, 0.02], [-0.272, 0.228, 0.068]], 0.009, metal, null, 18, 6, false, true),
+    tubeCurve([[0.205, 0.292, -0.252], [0.284, 0.286, -0.14], [0.288, 0.278, 0.02], [0.272, 0.228, 0.068]], 0.009, metal, null, 18, 6, false, true),
+    // Glossy angled black peaked cap visor pointing cleanly forward to -Z
+    P.extrude(capVisorShape, 0.024, 0.008, 0x101218, { y: 0.392, z: -0.205, rx: -Math.PI / 2 - 0.20 }, 3, 14)
+  ];
+  rig.head.add(new THREE.Mesh(merge(glossParts), CM.gloss));
+
   const sh = new THREE.Mesh(GEO.shadow, MAT.shadow); sh.scale.set(1.6, 1, 1.8); sh.renderOrder = 1; rig.shadow = sh;
   rig.isGuard = true;
   rig.body.scale.setScalar(1.08);
