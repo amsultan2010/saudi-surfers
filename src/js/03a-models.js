@@ -270,6 +270,31 @@ function carDetailGeo(L, y0, top, lc, ld) {
   return merge(u);
 }
 
+function metroLightsGeo(L, y0, top, f) {
+  const parts = [];
+  // Iconic slanted teardrop LED light bars tucked inside the angled black windshield shield!
+  for (const s of [-1, 1]) {
+    const hBot = metroNosePoint(s * 0.515, 0.435, f, L, y0, top, 0.030);
+    const hTop = metroNosePoint(s * 0.615, 0.625, f, L, y0, top, 0.030);
+    parts.push(metroOrientedBar(hBot, hTop, 0.068, 0.028, 0xffffff));
+  }
+  // Upper white glowing destination LED accent bracket (\_____/) on front nose (Photo 1!)
+  if (f > 0) {
+    const dUL = metroNosePoint(-0.56, 0.82, f, L, y0, top, 0.026);
+    const dL  = metroNosePoint(-0.46, 0.775, f, L, y0, top, 0.028);
+    const dM  = metroNosePoint(0,     0.775, f, L, y0, top, 0.028);
+    const dR  = metroNosePoint(0.46,  0.775, f, L, y0, top, 0.028);
+    const dUR = metroNosePoint(0.56,  0.82, f, L, y0, top, 0.026);
+    parts.push(
+      metroOrientedBar(dUL, dL, 0.024, 0.020, 0xffffff),
+      metroOrientedBar(dL,  dM, 0.026, 0.020, 0xffffff),
+      metroOrientedBar(dM,  dR, 0.026, 0.020, 0xffffff),
+      metroOrientedBar(dR, dUR, 0.024, 0.020, 0xffffff)
+    );
+  }
+  return merge(parts);
+}
+
 /* ---------- NEW Open-top Freight / Cargo railcar builder (IDs 7, 8, 9) ---------- */
 function freightShellGeo(L, y0, top) {
   const W = DIM.TRAIN_W, wallT = 0.18, h = top - y0;
@@ -508,17 +533,9 @@ function buildSharedGeos() {
   for (const LN of LINES) {
     GEO.carUnder[LN.id] = carDetailGeo(L, y0, top, new THREE.Color(LN.c).getHex(), new THREE.Color(LN.dk).getHex());
   }
-  // Glowing front headlights (z = +0.065 facing player) & rear taillights (z = -L - 0.065)
-  GEO.carLightsF = merge([
-    P.cyl(0.105, 0.105, 0.04, 18, 0xffffff, { x: -0.71, y: 1.20, z: 0.055, rx: Math.PI / 2 }),
-    P.cyl(0.105, 0.105, 0.04, 18, 0xffffff, { x: 0.71, y: 1.20, z: 0.055, rx: Math.PI / 2 })
-  ]);
-  GEO.carLightsR = merge([
-    P.cyl(0.085, 0.085, 0.04, 16, 0xffffff, { x: -0.71, y: 1.20, z: -L - 0.055, rx: Math.PI / 2 }),
-    P.cyl(0.085, 0.085, 0.04, 16, 0xffffff, { x: 0.71, y: 1.20, z: -L - 0.055, rx: Math.PI / 2 }),
-    P.cyl(0.055, 0.055, 0.04, 12, 0xffffff, { x: -0.95, y: 1.20, z: 0.055, rx: Math.PI / 2 }),
-    P.cyl(0.055, 0.055, 0.04, 12, 0xffffff, { x: 0.95, y: 1.20, z: 0.055, rx: Math.PI / 2 })
-  ]);
+  // Glowing slanted teardrop front LED headlights (+Z) & rear LED tail strips (-Z)
+  GEO.carLightsF = metroLightsGeo(L, y0, top, 1);
+  GEO.carLightsR = metroLightsGeo(L, y0, top, -1);
 
   // Open-top freight railcar geometries (IDs 7, 8, 9 — same DIM.CAR_L x DIM.TRAIN_W x DIM.ROOF footprint)
   const fTop = 3.28;
