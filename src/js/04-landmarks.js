@@ -789,6 +789,17 @@ function lmMajdoul() {
     P.sph(1.3, 0x80fff7, { x: -3.2, y: H + 33.8 }, 10, 8)
   );
 
+  // Stepped modern Riyadh sandstone & turquoise glass podium
+  fins.push(
+    P.box(96, 4.2, 68, 0xd8c6a8, { y: 2.1 }),
+    P.box(88, 12.5, 58, 0xf2eadb, { y: 9.8 }),
+    P.box(90, 4.4, 60, 0x2d94b8, { y: 9.8 }),
+    P.box(92, 2.0, 62, 0xfaf7f0, { y: 16.8 }),
+    P.box(34, 9.0, 14, 0x38a6cc, { y: 8.0, z: 34 }),
+    P.box(38, 1.8, 18, 0xfaf7f0, { y: 13.2, z: 36 })
+  );
+  glowParts.push(P.box(36, 0.7, 16, 0x42fff2, { y: 12.2, z: 36 }));
+
   g.add(new THREE.Mesh(merge(fins), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0x38f7ec)));
 
