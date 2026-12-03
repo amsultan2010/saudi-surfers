@@ -82,6 +82,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .pw-fill{height:100%;border-radius:5px;transform-origin:left center}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
 
+/* bottom-left tactile hoverboard trigger button */
+.hb-btn{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);
+  width:64px;height:64px;padding:0;border-radius:17px;border:2.5px solid var(--ink);
+  --edge:#7c3400;background:linear-gradient(180deg,#ffd45e 0%,#ff9c1f 54%,#df6600 100%);
+  box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.9),0 5px 0 var(--edge),0 9px 18px rgba(0,0,0,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .08s,filter .2s,box-shadow .18s}
+.hb-btn::after{content:"";position:absolute;left:6px;right:6px;top:4px;height:36%;border-radius:10px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.06));pointer-events:none}
+.hb-btn:active{transform:translateY(4px);box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.9),0 1px 0 var(--edge)}
+.hb-btn svg{position:relative;z-index:1;width:36px;height:36px;filter:drop-shadow(0 2px 0 rgba(11,21,48,.65))}
+.hb-key{position:absolute;top:-7px;right:-7px;z-index:2;min-width:22px;height:22px;padding:0 5px;border-radius:8px;
+  background:var(--navy);border:2px solid #fff;color:var(--gold);font-size:11px;line-height:18px;text-align:center;
+  box-shadow:0 2px 0 var(--ink);letter-spacing:.02em}
 .next{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;align-items:center;gap:8px;
   background:rgba(22,33,63,.55);border-radius:999px;padding:4px 10px 4px 6px;font-size:11px;opacity:.9;letter-spacing:.04em;max-width:58vw;white-space:nowrap;overflow:hidden}
 .next i{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px #fff;background:var(--m-blue)}
