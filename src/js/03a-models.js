@@ -207,6 +207,29 @@ function freightDetailGeo(L, y0, top, F) {
     }
   }
 
+  // Front & rear steel buffers, couplers, corner gussets, and climbing ladders
+  for (const z of [0, -L]) {
+    const f = z === 0 ? 1 : -1;
+    // Heavy end bumper beam + twin round iron buffers + central coupler
+    u.push(
+      P.box(2.44, 0.24, 0.18, 0x262933, { y: 0.56, z: z + f * 0.06 }),
+      P.cyl(0.09, 0.10, 0.34, 10, 0x2f3440, { y: 0.54, z: z + f * 0.22, rx: Math.PI / 2 }),
+      P.box(0.32, 0.20, 0.14, 0x454c5c, { y: 0.54, z: z + f * 0.38 })
+    );
+    for (const bx of [-0.88, 0.88]) {
+      u.push(
+        P.cyl(0.09, 0.11, 0.22, 12, 0x343946, { x: bx, y: 0.62, z: z + f * 0.14, rx: Math.PI / 2 }),
+        P.cyl(0.16, 0.16, 0.05, 14, 0x4f5666, { x: bx, y: 0.62, z: z + f * 0.25, rx: Math.PI / 2 })
+      );
+    }
+    // Steel climbing ladder on right side of each end wall
+    const lx = f * 0.76, lz = z + f * 0.12;
+    for (const dx of [-0.18, 0.18]) u.push(P.cyl(0.025, 0.025, h + 0.18, 8, 0x2b303c, { x: lx + dx, y: y0 + h / 2 + 0.06, z: lz }));
+    for (let r = 0; r < 6; r++) {
+      u.push(P.cyl(0.02, 0.02, 0.38, 8, 0x9aa3b2, { x: lx, y: y0 + 0.34 + r * 0.44, z: lz, rz: Math.PI / 2 }));
+    }
+  }
+
   return merge(u);
 }
 function buildSharedGeos() {
