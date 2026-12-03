@@ -68,6 +68,29 @@ function initRenderer(container) {
 }
 function applyDay() { /* vibrant Riyadh daylight */ }
 
+/* ---------- fast pooled 3D particle system ---------- */
+const PART = { mesh: null, cap: 240, list: [], cursor: 0 };
+const _pm = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler();
+const _pp = new THREE.Vector3(), _ps = new THREE.Vector3(), _pc3 = new THREE.Color();
+
+function initParticles() {
+  const geo = new THREE.OctahedronGeometry(0.14, 0);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  PART.mesh = new THREE.InstancedMesh(geo, mat, PART.cap);
+  PART.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  PART.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(PART.cap * 3), 3);
+  PART.mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  PART.mesh.frustumCulled = false;
+  _pc3.setHex(0xffffff);
+  for (let i = 0; i < PART.cap; i++) {
+    PART.mesh.setColorAt(i, _pc3);
+    PART.list.push({ alive: false, t: 0, life: 0.5, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 1, s0: 1, s1: 0, rx: 0, ry: 0, vr: 0, col: 0xffffff });
+  }
+  PART.mesh.instanceColor.needsUpdate = true;
+  PART.mesh.count = 0;
+  scene.add(PART.mesh);
+}
+
 function buildWorld() {
   for (let i = 0; i < NSEG; i++) {
     const g = new THREE.Group();
