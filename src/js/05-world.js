@@ -94,6 +94,36 @@ function clearParticles() {
   for (const p of PART.list) p.alive = false;
   if (PART.mesh) { PART.mesh.count = 0; PART.mesh.instanceMatrix.needsUpdate = true; }
 }
+function spawnParticles(x, y, z, color, count = 10, kind = 'burst') {
+  if (!PART.mesh) return;
+  const n = Math.max(1, Math.min(count | 0, 64));
+  const defCol = kind === 'coin' ? 0xffd83b : kind === 'dust' ? 0xf0d4a8 : kind === 'hover' ? 0x38bdf8 : kind === 'shield' ? 0x38bdf8 : 0xffe066;
+  const baseCol = color != null ? new THREE.Color(color).getHex() : defCol;
+
+  for (let i = 0; i < n; i++) {
+    const p = PART.list[PART.cursor];
+    PART.cursor = (PART.cursor + 1) % PART.cap;
+    p.alive = true; p.t = 0;
+    p.x = x; p.y = y; p.z = z;
+    p.rx = Math.random() * TAU; p.ry = Math.random() * TAU;
+    p.vr = rand(4, 11) * (Math.random() < 0.5 ? -1 : 1);
+
+    if (kind === 'coin') {
+      const a = (i / n) * TAU + rand(-0.35, 0.35), sp = rand(2.4, 5.6);
+      p.vx = Math.cos(a) * sp; p.vy = rand(2.8, 6.2); p.vz = Math.sin(a) * sp;
+      p.g = -14; p.drag = 0.96; p.life = rand(0.34, 0.56);
+      p.s0 = rand(0.85, 1.45); p.s1 = 0.05;
+      p.col = i % 3 === 0 ? 0xfff8cc : baseCol;
+    } else if (kind === 'dust') {
+      const a = rand(0, TAU), sp = rand(1.4, 4.2);
+      p.x += rand(-0.28, 0.28); p.y += rand(0.02, 0.16); p.z += rand(-0.22, 0.22);
+      p.vx = Math.cos(a) * sp; p.vy = rand(0.9, 2.8); p.vz = Math.sin(a) * sp * 0.7 + rand(0.5, 2.2);
+      p.g = -3.2; p.drag = 0.9; p.life = rand(0.28, 0.5);
+      p.s0 = rand(0.95, 1.85); p.s1 = 0.1;
+      p.col = i % 2 ? baseCol : 0xf9ebd2;
+    }
+  }
+}
 
 function buildWorld() {
   for (let i = 0; i < NSEG; i++) {
