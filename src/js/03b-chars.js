@@ -407,6 +407,42 @@ function makeRunnerThobe(CM) {
   return rig;
 }
 
+function makeRunnerStreet(CM) {
+  const skin = 0xd29a6a, green = 0x008c45, greenDk = 0x006532, gold = 0xf0be26, cream = 0xf6f3ea;
+  const denim = 0x2c4263, denimDk = 0x1f304a, crim = 0xd62032, blk = 0x191c24;
+  const rig = buildRig({
+    hipY: 1.0, pants: denim, pantsLow: denim, skin, sleeve: cream, lowerArm: cream, cuff: green,
+    legX: 0.135, legR: 0.122, thLen: 0.43, shLen: 0.42,
+    shX: 0.355, shY: 0.52, armR: 0.095, upLen: 0.29, loLen: 0.26, neckY: 0.62,
+    foot: (y) => sneakerFoot(y, crim, green),
+    armUpperExtra: (side) => [
+      // Varsity shoulder patch & sleeve racing bands
+      P.tor(0.095, 0.015, 6, 20, TAU, green, { y: -0.14, rx: Math.PI / 2 }),
+      P.tor(0.093, 0.011, 6, 20, TAU, gold, { y: -0.18, rx: Math.PI / 2 }),
+      P.box(0.024, 0.075, 0.075, gold, { x: side * 0.088, y: -0.055 })
+    ],
+    armLowerExtra: (side, y) => [
+      // Ribbed green/gold bomber cuff
+      P.tor(0.082, 0.014, 6, 20, TAU, gold, { y: y + 0.048, rx: Math.PI / 2 }),
+      P.tor(0.081, 0.015, 6, 20, TAU, green, { y: y + 0.072, rx: Math.PI / 2 })
+    ],
+    legUpperExtra: (side, y) => [
+      // Baggy streetwear cargo side pockets with flaps
+      P.box(0.05, 0.17, 0.15, denimDk, { x: side * 0.115, y: y + 0.18, z: 0.01 }),
+      P.box(0.055, 0.045, 0.155, denim, { x: side * 0.118, y: y + 0.25, z: 0.01 }),
+      P.sph(0.013, gold, { x: side * 0.145, y: y + 0.235, z: 0.01 }, 6, 4)
+    ],
+    legLowerExtra: (side, y) => [
+      // Turned-up cuffed denim hem above high-top sneakers
+      P.tor(0.105, 0.026, 8, 22, TAU, denimDk, { y: y + 0.095, rx: Math.PI / 2 })
+    ],
+    hipParts: [P.box(0.1, 0.1, 0.1, denim)],
+    torsoParts: [P.box(0.1, 0.1, 0.1, green)],
+    headParts: runnerFaceParts(skin)
+  });
+  return rig;
+}
+
 function makeRunner() {
   const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
   const rig = buildRig({
