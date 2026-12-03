@@ -178,11 +178,20 @@ function drawTrainFront(g, W, H, L) {
   for (let y = H * 0.885; y < H * 0.94; y += 11) g.fillRect(W * 0.30, y, W * 0.40, 4);
 }
 
-function drawTrainRoof(g, W, H) {
-  g.fillStyle = '#8e95a3'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#a9b0bc'; g.fillRect(0, 0, W * 0.18, H); g.fillRect(W * 0.82, 0, W * 0.18, H);
-  g.fillStyle = '#5d6370';
-  for (let y = 18; y < H; y += 60) { roundRect(g, W * 0.32, y, W * 0.36, 26, 6); g.fill(); }
+function drawTrainRoof(g, W, H, L) {
+  // Bright pearl outer trim rails + recessed dark slate roof channel (Subway Surfers contrast!)
+  g.fillStyle = '#3f4859'; g.fillRect(0, 0, W, H);
+  // Bright outer margins
+  g.fillStyle = '#edf2f8'; g.fillRect(0, 0, W * 0.20, H); g.fillRect(W * 0.80, 0, W * 0.20, H);
+  // Line color pinstripe along roof edge
+  g.fillStyle = L ? L.c : '#1592f2';
+  g.fillRect(W * 0.17, 0, W * 0.035, H); g.fillRect(W * 0.795, 0, W * 0.035, H);
+  // Recessed slatted roof service walkways & AC vents
+  for (let y = 16; y < H; y += 64) {
+    g.fillStyle = '#2c3342'; roundRect(g, W * 0.26, y, W * 0.48, 38, 6); g.fill();
+    g.fillStyle = '#5a657a';
+    for (let k = 0; k < 4; k++) g.fillRect(W * 0.30, y + 6 + k * 8, W * 0.40, 4);
+  }
 }
 
 function buildTextures() {
