@@ -449,7 +449,14 @@ function buildTextures() {
     g.fillStyle = 'rgba(255,248,200,.24)';
     g.beginPath(); g.moveTo(28, 192); g.lineTo(142, 26); g.lineTo(182, 26); g.lineTo(68, 192); g.fill();
     g.restore();
+    // High-contrast embossed 5-point Subway Surfers star (deep bronze drop shadow + rich gold face + crisp outline)
+    drawStarPath(g, 132, 136, 5, 70, 31); g.fillStyle = '#7a3300'; g.fill();
+    drawStarPath(g, 128, 128, 5, 67, 30);
+    g.fillStyle = fillLinearGrad(g, 80, 68, 176, 188, [[0, '#ffef8a'], [0.42, '#ffc824'], [1, '#d47100']]);
+    g.fill();
+    g.strokeStyle = '#994400'; g.lineWidth = 5; g.stroke();
   }, false);
+
   // Barriers
   TEX.lowBoard = canvasTex(256, 96, (g, W, H) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
