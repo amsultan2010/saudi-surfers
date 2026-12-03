@@ -596,9 +596,14 @@ function buildTextures() {
   for (const k of ['fGlassBlue', 'fGlassTeal', 'fGlassDark', 'fGlassBronze', 'fGlassSilver', 'fGlassSky']) TEX[k + 'N'] = TEX[k];
 }
 
-/* near-street building facade: art in the top 7/8, flat wall patch in the bottom 1/8 */
-const SHOPS = [['قهوة', 'COFFEE'], ['تمور', 'DATES'], ['بقالة', 'GROCERY'], ['شاورما', 'SHAWARMA'], ['حلويات', 'SWEETS'], ['عطور', 'PERFUME'],
-  ['جوالات', 'MOBILES'], ['مخبز', 'BAKERY'], ['كرك', 'KARAK TEA'], ['بخور', 'OUD'], ['مطعم', 'RESTAURANT'], ['عصير', 'JUICE']];
+/* ---------- Rich Najdi / Salmani & contemporary Riyadh storefront facades ----------
+   Top 7/8 (0..AH) = detailed facade art;
+   Bottom 1/8 (AH..H) = left half pal.wall (for roof PATCH), right half #ffffff (for crisp vertex-colored 3D awnings/merlons!). */
+const SHOPS = [
+  ['قهوة', 'QAHWA'], ['تمور', 'DATES'], ['شاورما', 'SHAWARMA'], ['بخور', 'BUKHOOR'],
+  ['سوق الرياض', 'RIYADH SOUQ'], ['كرك', 'KARAK'], ['حلويات', 'SWEETS'], ['عطور', 'OUD'],
+  ['كنافة', 'KUNAFA'], ['مخبز', 'BAKERY'], ['مطعم', 'RESTAURANT'], ['عصير', 'JUICE']
+];
 const WALLS = [
   { wall: '#f6c48a', trim: '#d9894a', dark: '#b8693a' },
   { wall: '#ef8d68', trim: '#c95f43', dark: '#9e4530' },
