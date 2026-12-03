@@ -923,33 +923,46 @@ function texBox(w, h, d, tex, rx, ry, shin = 75) {
 
 function lmKAFD() {
   const g = new THREE.Group();
-  // PIF tower: chamfered prism with diamond tracery and a tapering crown
-  const H = 385, R = 30;
-  const pt = TEX.pif.clone(); pt.needsUpdate = true; pt.wrapS = pt.wrapT = THREE.RepeatWrapping; pt.repeat.set(8, 1);
-  const pmat = new THREE.MeshPhongMaterial({ map: pt, shininess: 70, specular: 0x7f93a8 });
-  const shaft = new THREE.CylinderGeometry(R * 0.93, R, H * 0.86, 8, 1); shaft.rotateY(Math.PI / 8); shaft.translate(0, H * 0.43, 0);
-  const crown = new THREE.CylinderGeometry(R * 0.5, R * 0.93, H * 0.12, 8, 1); crown.rotateY(Math.PI / 8); crown.translate(0, H * 0.92, 0);
-  g.add(new THREE.Mesh(flatGeo(shaft), pmat), new THREE.Mesh(flatGeo(crown), pmat));
-  const misc = [P.cyl(R * 0.5, R * 0.5, 2, 8, 0xd7e0ea, { y: H * 0.98 }), P.cyl(0.6, 1.4, 20, 8, 0xd7e0ea, { y: H + 8 })];
-  // neighbours
-  const lat = texBox(28, 250, 26, TEX.lattice, 3, 14); lat.position.x = 62; lat.position.z = -10; g.add(lat);
-  const lat2 = texBox(30, 170, 30, TEX.lattice, 3, 10); lat2.position.set(110, 85, 30); lat2.position.y = 85; g.add(lat2);
-  const dark = makeTower(24, 220, 24, 'fGlassDark', 'plain'); dark.position.set(40, 0, 30); g.add(dark);
-  const fins = texBox(34, 120, 30, TEX.fins, 4, 6); fins.position.set(-10, 60, 70); fins.position.y = 60; g.add(fins);
-  // zig-zag stacked tower
-  for (let i = 0; i < 20; i++) misc.push(P.box(28, 8.6, 26, i % 2 ? 0x4a4f5a : 0x6b7280, { x: -95 + Math.sin(i * 0.9) * 3, y: 4.5 + i * 9, z: 20 }));
-  // sloped wedge
-  const wedge = new THREE.Shape(); wedge.moveTo(-15, 0); wedge.lineTo(15, 0); wedge.lineTo(15, 160); wedge.lineTo(-15, 110); wedge.closePath();
-  const wg = new THREE.ExtrudeGeometry(wedge, { depth: 26, bevelEnabled: false }); wg.translate(-55, 0, 50);
-  g.add(new THREE.Mesh(wg, MAT.facade.fGlassDark));
-  // faceted conference centre
-  for (let i = 0; i < 7; i++) misc.push(P.cone(12, 26, 3, i % 2 ? 0x9fc3e0 : 0xc9e2f2, { x: -20 + i * 10, y: 13, z: 95, ry: i * 0.6 }));
-  misc.push(P.box(80, 14, 30, 0xb7d3ea, { x: 10, y: 7, z: 95 }));
-  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 130, 32), MAT.facade.fGlassSky); cyl.position.set(-60, 65, -60); g.add(cyl);
-  misc.push(P.box(380, 6, 300, 0xd9cdb5, { y: 3 }));
-  g.add(new THREE.Mesh(merge(misc), MAT.lamb));
+  const arch = [];
+  const glowCyan = [];
+  const glowGold = [];
+
+  // Helper to build signature KAFD elevated enclosed glass skywalks between towers
+  const addSkywalk = (x0, z0, x1, z1, y) => {
+    const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+    const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5, ry = -Math.atan2(dz, dx);
+    arch.push(
+      P.box(len, 5.2, 7.6, 0x3686c9, { x: mx, y, z: mz, ry }),
+      P.box(len + 1, 1.1, 8.6, 0xf2f7fc, { x: mx, y: y + 3.0, z: mz, ry }),
+      P.box(len + 1, 1.2, 8.6, 0xdce6f2, { x: mx, y: y - 3.1, z: mz, ry })
+    );
+    // Exterior structural steel portal ribs along the skywalk
+    const ribs = Math.max(3, Math.floor(len / 9));
+    for (let i = 1; i < ribs; i++) {
+      const t = i / ribs, rx = lerp(x0, x1, t), rz = lerp(z0, z1, t);
+      arch.push(P.box(0.85, 6.8, 9.0, 0xf4f8fc, { x: rx, y, z: rz, ry }));
+    }
+    glowCyan.push(P.box(len, 0.7, 8.8, 0x4ef4ff, { x: mx, y: y - 3.7, z: mz, ry }));
+  };
+
+  // 1. HERO PIF TOWER (385m): iconic chamfered octagonal crystalline skyscraper with diamond exoskeleton
+  const H = 385, R = 31;
+  const pt = getPIFTex().clone(); pt.needsUpdate = true; pt.wrapS = pt.wrapT = THREE.RepeatWrapping; pt.repeat.set(8, 1.2);
+  const pmat = lmGlassMat('pifTower', pt, { shininess: 110, specular: 0xe6f6ff, emissive: 0x163662, emissiveIntensity: 0.28 });
+  const shaft = new THREE.CylinderGeometry(R * 0.92, R * 1.02, H * 0.83, 8, 1);
+  shaft.rotateY(Math.PI / 8); shaft.translate(0, H * 0.415, 0);
+  const crown = new THREE.CylinderGeometry(R * 0.46, R * 0.92, H * 0.145, 8, 1);
+  crown.rotateY(Math.PI / 8); crown.translate(0, H * 0.9025, 0);
+  const peak = new THREE.CylinderGeometry(R * 0.12, R * 0.46, H * 0.035, 8, 1);
+  peak.rotateY(Math.PI / 8); peak.translate(0, H * 0.992, 0);
+  g.add(new THREE.Mesh(flatGeo(shaft), pmat), new THREE.Mesh(flatGeo(crown), pmat), new THREE.Mesh(flatGeo(peak), pmat));
+
+  g.add(new THREE.Mesh(merge(arch), lmArchMat()));
+  g.add(new THREE.Mesh(merge(glowCyan), lmAccentMat(0x4ef4ff)));
+  g.add(new THREE.Mesh(merge(glowGold), lmAccentMat(0xffd858)));
+
   g.scale.setScalar(LSC);
-  g.userData = { ar: 'مركز الملك عبدالله المالي', en: 'KAFD · PIF Tower 385 m', short: 'KAFD', x: 110, color: '#ffd100' };
+  g.userData = { ar: 'مركز الملك عبدالله المالي', en: 'KAFD · PIF Tower 385 m', short: 'KAFD', x: 108, color: '#ffd100' };
   return g;
 }
 
