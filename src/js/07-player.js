@@ -454,9 +454,9 @@ function updateActors(dt, t, mode) {
     }
   }
   flapTails(R, t, P_.speed);
-  R.jetpack.visible = P_.pw.jetpack > 0;
-  for (const f of R.flames) { const k = 0.8 + Math.random() * 0.5; f.scale.set(0.45 * k, 0.95 * k, 1); }
-  for (const s of R.springs) s.visible = P_.pw.sneakers > 0;
+  if (R.jetpack) R.jetpack.visible = P_.pw.jetpack > 0;
+  if (R.flames) for (const f of R.flames) { const k = 0.8 + Math.random() * 0.5; f.scale.set(0.45 * k, 0.95 * k, 1); }
+  if (R.springs) for (const s of R.springs) s.visible = P_.pw.sneakers > 0;
   // blink when invulnerable
   R.root.visible = !(P_.invulnT > 0 && P_.alive && Math.floor(t * 14) % 2 === 0);
   // guard + falcon
