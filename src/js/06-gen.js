@@ -50,6 +50,12 @@ function updateSparks(dt) {
 }
 
 /* object spawners */
+function pickTrainLine(allowFreight = true, preferFreight = false) {
+  if (allowFreight && typeof FREIGHT_START !== 'undefined' && (preferFreight || chance(0.38))) {
+    return FREIGHT_START + randi(0, 2);
+  }
+  return pick(LINES).id;
+}
 function addTrain(lane, s, nCars, opts = {}) {
   const line = opts.line || pick(LINES).id;
   const len = trainLen(nCars);
