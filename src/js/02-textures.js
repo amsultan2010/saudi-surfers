@@ -482,6 +482,23 @@ function buildTextures() {
       // Nose/tail Sadu cross bands
       drawSaduPattern(g, 0, 18, W, 62);
       drawSaduPattern(g, 0, H - 80, W, 62);
+    }, false),
+
+    falcon: canvasTex(512, 1024, (g, W, H) => {
+      g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#00a854'], [0.5, '#007a3d'], [1, '#004d26']]);
+      g.fillRect(0, 0, W, H);
+      // Sweeping metallic gold rim rails
+      g.fillStyle = '#f5c542'; g.fillRect(0, 0, 44, H); g.fillRect(W - 44, 0, 44, H);
+      g.fillStyle = '#fff2b0'; g.fillRect(44, 0, 10, H); g.fillRect(W - 54, 0, 10, H);
+      // Stylized layered golden falcon wing chevrons
+      for (let i = 0; i < 6; i++) {
+        const y = 170 + i * 118;
+        g.fillStyle = i % 2 === 0 ? '#f5c542' : '#d99a1e';
+        g.beginPath();
+        g.moveTo(W / 2, y - 48); g.lineTo(W - 64, y + 32); g.lineTo(W - 64, y + 72);
+        g.lineTo(W / 2, y - 4); g.lineTo(64, y + 72); g.lineTo(64, y + 32);
+        g.closePath(); g.fill();
+      }
     }, false)
   };
 
