@@ -10,39 +10,38 @@ function uvConst(g, u, v) { const uv = g.attributes.uv; for (let i = 0; i < uv.c
 
 /* date palm: ringed trunk with frond-base stubs, pinnate fronds (rachis + leaflets), hanging date bunches */
 function palmTrunk(x, z, h, y0, lean = 0) {
-  const pts = [], n = 30;
-  for (let i = 0; i <= n; i++) { const t = i / n; pts.push(new THREE.Vector2((0.3 - t * 0.08) * (i % 2 ? 0.94 : 1.1) + (t < 0.06 ? 0.12 * (1 - t / 0.06) : 0), t * h)); }
-  const g = new THREE.LatheGeometry(pts, 12);
+  const pts = [], n = 26;
+  for (let i = 0; i <= n; i++) { const t = i / n; pts.push(new THREE.Vector2((0.26 - t * 0.07) * (i % 2 ? 0.94 : 1.1) + (t < 0.06 ? 0.1 * (1 - t / 0.06) : 0), t * h)); }
+  const g = new THREE.LatheGeometry(pts, 10);
   xf(g, { rz: lean }); xf(g, { x, y: y0, z });
   const top = new THREE.Vector3(x - Math.sin(lean) * h, y0 + Math.cos(lean) * h, z);
-  const parts = [tint(g, 0x7f5634), P.sph(0.34, 0x6b4a2c, { x: top.x, y: top.y, z: top.z }, 16, 12)];
-  for (let i = 0; i < 12; i++) { // old frond bases under the crown
-    const a = i * 0.52 + h, yy = top.y - 0.35 - (i % 3) * 0.18;
-    parts.push(P.cone(0.09, 0.42, 6, 0x7a5230, { x: top.x + Math.cos(a) * 0.26, y: yy, z: top.z + Math.sin(a) * 0.26, rx: Math.sin(a) * 2.4, rz: -Math.cos(a) * 2.4 }));
+  const parts = [tint(g, 0x865936), P.sph(0.3, 0x704c2d, { x: top.x, y: top.y, z: top.z }, 12, 10)];
+  for (let i = 0; i < 10; i++) {
+    const a = i * 0.63 + h, yy = top.y - 0.3 - (i % 3) * 0.16;
+    parts.push(P.cone(0.08, 0.38, 6, 0x7a5230, { x: top.x + Math.cos(a) * 0.23, y: yy, z: top.z + Math.sin(a) * 0.23, rx: Math.sin(a) * 2.4, rz: -Math.cos(a) * 2.4 }));
   }
   return { parts, top };
 }
-const _pc = [new THREE.Color(0x2b8a3e), new THREE.Color(0x58c060), new THREE.Color(0x3fa14d), new THREE.Color(0x7bd36a)];
+const _pc = [new THREE.Color(0x228b3b), new THREE.Color(0x52c75a), new THREE.Color(0x36a547), new THREE.Color(0x7ee068)];
 function frondGeo(len, wid, droop, seed) {
-  // rachis curve + paired leaflets, built as raw triangles with a dark-to-light colour ramp
   const pos = [], col = [];
   const P3 = (t) => new THREE.Vector3(0, -droop * t * t * len, t * len);
   const push = (a, b, c, ca, cb, cc) => { pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b); };
-  const NS = 16;
-  for (let i = 0; i < NS; i++) { // rachis ribbon
-    const t0 = i / NS, t1 = (i + 1) / NS, w0 = 0.035 * (1 - t0), w1 = 0.035 * (1 - t1);
+  const NS = 14;
+  for (let i = 0; i < NS; i++) {
+    const t0 = i / NS, t1 = (i + 1) / NS, w0 = 0.032 * (1 - t0), w1 = 0.032 * (1 - t1);
     const a = P3(t0), b = P3(t1);
     push(new THREE.Vector3(-w0, a.y + 0.01, a.z), new THREE.Vector3(w0, a.y + 0.01, a.z), new THREE.Vector3(w1, b.y + 0.01, b.z), _pc[0], _pc[0], _pc[0]);
     push(new THREE.Vector3(-w0, a.y + 0.01, a.z), new THREE.Vector3(w1, b.y + 0.01, b.z), new THREE.Vector3(-w1, b.y + 0.01, b.z), _pc[0], _pc[0], _pc[0]);
   }
-  const NL = 18;
+  const NL = 16;
   for (let i = 1; i < NL; i++) {
-    const t = i / NL, base = P3(t), L = wid * Math.sin(Math.PI * Math.min(1, t * 1.1)) * (1 - t * 0.3) + 0.12;
+    const t = i / NL, base = P3(t), L = wid * Math.sin(Math.PI * Math.min(1, t * 1.1)) * (1 - t * 0.3) + 0.1;
     const tip = (i + seed) % 2 ? _pc[3] : _pc[1];
     for (const sd of [-1, 1]) {
       const dir = new THREE.Vector3(sd * 0.85, 0.32, 0.45).normalize();
       const end = base.clone().addScaledVector(dir, L); end.y -= L * 0.25 * t;
-      const side = new THREE.Vector3(0, 0, 0.055);
+      const side = new THREE.Vector3(0, 0, 0.05);
       push(base.clone().sub(side), base.clone().add(side), end, _pc[2], _pc[2], tip);
     }
   }
@@ -54,11 +53,11 @@ function frondGeo(len, wid, droop, seed) {
   return g;
 }
 function palmCrown(top, s = 1, seed = 0) {
-  const parts = [], n = 15;
+  const parts = [], n = 14;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + seed;
     const ring = i % 3;
-    const fr = frondGeo(3.1 * s * (ring === 0 ? 0.8 : 1), 0.95 * s, ring === 0 ? 0.08 : ring === 1 ? 0.24 : 0.4, i);
+    const fr = frondGeo(2.85 * s * (ring === 0 ? 0.8 : 1), 0.88 * s, ring === 0 ? 0.08 : ring === 1 ? 0.24 : 0.4, i);
     xf(fr, { rx: ring === 0 ? -0.9 : ring === 1 ? -0.35 : 0.05 });
     xf(fr, { ry: a });
     xf(fr, { x: top.x, y: top.y + 0.05, z: top.z });
@@ -68,10 +67,10 @@ function palmCrown(top, s = 1, seed = 0) {
 }
 function dateBunches(top, seed) {
   const parts = [];
-  for (let b = 0; b < 2; b++) {
-    const a = b * 2.1 + seed, cx = top.x + Math.cos(a) * 0.42, cz = top.z + Math.sin(a) * 0.42;
-    parts.push(P.cyl(0.02, 0.03, 0.6, 6, 0xd9a03a, { x: cx, y: top.y - 0.35, z: cz, rz: Math.cos(a) * 0.5, rx: -Math.sin(a) * 0.5 }));
-    for (let k = 0; k < 10; k++) parts.push(P.sph(0.075, k % 3 ? 0xe8861c : 0xb85a12, { x: cx + Math.cos(k * 2.4) * 0.12, y: top.y - 0.55 - (k % 5) * 0.07, z: cz + Math.sin(k * 2.4) * 0.12, sy: 1.35 }, 5, 3));
+  for (let b = 0; b < 3; b++) {
+    const a = b * 2.1 + seed, cx = top.x + Math.cos(a) * 0.38, cz = top.z + Math.sin(a) * 0.38;
+    parts.push(P.cyl(0.02, 0.03, 0.55, 6, 0xdfa635, { x: cx, y: top.y - 0.32, z: cz, rz: Math.cos(a) * 0.5, rx: -Math.sin(a) * 0.5 }));
+    for (let k = 0; k < 8; k++) parts.push(P.sph(0.072, k % 3 ? 0xf29c1c : 0xc96814, { x: cx + Math.cos(k * 2.4) * 0.11, y: top.y - 0.5 - (k % 4) * 0.07, z: cz + Math.sin(k * 2.4) * 0.11, sy: 1.35 }, 5, 3));
   }
   return parts;
 }
@@ -81,8 +80,8 @@ function palm(x, z, h, y0, lean, seed, solid, leaves, s = 1) {
 }
 function bougainvillea(x, z, y0, r) {
   const p = [];
-  for (let i = 0; i < 5; i++) { const a = i * 1.26; p.push(P.sph(r * (0.6 + (i % 2) * 0.2), i % 2 ? 0x3f9a3a : 0x2f8a34, { x: x + Math.cos(a) * r * 0.5, y: y0 + r * 0.55, z: z + Math.sin(a) * r * 0.5, sy: 0.8 }, 10, 7)); }
-  for (let i = 0; i < 12; i++) { const a = i * 2.39, rr = r * (0.7 + (i % 4) * 0.1); p.push(P.sph(r * 0.17, i % 3 ? 0xe0338a : 0xf26bb0, { x: x + Math.cos(a) * rr, y: y0 + r * (0.5 + (i % 5) * 0.12), z: z + Math.sin(a) * rr }, 5, 4)); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.26; p.push(P.sph(r * (0.6 + (i % 2) * 0.2), i % 2 ? 0x389c3b : 0x268230, { x: x + Math.cos(a) * r * 0.48, y: y0 + r * 0.52, z: z + Math.sin(a) * r * 0.48, sy: 0.8 }, 8, 6)); }
+  for (let i = 0; i < 12; i++) { const a = i * 2.39, rr = r * (0.68 + (i % 4) * 0.1); p.push(P.sph(r * 0.18, i % 3 ? 0xe8268c : 0xff6ec0, { x: x + Math.cos(a) * rr, y: y0 + r * (0.48 + (i % 5) * 0.12), z: z + Math.sin(a) * rr }, 5, 4)); }
   return p;
 }
 function busStop(x, z, y0, side) {
