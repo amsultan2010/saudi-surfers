@@ -159,7 +159,15 @@ function emitRow(s0, ps, speed, d, runT) {
   let len = 8;
   const usedLanes = new Set();
   if (kind === 'coins') {
-    const l = pick(free); coinLine(l, s0, 8, 3); len = 24; usedLanes.add(-1);
+    const l = pick(free);
+    if (free.length >= 2 && chance(0.45)) {
+      const l2 = pick(free.filter((x) => x !== l));
+      coinLaneArc(l, l2, s0, 20, 1.0, 0);
+      len = 22;
+    } else {
+      coinLine(l, s0, 8, 3); len = 24;
+    }
+    usedLanes.add(-1);
   } else if (kind === 'barriers') {
     const n = d > 0.5 ? randi(2, 3) : randi(1, 3);
     const lanes = shuffle(free).slice(0, n);
