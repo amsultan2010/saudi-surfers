@@ -17,6 +17,21 @@ const AR_FONT = "'Lalezar','Geeza Pro','Noto Kufi Arabic',sans-serif";
 const EN_FONT = "'Lilita One','Arial Rounded MT Bold','Trebuchet MS',sans-serif";
 const TEX = {};
 
+function roundRect(g, x, y, w, h, r) {
+  const rr = Math.min(r, w * 0.5, h * 0.5);
+  g.beginPath();
+  g.moveTo(x + rr, y);
+  g.lineTo(x + w - rr, y);
+  g.quadraticCurveTo(x + w, y, x + w, y + rr);
+  g.lineTo(x + w, y + h - rr);
+  g.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  g.lineTo(x + rr, y + h);
+  g.quadraticCurveTo(x, y + h, x, y + h - rr);
+  g.lineTo(x, y + rr);
+  g.quadraticCurveTo(x, y, x + rr, y);
+  g.closePath();
+}
+
 function drawTrainSide(g, W, H, L) {
   g.fillStyle = L.c; g.fillRect(0, 0, W, H);
   g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(0, 0, W, H * 0.12);
@@ -63,10 +78,6 @@ function drawTrainRoof(g, W, H) {
   g.fillStyle = '#a9b0bc'; g.fillRect(0, 0, W * 0.18, H); g.fillRect(W * 0.82, 0, W * 0.18, H);
   g.fillStyle = '#5d6370';
   for (let y = 18; y < H; y += 60) { roundRect(g, W * 0.32, y, W * 0.36, 26, 6); g.fill(); }
-}
-function roundRect(g, x, y, w, h, r) {
-  g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r);
-  g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
 }
 
 function buildTextures() {
