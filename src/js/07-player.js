@@ -47,6 +47,22 @@ function buildBoardMesh(boardId) {
   castAll(m, false);
   return m;
 }
+function mountBoardOnRig(rig, boardId) {
+  if (!rig) return;
+  const mesh = buildBoardMesh(boardId);
+  if (typeof setRunnerBoard === 'function') {
+    setRunnerBoard(rig, mesh);
+  } else {
+    if (!rig.boardAnchor) {
+      rig.boardAnchor = new THREE.Group();
+      rig.root.add(rig.boardAnchor);
+    }
+    while (rig.boardAnchor.children.length) rig.boardAnchor.remove(rig.boardAnchor.children[0]);
+    rig.boardAnchor.add(mesh);
+  }
+  BOARD_MESH = mesh;
+  if (rig.boardAnchor) rig.boardAnchor.visible = false;
+}
 
 function initActors() {
   RIG = makeRunner(); scene.add(RIG.root); castAll(RIG.root, false);
