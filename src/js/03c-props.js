@@ -334,6 +334,22 @@ function buildSegmentGeos() {
       );
       for (const dz of [-30, -59.5]) solid.push(P.box(0.028, 0.63, 0.028, 0x3b4454, { x: lx, y: 8.03, z: dz }));
     }
+
+    // overhead steel & Najdi catenary portals spanning all 3 tracks (clear of train roof + runner jump!)
+    catenaryPortal(-15, solid, glow);
+    catenaryPortal(-45, solid, glow);
+
+    for (const s of [-1, 1]) {
+      // tight concrete platform edges / curbs with tactile safety coping & undercut shadow lip
+      solid.push(
+        P.box(0.32, 0.36, SEG, 0xe4dac7, { x: s * (PX + 0.16), y: 0.18, z: -SEG / 2 }),
+        P.box(0.16, 0.07, SEG, 0xffc824, { x: s * (PX + 0.06), y: 0.36, z: -SEG / 2 }),
+        P.box(0.12, 0.12, SEG, 0x8d8272, { x: s * (PX + 0.02), y: 0.06, z: -SEG / 2 })
+      );
+      // drainage grates along the trackside gutter
+      for (const gz of [-8, -24, -40, -56]) drainGrate(s * 4.15, gz, solid);
+
+    }
     return { solid: merge(solid), leaves: merge(leaves), glow: merge(glow) };
   };
   const v0 = mk(0), v1 = mk(1), v2 = mk(2);
