@@ -158,7 +158,26 @@ function drawTrainFront(g, W, H, L) {
   g.strokeStyle = '#3c485e'; g.lineWidth = 4; g.stroke();
   textBlock(g, `${L.ar} · ${L.dest}`, W * 0.5, H * 0.57, `bold ${H * 0.068 | 0}px ${AR_FONT}`, '#ffbe2e');
 
+  // Headlight pods + glowing warm halogen cores + ruby marker dots
+  for (const s of [-1, 1]) {
+    const hx = W * (0.5 + s * 0.31), hy = H * 0.725;
+    g.fillStyle = '#1d2433'; roundRect(g, hx - W * 0.12, hy - H * 0.055, W * 0.24, H * 0.11, 16); g.fill();
+    const gr = g.createRadialGradient(hx - s * 10, hy, 4, hx - s * 10, hy, W * 0.075);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#fff4a8'); gr.addColorStop(1, '#ffb624');
+    g.fillStyle = gr; g.beginPath(); g.arc(hx - s * 12, hy, W * 0.06, 0, TAU); g.fill();
+    g.fillStyle = '#ff3830'; g.beginPath(); g.arc(hx + s * 28, hy, W * 0.028, 0, TAU); g.fill();
+  }
+  // Center Riyadh Metro emblem disc
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W * 0.5, H * 0.725, W * 0.072, 0, TAU); g.fill();
+  g.strokeStyle = L.dk; g.lineWidth = 6; g.stroke();
+  textBlock(g, String(L.id), W * 0.5, H * 0.73, `bold ${H * 0.09 | 0}px ${EN_FONT}`, L.dk);
+
+  // Lower coupler & intake grille
+  g.fillStyle = '#1e232e'; roundRect(g, W * 0.26, H * 0.86, W * 0.48, H * 0.1, 8); g.fill();
+  g.fillStyle = '#475266';
+  for (let y = H * 0.885; y < H * 0.94; y += 11) g.fillRect(W * 0.30, y, W * 0.40, 4);
 }
+
 function drawTrainRoof(g, W, H) {
   g.fillStyle = '#8e95a3'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#a9b0bc'; g.fillRect(0, 0, W * 0.18, H); g.fillRect(W * 0.82, 0, W * 0.18, H);
