@@ -34,17 +34,24 @@ function buildBaseMaterials() {
   MAT.glowGreen = new THREE.SpriteMaterial({ map: TEX.glow, color: 0x38e57d, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   MAT.glowCyan = new THREE.SpriteMaterial({ map: TEX.glow, color: 0x38bdf8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 }
+
 function remapUV(g, faces) {
   const uv = g.attributes.uv;
   for (let f = 0; f < 6; f++) {
     const [u0, u1, v0, v1] = faces[f];
-    for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); }
+    for (let k = 0; k < 4; k++) {
+      const i = f * 4 + k;
+      uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+    }
   }
-  uv.needsUpdate = true; return g;
+  uv.needsUpdate = true;
+  return g;
 }
+
 const GEO = {};
+
 function roofDome(w, len, h, col, y, z) {
-  const g = new THREE.CylinderGeometry(w / 2, w / 2, len, 14, 1, false, Math.PI / 2, Math.PI);
+  const g = new THREE.CylinderGeometry(w / 2, w / 2, len, 16, 1, false, Math.PI / 2, Math.PI);
   g.rotateX(Math.PI / 2); g.scale(1, h / (w / 2), 1); g.translate(0, y, z);
   return tint(g, col);
 }
