@@ -576,6 +576,22 @@ function makeRunnerBisht(CM) {
       // Ceremonial deep charcoal-espresso Bisht upper cloak shell (open in front!)
       P.geo(new THREE.CylinderGeometry(0.355, 0.335, 0.60, 32, 2, true, -Math.PI * 0.68, Math.PI * 1.36), cloak, { y: 0.31, sz: 0.82 }),
       P.geo(new THREE.SphereGeometry(0.36, 28, 12, -Math.PI * 0.18, Math.PI * 1.36, 0, Math.PI * 0.48), cloakHi, { y: 0.53, sy: 0.42, sz: 0.80 }),
+      // Rich wide gleaming gold zari front lapels & collar embroidery
+      P.box(0.056, 0.62, 0.034, gold, { x: -0.155, y: 0.33, z: -0.245, rz: 0.04 }),
+      P.box(0.056, 0.62, 0.034, gold, { x: 0.155, y: 0.33, z: -0.245, rz: -0.04 }),
+      P.box(0.018, 0.62, 0.038, goldHi, { x: -0.152, y: 0.33, z: -0.25, rz: 0.04 }),
+      P.box(0.018, 0.62, 0.038, goldHi, { x: 0.152, y: 0.33, z: -0.25, rz: -0.04 }),
+      // Gold zari collar horseshoe + royal front braided clasp cord
+      P.tor(0.175, 0.026, 8, 28, Math.PI * 1.5, gold, { y: 0.655, rx: Math.PI / 2, rz: Math.PI * 0.75 }),
+      P.box(0.16, 0.018, 0.024, goldHi, { y: 0.57, z: -0.252 }),
+      P.sph(0.022, gold, { x: -0.09, y: 0.57, z: -0.256 }, 8, 6),
+      P.sph(0.022, gold, { x: 0.09, y: 0.57, z: -0.256 }, 8, 6),
+      // Ornate Diriyah gold zari chevron yoke across back shoulders (dramatic gameplay back view!)
+      P.box(0.50, 0.055, 0.03, gold, { y: 0.56, z: 0.258 }),
+      P.box(0.46, 0.02, 0.034, goldHi, { y: 0.56, z: 0.262 }),
+      P.box(0.32, 0.045, 0.028, gold, { x: -0.11, y: 0.45, z: 0.265, rz: -0.62 }),
+      P.box(0.32, 0.045, 0.028, gold, { x: 0.11, y: 0.45, z: 0.265, rz: 0.62 }),
+      P.box(0.09, 0.09, 0.032, goldHi, { y: 0.36, z: 0.27, rz: Math.PI / 4 })
     ],
     headParts: runnerFaceParts(skin)
   });
