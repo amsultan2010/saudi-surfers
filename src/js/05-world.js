@@ -251,19 +251,24 @@ function shuffleInPlace(a) { for (let i = a.length - 1; i > 0; i--) { const j = 
 const WS = { nextShop: { '-1': 0, '1': 0 }, next: { '-1': 0, '1': 0 }, nextT: { '-1': 0, '1': 0 }, nextGantry: 0, nextBridge: 0, markIdx: 0, nextMark: 0, landmarksPassed: 0 };
 function resetWorld(s0) {
   WORLD.segs.forEach((r, i) => { r.s = s0 - 240 + i * SEG; r.g.position.z = -r.s; });
-  WORLD.via.forEach((r, i) => { r.s = s0 - 240 + i * SEG; r.g.position.z = -r.s; });
-  WORLD.viaTrains.forEach((t, i) => { t.s = s0 + (i ? 60 : 420); });
-  WS.next['-1'] = WS.next['1'] = s0 - 250;
-  WS.nextShop['-1'] = WS.nextShop['1'] = s0 - 200;
-  WS.nextT['-1'] = WS.nextT['1'] = s0 - 120;
+  WS.next['-1'] = WS.next['1'] = s0 - 230;
+  WS.nextShop['-1'] = WS.nextShop['1'] = s0 - 220;
+  WS.nextT['-1'] = WS.nextT['1'] = s0 - 140;
   for (const arr of [WORLD.shops, WORLD.side, WORLD.towers, WORLD.gantries, WORLD.bridges]) for (const r of arr) { r.s = -1e9; r.g.visible = false; }
-  WS.nextGantry = s0 + 160; WS.nextBridge = s0 + 380;
-  WS.markIdx = 0; WS.nextMark = s0 + 700; WS.landmarksPassed = 0;
+
+  // frame the Title Screen behind s0 with a Souq Archway & Metro Bridge, then schedule next ones ahead
+  if (WORLD.gantries[0]) { WORLD.gantries[0].s = s0 - 40; WORLD.gantries[0].g.position.z = -(s0 - 40); WORLD.gantries[0].g.visible = true; }
+  if (WORLD.bridges[0]) { WORLD.bridges[0].s = s0 - 115; WORLD.bridges[0].g.position.z = -(s0 - 115); WORLD.bridges[0].g.visible = true; }
+  WS.nextGantry = s0 + 95;
+  WS.nextBridge = s0 + 215;
+
+  // keep 2–4 famous Riyadh skyscrapers always towering visibly above the corridor rooftops
+  WS.markIdx = 0; WS.nextMark = s0 + 340; WS.landmarksPassed = 0;
   for (const m of WORLD.marks) { m.s = -1e9; m.g.visible = false; }
   WORLD.kafdStation.visible = false; WORLD.kafdS = -1e9;
-  placeNextMark(); placeNextMark(); placeNextMark();
-  WORLD.cars.forEach((c) => spawnCar(c, s0, true));
-  for (let i = 0; i < 40; i++) updateWorld(0, s0, 260);
+  placeNextMark(); placeNextMark(); placeNextMark(); placeNextMark();
+  clearParticles();
+  for (let i = 0; i < 65; i++) updateWorld(0, s0, 260);
 }
 function placeNextMark() {
   const m = WORLD.marks[WS.markIdx % WORLD.marks.length];
@@ -271,18 +276,22 @@ function placeNextMark() {
   m.s = WS.nextMark; m.announced = false;
   const side = Math.sign(m.info.x);
   m.g.position.set(m.info.x, DIM.STREET, -m.s);
-  m.g.rotation.y = m.info.near ? 0 : side > 0 ? -0.3 : 0.3;
+  m.g.rotation.y = m.info.near ? 0 : side > 0 ? -0.28 : 0.28;
   m.g.visible = true;
-  if (m.info.short === 'KAFD') { WORLD.kafdS = m.s - 60; WORLD.kafdStation.position.set(WORLD.kafdStation.userData.x, DIM.STREET, -WORLD.kafdS); WORLD.kafdStation.visible = true; }
-  WS.nextMark += m.info.near ? 380 : 480;
+  if (m.info.short === 'KAFD') {
+    WORLD.kafdS = m.s - 55;
+    WORLD.kafdStation.position.set(WORLD.kafdStation.userData.x, DIM.STREET, -WORLD.kafdS);
+    WORLD.kafdStation.visible = true;
+  }
+  WS.nextMark += m.info.near ? 280 : 340;
 }
 function blockedFar(side, s, pad = 0) {
   for (const m of WORLD.marks) {
     if (!m.g.visible || Math.sign(m.info.x) !== side) continue;
-    const big = (m.info.short === 'KAFD' ? 200 : m.info.short === 'Kingdom Centre' ? 110 : 90) + pad;
+    const big = (m.info.short === 'KAFD' ? 185 : m.info.short === 'Kingdom Centre' ? 105 : 85) + pad;
     if (Math.abs(s - m.s) < big) return m.s + big;
   }
-  if (side > 0 && Math.abs(s - WORLD.kafdS) < 70) return WORLD.kafdS + 70;
+  if (side > 0 && Math.abs(s - WORLD.kafdS) < 68) return WORLD.kafdS + 68;
   return 0;
 }
 function spawnCar(c, ps, initial) {
