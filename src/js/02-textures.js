@@ -109,7 +109,20 @@ function drawTrainSide(g, W, H, L) {
     g.fillStyle = '#22e564'; roundRect(g, x - 14, dy + 10, 28, 10, 5); g.fill();
   }
 
+  // Center Riyadh Metro line badge & crisp bilingual branding
+  const cx = W * 0.5;
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, H * 0.36, H * 0.125, 0, TAU); g.fill();
+  g.strokeStyle = L.c; g.lineWidth = 10; g.stroke();
+  textBlock(g, String(L.id), cx, H * 0.37, `bold ${H * 0.165 | 0}px ${EN_FONT}`, L.dk);
+  // Bilingual "مترو الرياض · RIYADH METRO" badge along livery belt
+  textBlock(g, 'مترو الرياض  ·  RIYADH METRO', cx, H * 0.745, `bold ${H * 0.088 | 0}px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,0,0,.35)', 5);
+
+  // Panel seams & end edge shading
+  g.fillStyle = 'rgba(15,23,42,.18)';
+  for (const sx of [0.12, 0.38, 0.62, 0.88]) g.fillRect(W * sx, H * 0.1, 3, H * 0.82);
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, 12, H); g.fillRect(W - 12, 0, 12, H);
 }
+
 function drawTrainFront(g, W, H, L) {
   g.fillStyle = L.c; g.fillRect(0, 0, W, H);
   g.fillStyle = L.dk; g.fillRect(0, H * 0.8, W, H * 0.2);
