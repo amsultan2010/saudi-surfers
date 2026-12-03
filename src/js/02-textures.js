@@ -811,21 +811,22 @@ function bridgeTex(ar, en) {
 function buildRoadTextures() {
   // 3-lane road 11 m wide (u) x 10 m (v); inner edge at u=0
   TEX.asphalt = canvasTex(512, 512, (g, W, H) => {
-    g.fillStyle = '#76767f'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 9000, ['#6a6a73', '#83838b', '#8d8c92', '#5f5f68'], 0.5, 1, 3);
+    g.fillStyle = '#6f727d'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 10000, ['#626570', '#7c808b', '#888b96', '#585b66'], 0.55, 1, 3);
     const pxm = W / 11, pvm = H / 10;
-    g.fillStyle = '#ffd21f'; g.fillRect(0.3 * pxm, 0, 0.18 * pxm, H);
-    g.fillStyle = '#f7f7f2'; g.fillRect(10.5 * pxm, 0, 0.18 * pxm, H);
-    for (const u of [3.65, 7.3]) g.fillRect(u * pxm - 3, 1 * pvm, 0.16 * pxm, 3 * pvm);
-    g.fillStyle = 'rgba(0,0,0,.07)'; for (const u of [1.2, 4.9, 8.5]) g.fillRect(u * pxm, 0, 1.0 * pxm, H);
+    g.fillStyle = '#ffd21f'; g.fillRect(0.3 * pxm, 0, 0.2 * pxm, H);
+    g.fillStyle = '#f7f7f2'; g.fillRect(10.5 * pxm, 0, 0.2 * pxm, H);
+    for (const u of [3.65, 7.3]) g.fillRect(u * pxm - 3, 1 * pvm, 0.18 * pxm, 3 * pvm);
+    g.fillStyle = 'rgba(0,0,0,.08)'; for (const u of [1.2, 4.9, 8.5]) g.fillRect(u * pxm, 0, 1.0 * pxm, H);
   });
-  TEX.sand = canvasTex(256, 256, (g, W, H) => {
-    g.fillStyle = '#cfa874'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 6000, ['#c29a66', '#d9b88a', '#b8905e', '#e0c49a'], 0.6, 1, 3);
+  TEX.road = TEX.asphalt;
+  TEX.sand = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#d7b07b'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 12000, ['#c89e68', '#e3c292', '#bd925c', '#ebd0a4'], 0.6, 1.5, 4);
   });
   TEX.median = canvasTex(256, 256, (g, W, H) => {
-    g.fillStyle = '#4f9a3c'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 5000, ['#3f8a32', '#62ad49', '#2f7a2a', '#79bf58'], 0.7, 1, 4);
+    g.fillStyle = '#479c38'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 6000, ['#38892c', '#5eb548', '#2a7524', '#78cc58'], 0.72, 1, 4);
   });
   // Kingdom Centre: silver glass reflecting the sky, darker toward the base
   TEX.kingdom = canvasTex(512, 1024, (g, W, H) => {
