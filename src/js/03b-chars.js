@@ -185,6 +185,16 @@ function buildRig(o) {
   };
   return { root, body, boardAnchor, hips, torso, head, aL: arm(-1), aR: arm(1), lL: leg(-1), lR: leg(1), o };
 }
+function setRunnerBoard(rig, boardMesh) {
+  if (!rig || !rig.boardAnchor) return;
+  while (rig.boardAnchor.children.length) rig.boardAnchor.remove(rig.boardAnchor.children[0]);
+  if (boardMesh) {
+    boardMesh.position.set(0, 0, 0);
+    boardMesh.rotation.set(0, 0, 0);
+    rig.boardAnchor.add(boardMesh);
+  }
+  rig.boardMesh = boardMesh || null;
+}
 
 function makeRunner() {
   const skin = 0xd29a6a, white = 0xfbfbf7, shade = 0xdde1e7, sandal = 0x6e3b1d, strap = 0x8f5129;
