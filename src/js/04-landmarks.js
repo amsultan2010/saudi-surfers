@@ -1091,8 +1091,21 @@ function lmKAFDStation() {
     xf(rib, { x: waveX, y: 1.5, z, sx });
     shell.push(tint(rib, i % 2 ? 0xffffff : 0xf0ece2));
     // Recessed sky-blue skylight vault band between undulating ribs
+    if (i < N - 1) {
+      const glRib = new THREE.TorusGeometry(waveH - 0.65, 1.35, 6, 18, Math.PI);
+      xf(glRib, { x: waveX, y: 1.5, z: z - 1.4, sx: sx * 0.99 });
+      glass.push(tint(glRib, i % 3 === 0 ? 0x62bcf2 : 0x3b8ed4));
+    }
+    // Warm golden inner crest highlight every 3rd wave
+    if (i % 3 === 0) {
+      const acc = new THREE.TorusGeometry(waveH + 0.55, 0.24, 6, 18, Math.PI * 0.72);
+      xf(acc, { x: waveX, y: 1.5, z, rz: Math.PI * 0.14, sx });
+      glow.push(tint(acc, 0xffe078));
+    }
   }
   g.add(new THREE.Mesh(merge(shell), lmArchMat()));
+  g.add(new THREE.Mesh(merge(glass), lmMetalMat('kafdStationGlass', 0xffffff, { vertexColors: true, shininess: 110, specular: 0xffffff, emissive: 0x2266aa, emissiveIntensity: 0.28 })));
+  g.add(new THREE.Mesh(merge(glow), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
   g.position.y = DIM.STREET;
   g.userData = { near: true, x: 42 };
   return g;
