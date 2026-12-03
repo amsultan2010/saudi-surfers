@@ -124,11 +124,6 @@ function charMats() {
   return CHAR_MAT;
 }
 
-const limb = (r0, r1, len, col, seg = 20) => [
-  P.cyl(r1, r0, len, seg, col, { y: -len / 2 }),
-  P.sph(r0, col, { y: 0 }, seg, 14),
-  P.sph(r1, col, { y: -len }, seg, 14)
-];
 /* ---------- high-poly character sculpting primitives ---------- */
 function shadeVerts(g, fn) {
   if (g.index) g = g.toNonIndexed();
@@ -179,6 +174,61 @@ function sculptLathe(pts, col, t, seg = 40, opts = null) {
 }
 
 const lathe = (pts, col, t, seg = 40) => sculptLathe(pts, col, t, seg);
+
+function tubeCurve(pts, radius, col, t, tubularSegs = 24, radialSegs = 10, closed = false, caps = false) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)), closed);
+  const g = new THREE.TubeGeometry(curve, tubularSegs, radius, radialSegs, closed);
+  if (!caps || closed) return xf(tint(g, col), t);
+  const p0 = pts[0], p1 = pts[pts.length - 1];
+  const s0 = P.sph(radius, col, { x: p0[0], y: p0[1], z: p0[2] }, radialSegs, 8);
+  const s1 = P.sph(radius, col, { x: p1[0], y: p1[1], z: p1[2] }, radialSegs, 8);
+  return xf(merge([tint(g, col), s0, s1]), t);
+}
+
+// Sculpted contoured anatomical limb from y = 0 down to y = -len with smooth muscle taper & joint caps
+function sculptLimb(r0, r1, len, col, seg = 28, bulge = 0.08, bulgeAt = 0.38) {
+  const pts = [];
+  const steps = 8;
+  for (let i = 0; i <= steps; i++) {
+    const f = i / steps; // 0 top .. 1 bottom
+    const baseR = lerp(r0, r1, f);
+    const bell = Math.exp(-Math.pow((f - bulgeAt) / 0.28, 2));
+    const r = baseR * (1 + bulge * bell);
+    pts.push([r, -f * len]);
+  }
+  const shaft = sculptLathe(pts, col, null, seg, {
+    shade: (x, y, z, c) => {
+      const f = clamp(-y / Math.max(0.01, len), 0, 1);
+      const ao = 1 - 0.07 * Math.pow(Math.abs(f - 0.45) * 1.4, 2);
+      c.multiplyScalar(ao);
+    }
+  });
+  return [
+    shaft,
+    P.sph(r0 * 1.01, col, { y: 0 }, seg, 16),
+    P.sph(r1 * 1.01, col, { y: -len }, seg, 16)
+  ];
+}
+const limb = (r0, r1, len, col, seg = 28) => sculptLimb(r0, r1, len, col, seg, 0.08, 0.36);
+
+// Curved sculpted multi-segment cloth tail / panel (subtle natural vertical camber + transverse cup)
+function sculptClothPanel(w, h, segX = 5, segY = 8, cup = 0.035, arch = 0.04, taperTop = 0.85, taperBot = 1.08) {
+  const g = new THREE.PlaneGeometry(w, h, segX, segY);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i);
+    const v = 0.5 - y / h; // 0 top .. 1 bottom
+    const u = x / Math.max(0.001, w * 0.5); // -1 .. +1
+    const widthScale = lerp(taperTop, taperBot, smooth(v));
+    x *= widthScale;
+    // Natural outward drape curve & subtle vertical pleats
+    const z = Math.sin(v * Math.PI) * arch + (1 - u * u) * cup * (0.4 + 0.6 * v) + Math.cos(u * Math.PI * 2) * 0.012 * v;
+    pos.setXYZ(i, x, y - h * 0.5, z);
+  }
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
+}
 
 function handParts(r, skin, side, y, glove) {
   const c = glove || skin, p = [P.sph(r * 1.05, c, { y: y - 0.055, sx: 0.88, sz: 0.68 }, 18, 14)];
