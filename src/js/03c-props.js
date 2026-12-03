@@ -277,6 +277,22 @@ function dateCrates(x, z, y0, seed, solid) {
     P.sph(0.22, seed % 2 ? 0xf0b21a : 0xd63628, { x: x - 0.15, y: y0 + 0.56, z: z + 0.96, sy: 0.55 }, 8, 5)
   );
 }
+function bicycle(x, z, y0, side, col, solid) {
+  // stylized sidewalk bicycle inspired by Subway Surfers Screenshot 1
+  const lean = side * 0.18;
+  const wheel = (dz) => [
+    P.tor(0.32, 0.04, 6, 14, TAU, 0x22252e, { x, y: y0 + 0.34, z: z + dz, ry: Math.PI / 2, rx: lean }),
+    P.cyl(0.05, 0.05, 0.1, 8, 0xc8cfd8, { x, y: y0 + 0.34, z: z + dz, rz: Math.PI / 2 })
+  ];
+  solid.push(
+    ...wheel(-0.56), ...wheel(0.56),
+    P.box(0.05, 0.06, 0.96, col, { x, y: y0 + 0.68, z, rx: -0.08 }),
+    P.box(0.05, 0.58, 0.06, col, { x, y: y0 + 0.58, z: z - 0.22, rx: 0.28 }),
+    P.box(0.05, 0.64, 0.06, col, { x, y: y0 + 0.62, z: z + 0.46, rx: -0.26 }),
+    P.box(0.46, 0.05, 0.05, 0x2a2f38, { x, y: y0 + 0.94, z: z + 0.38 }),
+    P.box(0.14, 0.06, 0.24, 0x6b3e22, { x, y: y0 + 0.88, z: z - 0.28 })
+  );
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
