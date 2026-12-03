@@ -1,4 +1,4 @@
-/* ---------- characters: Riyadh runner outfits, Saudi police officer, royal falcon ---------- */
+/* ---------- characters: high-poly Riyadh runner outfits, Saudi police officer, royal falcon ---------- */
 const OUTFITS = [
   { id: 'thobe', name: 'Classic Thobe', ar: 'ثوب وشماغ', accent: '#c82032' },
   { id: 'street', name: 'Riyadh Street', ar: 'ستايل الرياض', accent: '#008c45' },
@@ -9,54 +9,70 @@ const CHAR_MAT = {};
 function charMats() {
   if (CHAR_MAT.ready) return CHAR_MAT;
   CHAR_MAT.ready = true;
-  // Crisp high-res traditional Saudi red-and-white checkered shemagh weave
-  const shemTex = canvasTex(256, 256, (g, W, H) => {
+  // Crisp high-res 512px traditional Saudi red-and-white checkered shemagh weave
+  const shemTex = canvasTex(512, 512, (g, W, H) => {
     g.fillStyle = '#fdfcf9';
     g.fillRect(0, 0, W, H);
-    // Fine cotton twill background
-    g.fillStyle = 'rgba(200,32,50,0.08)';
+    // Fine cotton twill diagonal weave texture
+    g.fillStyle = 'rgba(204,28,46,0.06)';
     for (let i = 0; i < W; i += 4) g.fillRect(i, 0, 1, H);
-    const step = 32;
+    for (let i = 0; i < H; i += 8) g.fillRect(0, i, W, 1);
+    const step = 48;
     for (let y = 0; y < H; y += step) {
       for (let x = 0; x < W; x += step) {
-        // Woven crimson grid bands
-        g.fillStyle = '#cf182c';
-        g.fillRect(x + 12, y, 8, step);
-        g.fillRect(x, y + 12, step, 8);
-        // Inner white thread cross-checks for authentic shemagh houndstooth look
+        // Woven crimson grid bands with crisp thread relief
+        g.fillStyle = '#d1172c';
+        g.fillRect(x + 18, y, 12, step);
+        g.fillRect(x, y + 18, step, 12);
+        // Inner white houndstooth cross-threads
         g.fillStyle = '#ffffff';
-        g.fillRect(x + 14, y + 4, 4, 4);
-        g.fillRect(x + 14, y + 24, 4, 4);
-        g.fillRect(x + 4, y + 14, 4, 4);
-        g.fillRect(x + 24, y + 14, 4, 4);
-        // Deep red intersection knots
-        g.fillStyle = '#a81022';
-        g.fillRect(x + 11, y + 11, 10, 10);
-        g.fillStyle = '#e02438';
-        g.fillRect(x + 13, y + 13, 6, 6);
-        // Subtle corner red flecks
-        g.fillStyle = '#cf182c';
-        g.fillRect(x + 3, y + 3, 4, 4);
-        g.fillRect(x + 25, y + 25, 4, 4);
+        g.fillRect(x + 21, y + 5, 6, 6);
+        g.fillRect(x + 21, y + 37, 6, 6);
+        g.fillRect(x + 5, y + 21, 6, 6);
+        g.fillRect(x + 37, y + 21, 6, 6);
+        // Deep burgundy-crimson intersection knots with bright ruby core
+        g.fillStyle = '#9e0e1f';
+        g.fillRect(x + 16, y + 16, 16, 16);
+        g.fillStyle = '#e5243b';
+        g.fillRect(x + 19, y + 19, 10, 10);
+        g.fillStyle = '#ff5768';
+        g.fillRect(x + 22, y + 22, 4, 4);
+        // Authentic small corner chevron flecks
+        g.fillStyle = '#d1172c';
+        g.fillRect(x + 5, y + 5, 5, 5);
+        g.fillRect(x + 38, y + 38, 5, 5);
+        g.fillStyle = 'rgba(209,23,44,0.45)';
+        g.fillRect(x + 38, y + 5, 4, 4);
+        g.fillRect(x + 5, y + 38, 4, 4);
       }
     }
   });
-  shemTex.repeat.set(2.5, 2.5);
+  shemTex.repeat.set(2.4, 2.4);
   CHAR_MAT.shemagh = new THREE.MeshToonMaterial({ map: shemTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
 
-  // Crisp snowy-white Diriyah ghutra weave
-  const ghutTex = canvasTex(256, 256, (g, W, H) => {
-    g.fillStyle = '#fbfaf5';
+  // Crisp snowy-white 512px Diriyah ghutra cotton damask weave
+  const ghutTex = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#fcfbf7';
     g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(218,210,192,0.22)';
+    g.fillStyle = 'rgba(214,205,186,0.20)';
     for (let i = 0; i < W; i += 8) {
       g.fillRect(i, 0, 2, H);
       g.fillRect(0, i, W, 2);
     }
-    g.fillStyle = 'rgba(255,255,255,0.45)';
-    for (let i = 4; i < W; i += 16) g.fillRect(i, 0, 2, H);
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 4; i < W; i += 16) {
+      g.fillRect(i, 0, 2, H);
+      g.fillRect(0, i, W, 2);
+    }
+    // Subtle woven geometric damask dots
+    g.fillStyle = 'rgba(205,192,165,0.18)';
+    for (let y = 16; y < H; y += 32) {
+      for (let x = 16; x < W; x += 32) {
+        g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5, y); g.lineTo(x, y + 5); g.lineTo(x - 5, y); g.closePath(); g.fill();
+      }
+    }
   });
-  ghutTex.repeat.set(2, 2);
+  ghutTex.repeat.set(2.2, 2.2);
   CHAR_MAT.ghutra = new THREE.MeshToonMaterial({ map: ghutTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
 
   // Gleaming gold zari embroidery & royal brass accents
