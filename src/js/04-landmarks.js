@@ -1144,6 +1144,29 @@ function lmRafal() {
   const parts = [];
   const glowParts = [];
 
+  // Crisp raised vertical aluminum sun-shade fins on BOTH front (+Z) and back (-Z) faces
+  const nFins = 9;
+  for (let i = 0; i < nFins; i++) {
+    const fx = -W / 2 + 2.2 + i * (W - 4.4) / (nFins - 1);
+    const fh = roofAt(fx) - 16;
+    for (const sg of [-1, 1]) {
+      parts.push(P.box(0.95, fh, 1.35, i === 0 || i === nFins - 1 ? 0xf6f9fc : 0xdce6f2, { x: fx, y: 16 + fh / 2, z: sg * (D / 2 + 0.55) }));
+    }
+  }
+  // Vertical corner pilasters & side flank mullions
+  for (const sx of [-1, 1]) {
+    const ch = sx > 0 ? hRight : hLeft;
+    parts.push(P.box(1.8, ch, D + 1.6, 0xedf4fc, { x: sx * (W / 2 + 0.4), y: ch / 2 }));
+  }
+  // Two horizontal mechanical sky-lobby recessed bands
+  for (const fy of [H * 0.36, H * 0.66]) {
+    parts.push(
+      P.box(W + 1.8, 4.2, D + 1.8, 0x203a5c, { y: fy }),
+      P.box(W + 2.4, 1.0, D + 2.4, 0xf2f7fc, { y: fy + 2.4 }),
+      P.box(W + 2.4, 1.0, D + 2.4, 0xf2f7fc, { y: fy - 2.4 })
+    );
+  }
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0xff3b82)));
 
