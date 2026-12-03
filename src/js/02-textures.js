@@ -336,14 +336,24 @@ function buildTextures() {
     }
   });
 
-  // Platform paving (tile = 4 m)
-  TEX.paver = canvasTex(256, 256, (g, W, H) => {
-    g.fillStyle = '#e59f6e'; g.fillRect(0, 0, W, H);
+  // 2. Platform / sidewalk sandstone paving (tile = 4 m)
+  TEX.paver = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#c8976b'; g.fillRect(0, 0, W, H);
+    const step = W / 4;
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-      g.fillStyle = (r + c) % 2 ? '#f7c99a' : '#f2b884'; g.fillRect(c * 64 + 3, r * 64 + 3, 58, 58);
-      g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(c * 64 + 3, r * 64 + 3, 58, 6);
+      const x = c * step, y = r * step;
+      g.fillStyle = (r + c) % 2 ? '#f4cfa4' : '#ecc08e';
+      g.fillRect(x + 4, y + 4, step - 8, step - 8);
+      // Crisp top/left sunlit bevel + bottom/right shade
+      g.fillStyle = 'rgba(255,255,255,.32)'; g.fillRect(x + 4, y + 4, step - 8, 8); g.fillRect(x + 4, y + 4, 6, step - 8);
+      g.fillStyle = 'rgba(110,60,25,.2)'; g.fillRect(x + 4, y + step - 10, step - 8, 6);
+      // Subtle Najdi corner diamond inlay
+      g.fillStyle = '#d99a5b';
+      g.beginPath(); g.moveTo(x + step / 2, y + step / 2 - 10); g.lineTo(x + step / 2 + 10, y + step / 2); g.lineTo(x + step / 2, y + step / 2 + 10); g.lineTo(x + step / 2 - 10, y + step / 2); g.closePath(); g.fill();
     }
+    noise(g, W, H, 2600, ['rgba(255,255,255,.12)', 'rgba(110,60,25,.10)'], 0.5, 1.5, 3.5);
   });
+
   // Metro car atlas per line: side (top half), front (bottom-left), roof (bottom strip)
   TEX.train = {};
   for (const L of LINES) {
