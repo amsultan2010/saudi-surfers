@@ -64,6 +64,29 @@ function charMats() {
     color: 0xe8ba30, emissive: 0x452b00, emissiveIntensity: 0.28, gradientMap: TOON_GRAD, side: THREE.DoubleSide
   });
 
+  // Flowing Diriyah bisht espresso-charcoal wool cloth with gold zari bottom/edge trim
+  const bishtTex = canvasTex(256, 256, (g, W, H) => {
+    g.fillStyle = '#201b18';
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2);
+    // Gleaming gold zari embroidered edge bands
+    g.fillStyle = '#d9a41a';
+    g.fillRect(0, 0, 22, H);
+    g.fillRect(W - 22, 0, 22, H);
+    g.fillRect(0, H - 22, W, 22);
+    g.fillStyle = '#ffe078';
+    g.fillRect(6, 0, 6, H);
+    g.fillRect(W - 12, 0, 6, H);
+    g.fillRect(0, H - 14, W, 6);
+    // Intricate dark diamond stitch along zari border
+    g.fillStyle = '#6c4906';
+    for (let y = 8; y < H - 18; y += 16) {
+      g.fillRect(15, y, 4, 6);
+      g.fillRect(W - 19, y, 4, 6);
+    }
+  }, false);
+  CHAR_MAT.bishtTail = new THREE.MeshToonMaterial({ map: bishtTex, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
   return CHAR_MAT;
 }
 
