@@ -1074,20 +1074,27 @@ function lmKAFD() {
 }
 
 function lmKAFDStation() {
-  // white sculpted station canopy with wavy ribs (sits beside the cut)
+  // Zaha Hadid's iconic sinuous dune-wave KAFD Metro Station right beside the tracks
   const g = new THREE.Group();
-  const parts = [];
-  for (let i = 0; i < 26; i++) {
-    const z = -i * 3;
-    const h = 9 + Math.sin(i * 0.42) * 4 + Math.sin(i * 0.17) * 3;
-    const rib = new THREE.TorusGeometry(h, 0.7, 6, 16, Math.PI);
-    xf(rib, { x: 0, y: 0, z, rz: 0, sx: 1.4 });
-    parts.push(tint(rib, i % 2 ? 0xffffff : 0xeeeeee));
+  const shell = [];
+  const glass = [];
+  const glow = [];
+  const N = 30;
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    const z = -i * 2.85;
+    const waveH = 10.5 + Math.sin(i * 0.38) * 3.8 + Math.cos(i * 0.19) * 2.4;
+    const waveX = Math.sin(i * 0.26) * 2.6;
+    const sx = 1.42 + Math.sin(i * 0.31) * 0.14;
+    // Sculpted pearl-white dune-wave outer structural rib
+    const rib = new THREE.TorusGeometry(waveH, 0.72, 8, 22, Math.PI);
+    xf(rib, { x: waveX, y: 1.5, z, sx });
+    shell.push(tint(rib, i % 2 ? 0xffffff : 0xf0ece2));
+    // Recessed sky-blue skylight vault band between undulating ribs
   }
-  parts.push(P.box(44, 2, 82, 0xe8e2d6, { y: 1, z: -38 }));
-  g.add(new THREE.Mesh(merge(parts), MAT.lamb));
+  g.add(new THREE.Mesh(merge(shell), lmArchMat()));
   g.position.y = DIM.STREET;
-  g.userData = { near: true, x: 46 };
+  g.userData = { near: true, x: 42 };
   return g;
 }
 
