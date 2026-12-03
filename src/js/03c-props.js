@@ -118,6 +118,23 @@ function electricBox(x, z, y0, side, solid, glow) {
     P.sph(0.04, 0xffaa1a, { x: x + f * 0.38, y: y0 + 1.12, z: z - 0.2 }, 6, 5)
   );
 }
+function railSignal(x, z, y0, aspect, solid, glow) {
+  // Subway Surfers style glowing red/green railway traffic signal facing oncoming runner (+z)
+  solid.push(
+    P.box(0.46, 0.32, 0.46, 0x9aa2ad, { x, y: y0 + 0.16, z }),
+    P.cyl(0.085, 0.11, 0.35, 10, 0x3b414d, { x, y: y0 + 0.48, z })
+  );
+  for (let k = 0; k < 7; k++) {
+    solid.push(P.cyl(0.075, 0.075, 0.52, 10, k % 2 ? 0xf2f4f7 : 0x222630, { x, y: y0 + 0.85 + k * 0.52, z }));
+  }
+  const hy = y0 + 4.35;
+  // backing plate + dark signal housing + open top-hood visors (never enclosing the lenses)
+  solid.push(
+    P.box(0.6, 1.34, 0.06, 0xf2f5f8, { x, y: hy, z: z - 0.16 }),
+    P.box(0.48, 1.2, 0.34, 0x1d212a, { x, y: hy, z }),
+    P.box(0.16, 0.08, 0.36, 0x3a404d, { x, y: hy + 0.64, z })
+  );
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
