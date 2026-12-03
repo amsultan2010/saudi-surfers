@@ -313,7 +313,29 @@ function buildTextures() {
         }
       }
     }
+
+    // Gleaming twin metallic steel rails along all 3 lanes (bold Subway Surfers readability!)
+    for (const lx of lanes) {
+      const cu = (lx + 4.3) * pxm;
+      for (const rx of [-0.72, 0.72]) {
+        const ru = cu + rx * pxm;
+        const rw = 0.14 * pxm;
+        // Rail shadow on sleepers/gravel
+        g.fillStyle = 'rgba(20,16,18,.48)';
+        g.fillRect(ru - rw * 0.4 + 4, 0, rw * 1.15, H);
+        // Dark metallic rail flange & web
+        g.fillStyle = '#323846';
+        g.fillRect(ru - rw * 0.55, 0, rw * 1.1, H);
+        // Brushed steel rail head
+        g.fillStyle = '#737f92';
+        g.fillRect(ru - rw * 0.36, 0, rw * 0.72, H);
+        // Bright sunlit specular crown line
+        g.fillStyle = '#e5eef8';
+        g.fillRect(ru - rw * 0.14, 0, rw * 0.28, H);
+      }
+    }
   });
+
   // Platform paving (tile = 4 m)
   TEX.paver = canvasTex(256, 256, (g, W, H) => {
     g.fillStyle = '#e59f6e'; g.fillRect(0, 0, W, H);
