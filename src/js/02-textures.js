@@ -374,6 +374,26 @@ function buildTextures() {
     }, false);
   }
 
+  // 5. Wooden Riyadh Cargo Crate texture (for freight car 8 & barriers/props)
+  TEX.crate = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#cf9348'; g.fillRect(0, 0, W, H);
+    // Horizontal wooden slats
+    for (let i = 0; i < 6; i++) {
+      const y = i * (H / 6);
+      g.fillStyle = i % 2 ? '#d99e52' : '#c6883e';
+      g.fillRect(0, y + 3, W, H / 6 - 6);
+      g.fillStyle = '#7d4d1d'; g.fillRect(0, y, W, 5);
+    }
+    noise(g, W, H, 1800, ['rgba(120,65,18,.22)', 'rgba(255,225,175,.18)'], 0.5, 2, 7);
+    // Diagonal wooden cross-brace
+    g.save();
+    g.strokeStyle = '#b47832'; g.lineWidth = 44;
+    g.beginPath(); g.moveTo(42, 42); g.lineTo(W - 42, H - 42); g.stroke();
+    g.strokeStyle = '#734517'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(58, 26); g.lineTo(W - 26, H - 58); g.moveTo(26, 58); g.lineTo(W - 58, H - 26); g.stroke();
+    g.restore();
+  }, false);
+
   // Coin face: gold with an embossed star
   TEX.coin = canvasTex(128, 128, (g, W, H) => {
     const gr = g.createRadialGradient(50, 44, 6, 64, 64, 64); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.55, '#ffcc1f'); gr.addColorStop(1, '#f39a00');
