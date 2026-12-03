@@ -880,6 +880,27 @@ function poseRig(r, phase, mode, t, k = 1) {
     set(r.hips, 0.04, -s * 0.12, s * 0.04);
     set(r.torso, 0.24 + Math.abs(s) * 0.06, s * 0.17, -s * 0.05);
     set(r.head, -0.16 + Math.abs(c) * 0.05, -s * 0.07, 0);
+  } else if (mode === 'hover') {
+    // Expressive Subway Surfers sideways hoverboard surfing stance:
+    // hips angled ~73 deg along board Z-axis so both feet plant squarely on the deck!
+    const bob = Math.sin(t * 7.2) * 0.042;
+    const carve = Math.sin(t * 3.6);
+    r.body.position.set(0, 0.20 + bob, 0);
+    r.body.rotation.set(0.04, 1.28, carve * 0.07);
+    if (r.boardAnchor) {
+      r.boardAnchor.position.set(0, 0.14 + bob, 0);
+      r.boardAnchor.rotation.set(Math.sin(t * 5.0) * 0.04, 0, carve * 0.10);
+    }
+    r.hips.position.y = r.o.hipY - 0.09;
+    set(r.hips, 0.04, 0, 0);
+    // Fore-and-aft stance along board centerline (both feet within ±0.12m X, ±0.38m Z)
+    set(r.lL.hp, 0.38, 0, -0.26); set(r.lL.kn, -0.76);
+    set(r.lR.hp, 0.38, 0, 0.26); set(r.lR.kn, -0.76);
+    // Counter-rotated chest with wide outstretched surfer balance arms & forward gaze
+    set(r.torso, 0.18, -0.35, -carve * 0.06);
+    set(r.aL.sh, 0.26 + carve * 0.12, 0, -1.26 + carve * 0.12); set(r.aL.el, 0.24);
+    set(r.aR.sh, -0.20 - carve * 0.12, 0, 1.26 + carve * 0.12); set(r.aR.el, 0.24);
+    set(r.head, -0.10, -0.82, -carve * 0.05);
   } else if (mode === 'jump') {
     set(r.lL.hp, 1.2); set(r.lR.hp, 0.25); set(r.lL.kn, -1.7); set(r.lR.kn, -0.8);
     set(r.aL.sh, 2.7, 0, -0.35); set(r.aR.sh, -0.6, 0, 0.6); set(r.aL.el, 0.3); set(r.aR.el, 1.1);
