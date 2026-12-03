@@ -532,7 +532,13 @@ function makeCar(lineId) {
   return g;
 }
 
-function makeRamp() { return new THREE.Mesh(GEO.ramp, MAT.toon); }
+function makeRamp() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(GEO.rampDeck, MAT.rampDeck));
+  g.add(new THREE.Mesh(GEO.ramp, MAT.toon));
+  return g;
+}
+
 function makeBarrier(type) {
   const g = new THREE.Group();
   if (type === 'low') { g.add(new THREE.Mesh(GEO.lowFrame, MAT.toon)); g.add(new THREE.Mesh(GEO.lowBoard, MAT.lowBoard)); }
