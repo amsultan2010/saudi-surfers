@@ -405,6 +405,8 @@ function buildEnvMaterials() {
   TEX.sand.repeat.set(160, 160);
   MAT.sand = new THREE.MeshToonMaterial({ map: TEX.sand, gradientMap: TOON_GRAD });
   MAT.leaves = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
+  MAT.emissiveVC = new THREE.MeshBasicMaterial({ vertexColors: true });
+  MAT.darkTrim = new THREE.MeshToonMaterial({ color: 0x262c36, gradientMap: TOON_GRAD });
   MAT.facade = {};
   for (const k of ['fGlassBlue', 'fGlassTeal', 'fGlassDark', 'fGlassBronze', 'fGlassSilver', 'fGlassSky']) MAT.facade[k] = new THREE.MeshLambertMaterial({ map: TEX[k] });
   MAT.roof = new THREE.MeshLambertMaterial({ color: 0xf2d2a6 });
