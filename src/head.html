@@ -222,12 +222,19 @@ kbd{font-family:var(--f-game);font-size:11px;padding:2px 6px;border-radius:6px;b
   </div>
 
   <div id="title" class="screen">
-    <div class="title-top">
-    <div class="logo">
-      <div class="logo-ar" lang="ar" dir="rtl">سعودي سيرفرز</div>
-      <div class="logo-en">Saudi<span class="l2">Surfers</span></div>
+    <div class="title-bar">
+      <a class="credit" href="https://www.amsultan.site" target="_blank" rel="noopener">Built by Abdullah Sultan</a>
+      <div class="title-stats">
+        <div class="chip">Best <b id="bestTitle">0</b></div>
+        <div class="chip"><span class="coin-ico" style="width:19px;height:19px;font-size:10px">★</span><b id="bankTitle">0</b></div>
+        <button id="btnMute" class="gbtn g-blue mute" aria-label="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="muteWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="muteX" d="M16 9l6 6M22 9l-6 6" hidden/></svg></button>
+      </div>
     </div>
-    <a class="credit" href="https://www.amsultan.site" target="_blank" rel="noopener">Built by Abdullah Sultan</a>
+    <div class="title-top">
+      <div class="logo">
+        <div class="logo-ar" lang="ar" dir="rtl">سعودي سيرفرز</div>
+        <div class="logo-en">Saudi<span class="l2">Surfers</span></div>
+      </div>
     </div>
     <div class="title-bottom">
       <div class="tap" id="tapTxt">Tap to play</div>
