@@ -951,7 +951,36 @@ function makeRunnerStreet(CM) {
     ]
   });
 
-  rig.tails = [];
+  // Sculpted shemagh street neck bandana + curved fluttering tails
+  const band = new THREE.Mesh(
+    merge([
+      P.geo(new THREE.TorusGeometry(0.158, 0.048, 12, 36, TAU), 0xffffff, { y: 0.675, rx: Math.PI / 2 }),
+      P.geo(new THREE.ConeGeometry(0.148, 0.205, 6), 0xffffff, { y: 0.582, z: -0.165, rx: Math.PI, ry: Math.PI / 6, sz: 0.55 })
+    ]),
+    CM.shemagh
+  );
+  rig.torso.add(band);
+  const bTailGeo = sculptClothPanel(0.115, 0.28, 3, 6, 0.018, 0.025, 0.78, 1.15);
+  const tL = new THREE.Mesh(bTailGeo, CM.shemagh);
+  tL.position.set(-0.072, 0.655, 0.195);
+  tL.userData = { kind: 'bandana', baseX: 0.55, amp: 0.28, phase: 0.2, side: -1 };
+  const tR = new THREE.Mesh(bTailGeo, CM.shemagh);
+  tR.position.set(0.072, 0.655, 0.195);
+  tR.userData = { kind: 'bandana', baseX: 0.55, amp: 0.28, phase: 2.3, side: 1 };
+  rig.torso.add(tL, tR);
+  rig.tails = [tL, tR];
+
+  // Sleek sculpted Crossbody Street Sling Bag on back (auto-hides during jetpack)
+  const pack = new THREE.Group();
+  pack.add(new THREE.Mesh(merge([
+    P.rbox(0.24, 0.37, 0.14, 0.055, blk, { x: 0.04, y: 0.31, z: 0.295, rz: -0.44 }, 0.022, 3),
+    P.rbox(0.20, 0.026, 0.148, 0.008, gold, { x: 0.05, y: 0.365, z: 0.30, rz: -0.44 }, 0.005, 2),
+    P.rbox(0.16, 0.14, 0.055, 0.025, 0x262c3a, { x: 0.08, y: 0.235, z: 0.365, rz: -0.44 }, 0.012, 2),
+    P.rbox(0.048, 0.088, 0.024, 0.008, green, { x: 0.155, y: 0.195, z: 0.382, rz: -0.44 }, 0.005, 2),
+    P.sph(0.016, goldHi, { x: 0.125, y: 0.31, z: 0.398 }, 8, 6)
+  ]), MAT.toon));
+  rig.torso.add(pack);
+  rig.pack = pack;
   return rig;
 }
 
