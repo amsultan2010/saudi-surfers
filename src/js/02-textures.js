@@ -503,6 +503,22 @@ function buildTextures() {
       g.fillStyle = '#073b20'; g.beginPath(); g.arc(W / 2, H * 0.44, 118, 0, TAU); g.fill();
       g.strokeStyle = '#ffdf6b'; g.lineWidth = 14; g.stroke();
       textBlock(g, 'صقر', W / 2, H * 0.445, `bold 104px ${AR_FONT}`, '#ffdf6b', 'center', '#052915', 8);
+    }, false),
+
+    metro: canvasTex(512, 1024, (g, W, H) => {
+      g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#ffffff'], [0.5, '#e8f3fc'], [1, '#cfe4f7']]);
+      g.fillRect(0, 0, W, H);
+      // Carbon nose & tail grip pads
+      g.fillStyle = '#1b2436'; g.fillRect(0, 0, W, 150); g.fillRect(0, H - 150, W, 150);
+      // Neon cyan edge rails
+      g.fillStyle = '#0ea5e9'; g.fillRect(0, 0, 38, H); g.fillRect(W - 38, 0, 38, H);
+      g.fillStyle = '#7dd3fc'; g.fillRect(38, 0, 12, H); g.fillRect(W - 50, 0, 12, H);
+      // All 6 Riyadh Metro line racing stripes running down the deck
+      const sw = 36, startX = W / 2 - sw * 3;
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle = LINES[i].c;
+        g.fillRect(startX + i * sw + 3, 120, sw - 6, H - 240);
+      }
     }, false)
   };
 
