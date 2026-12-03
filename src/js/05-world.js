@@ -12,9 +12,10 @@ function initRenderer(container) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
   scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(SKY.fog, 260, 1150);
+  // Crisp Riyadh daylight: clear across the entire visible corridor, gentle horizon blend beyond 380m
+  scene.fog = new THREE.Fog(SKY.fog, 380, 1320);
   renderer.setClearColor(SKY.fog);
-  camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.3, 3200);
+  camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.3, 3400);
   hemi = new THREE.HemisphereLight(0x9cc4f0, 0xd99a6a, 0.46); scene.add(hemi);
   const fill = new THREE.DirectionalLight(0xffc4e0, 0.1); fill.position.set(0.8, 0.35, 0.3); scene.add(fill);
   const rim = new THREE.DirectionalLight(0x9fd8ff, 0.14); rim.position.set(0.2, 0.5, -1); scene.add(rim);
