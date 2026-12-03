@@ -134,6 +134,50 @@ function metroOrientedBar(a, b, w, thick, col) {
   return g;
 }
 
+function metroBodyGeo(L, y0, top) {
+  const W = DIM.TRAIN_W, H = top - y0;
+  const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
+  const g = new THREE.BoxGeometry(W, H, L, 16, 14, 24);
+  const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
+  const endZone = 1.25;
+
+  for (let i = 0; i < pos.count; i++) {
+    // Remap face UVs cleanly using original axis normals before sculpting
+    const ax = Math.abs(nor.getX(i)), ay = Math.abs(nor.getY(i));
+    const face = ax > 0.5 ? SIDE : ay > 0.5 ? ROOF : FRONT;
+    const [u0, u1, v0, v1] = face;
+    uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+
+    // Sculpt aerodynamic cross-section + raked curved front/rear bullet nose
+    const x0 = pos.getX(i), yRaw = pos.getY(i), z0 = pos.getZ(i);
+    const nx = clamp(x0 / (W * 0.5), -1, 1);
+    const ny = clamp((yRaw + H * 0.5) / H, 0, 1);
+    const sgnZ = z0 >= 0 ? 1 : -1;
+    const distFromEnd = L * 0.5 - Math.abs(z0);
+    const endT = clamp(1 - distFromEnd / endZone, 0, 1);
+    const e = smooth(endT);
+
+    // Width profile + subtle nose planform taper
+    const endTaper = 1 - 0.085 * e * (0.28 + 0.72 * ny);
+    const x = x0 * metroWidthScale(ny) * endTaper;
+
+    // Subtle roof crown camber strictly <= DIM.ROOF (3.40)
+    let y = y0 + ny * H;
+    if (ny > 0.85) y += 0.03 * (1 - nx * nx) * ((ny - 0.85) / 0.15);
+
+    // Raked & convex curved nose Z displacement
+    const bulge = 0.055 * (1 - nx * nx) - 0.055;
+    const zShift = e * (metroNoseRake(ny) + bulge);
+    const z = z0 + sgnZ * zShift - L * 0.5;
+
+    pos.setXYZ(i, x, y, z);
+  }
+  uv.needsUpdate = true;
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
+}
+
 /* ---------- Upgraded Riyadh Metro car details ---------- */
 function carDetailGeo(L, y0, top, lc, ld) {
   const u = [];
@@ -437,14 +481,10 @@ function hoverboardTrimGeo(boardId) {
 
 /* ---------- Shared geometry builder ---------- */
 function buildSharedGeos() {
-  const L = DIM.CAR_L, y0 = 0.48, top = 3.12;
-  const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
+  const L = DIM.CAR_L, y0 = 0.50, top = 3.32;
 
-  // Metro car body + per-line details + glowing headlight/taillight quads
-  const body = new THREE.BoxGeometry(DIM.TRAIN_W, top - y0, L);
-  remapUV(body, [SIDE, SIDE, ROOF, ROOF, FRONT, FRONT]);
-  body.translate(0, y0 + (top - y0) / 2, -L / 2);
-  GEO.carBody = body;
+  // Sculpted aerodynamic Riyadh Metro car body + per-line 3D nose/roof details + slanted LED lights
+  GEO.carBody = metroBodyGeo(L, y0, top);
 
   GEO.carUnder = {};
   for (const LN of LINES) {
