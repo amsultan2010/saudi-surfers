@@ -747,6 +747,33 @@ function lmMajdoul() {
     fins.push(P.box(W * k + 1.3, hSlab, D * k + 1.3, col, { y, ry: -a }));
   }
 
+  // 4 bold pearl-silver helical structural corner fins + 2 glowing turquoise accent ribs
+  const corners = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  corners.forEach(([cx, cz], idx) => {
+    const pts = [], ledPts = [];
+    for (let i = 0; i <= 48; i++) {
+      const y = H * i / 48, a = twistAt(y), k = taper(y);
+      const x = cx * (W * 0.47) * k, z = cz * (D * 0.47) * k;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const rx = x * ca - z * sa, rz = x * sa + z * ca;
+      pts.push(new THREE.Vector3(rx, y, rz));
+      if (idx === 0 || idx === 3) ledPts.push(new THREE.Vector3(rx * 1.035, y, rz * 1.035));
+    }
+    fins.push(tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 84, 1.15, 8, false), 0xf4f8fc));
+    if (ledPts.length) glowParts.push(tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ledPts), 84, 0.55, 6, false), 0x38fff2));
+  });
+
+  // Helical center-face diagonal ribs along the broad sides for extra architectural rhythm
+  for (const cz of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const y = H * i / 40, a = twistAt(y), k = taper(y);
+      const z = cz * (D * 0.505) * k;
+      pts.push(new THREE.Vector3(-z * Math.sin(a), y, z * Math.cos(a)));
+    }
+    fins.push(tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.65, 6, false), 0xe6f1fa));
+  }
+
   g.add(new THREE.Mesh(merge(fins), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0x38f7ec)));
 
