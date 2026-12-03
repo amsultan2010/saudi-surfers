@@ -682,6 +682,30 @@ function facadeTexture(wM, hM, pal, shop, style) {
     textBlock(g, shop[0], W / 2 - doorW * 0.21, sy + sh * 0.48, `bold ${Math.min(92, sh * 0.66) | 0}px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,0,0,.4)', 6);
     textBlock(g, shop[1], W / 2 + doorW * 0.24, sy + sh * 0.52, `bold ${Math.min(54, sh * 0.42) | 0}px ${EN_FONT}`, '#ffe366', 'center', 'rgba(0,0,0,.4)', 5);
 
+    // Upper floors: Najdi farjat vents, carved wooden mashrabiya, limestone arches, louvered shutters
+    const floors = Math.max(1, Math.floor((hM - 4.5 - 1.2) / 3.4));
+    const bays = Math.max(2, Math.round(wM / 3.3));
+    for (let f = 0; f < floors; f++) {
+      const y0 = AH - gf - (f + 1) * 3.4 * py;
+      // Decorative floor stringcourse
+      g.fillStyle = 'rgba(65,30,10,.14)'; g.fillRect(0, y0 + 3.22 * py, W, 7);
+      g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, y0 + 3.16 * py, W, 5);
+
+      for (let b = 0; b < bays; b++) {
+        const cx = (b + 0.5) * W / bays;
+        const ww = Math.min(1.55 * pm, W / bays * 0.58), wh = 2.05 * py, wy = y0 + 0.62 * py;
+
+        // Classic Najdi triangular "farjat" vent clusters between window bays
+        if (b < bays - 1) {
+          const vx = (b + 1) * W / bays, vy = wy + wh * 0.32, ts = 15;
+          g.fillStyle = '#4a2b19';
+          for (const [ox, oy] of [[0, -ts * 1.15], [-ts * 0.9, 0], [ts * 0.9, 0]]) {
+            g.beginPath(); g.moveTo(vx + ox, vy + oy - ts * 0.6); g.lineTo(vx + ox + ts * 0.65, vy + oy + ts * 0.55); g.lineTo(vx + ox - ts * 0.65, vy + oy + ts * 0.55); g.closePath(); g.fill();
+          }
+        }
+
+      }
+    }
   }, false);
 }
 
