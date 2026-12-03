@@ -301,53 +301,46 @@ function palmPit(x, z, y0, solid) {
 }
 
 function buildSegmentGeos() {
-  GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
-  const rw = RX - MX;
-  const rR = planeXZ(rw, SEG, MX + rw / 2, 0.05, -SEG / 2, 1, SEG / 10), rL = planeXZ(rw, SEG, -MX - rw / 2, 0.05, -SEG / 2, 1, SEG / 10);
-  const uvL = rL.attributes.uv; for (let i = 0; i < uvL.count; i++) uvL.setX(i, 1 - uvL.getX(i));
-  GEO.segRoad = merge([rR, rL]);
-  const mw = MX - PX - 0.5;
-  GEO.segMedian = merge([planeXZ(mw, SEG, PX + 0.25 + mw / 2, 0.36, -SEG / 2, mw / 4, SEG / 4), planeXZ(mw, SEG, -PX - 0.25 - mw / 2, 0.36, -SEG / 2, mw / 4, SEG / 4)]);
-  const sw = SX - RX;
-  GEO.segWalk = merge([planeXZ(sw, SEG, RX + sw / 2, 0.26, -SEG / 2, sw / 4, SEG / 4), planeXZ(sw, SEG, -RX - sw / 2, 0.26, -SEG / 2, sw / 4, SEG / 4)]);
-  const mk = (variant) => {
-    const solid = [], leaves = [];
-    for (const lx of [-2.6, 0, 2.6]) for (const r of [-0.72, 0.72]) {
-      solid.push(P.box(0.14, 0.18, SEG, 0x8a94a3, { x: lx + r, y: 0.09, z: -SEG / 2 }));
-      solid.push(P.box(0.16, 0.05, SEG, 0xf1f5f9, { x: lx + r, y: 0.2, z: -SEG / 2 }));
-    }
-    for (const s of [-1, 1]) {
-      // median curbs
-      solid.push(P.box(0.25, 0.36, SEG, 0xd8cfc0, { x: s * (PX + 0.13), y: 0.18, z: -SEG / 2 }), P.box(0.25, 0.36, SEG, 0xd8cfc0, { x: s * (MX - 0.13), y: 0.18, z: -SEG / 2 }));
-      solid.push(P.box(0.12, 0.38, SEG, 0xffd21f, { x: s * (MX - 0.02), y: 0.19, z: -SEG / 2 }));
-      solid.push(P.box(0.3, 0.26, SEG, 0xcfc4b2, { x: s * (RX + 0.15), y: 0.13, z: -SEG / 2 }));
-      const mx = s * (PX + MX) / 2;
-      for (let k = 0; k < 3; k++) {
-        const z = -(k + 0.5) * (SEG / 3) + (variant ? 8 : 0);
-        palm(mx, z, 6.0 + ((k * 7 + variant * 3 + (s > 0 ? 1 : 0)) % 4) * 0.6, 0.36, ((k + variant) % 3 - 1) * 0.05, k * 0.7 + s, solid, leaves);
-        solid.push(...bougainvillea(mx + 0.4 * s, z - 7, 0.36, 0.6));
-      }
-      for (let k = 0; k < 3; k++) {
-        const z = -(k + 0.5) * (SEG / 3) - (variant ? 6 : 0);
-        palm(s * 20.4, z, 7.0 + (k % 3) * 0.7, 0.26, s * 0.04, k * 1.3 + variant, solid, leaves, 1.1);
-      }
-      solid.push(...lampParts(mx, -(variant ? 3 : 33), 0.36));
-      if (variant === 1) solid.push(...busStop(s * 20.9, -26, 0.26, s));
-      for (const hz of [-4, -44]) solid.push(P.box(0.9, 0.7, 6, 0x3f9a3a, { x: s * (RX + 1.0), y: 0.6, z: hz }), P.cyl(0.45, 0.45, 6, 12, 0x4aa844, { x: s * (RX + 1.0), y: 0.95, z: hz, rx: Math.PI / 2 }));
-    }
-    return { solid: merge(solid), leaves: merge(leaves) };
-  };
-  const a = mk(0), b = mk(1);
-  GEO.segVC = [a.solid, b.solid]; GEO.segLeaves = [a.leaves, b.leaves];
-  // elevated metro viaduct on the left side of the road
-  const vx = -27, vy = 11;
-  GEO.viaduct = merge([
-    P.box(8.6, 1.2, SEG, 0xe9e2d4, { x: vx, y: vy, z: -SEG / 2 }),
-    P.box(8.9, 0.45, SEG, 0x1d9bf0, { x: vx, y: vy - 0.75, z: -SEG / 2 }),
-    P.box(0.35, 1.0, SEG, 0xd6cdbb, { x: vx - 4.3, y: vy + 1.05, z: -SEG / 2 }), P.box(0.35, 1.0, SEG, 0xd6cdbb, { x: vx + 4.3, y: vy + 1.05, z: -SEG / 2 }),
-    ...[-15, -45].flatMap((z) => [P.cyl(0.95, 1.1, vy, 20, 0xe2dacb, { x: vx, y: vy / 2, z }), P.box(6.6, 1.1, 2.4, 0xe2dacb, { x: vx, y: vy - 1.0, z })]),
-    ...[-2.6, -1.2, 1.2, 2.6].map((dx) => P.box(0.1, 0.12, SEG, 0x7b818c, { x: vx + dx, y: vy + 0.66, z: -SEG / 2 }))
+  // 3 playable tracks centered at x = -2.6, 0, +2.6 (matching DIM.LANE = 2.6)
+  GEO.segTrack = planeXZ(8.8, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
+  // paved Riyadh sidewalk & building courtyard apron flanking both sides tightly
+  const sw = 18.0;
+  GEO.segWalk = merge([
+    planeXZ(sw, SEG, PX + 0.15 + sw / 2, 0.36, -SEG / 2, sw / 4, SEG / 4),
+    planeXZ(sw, SEG, -PX - 0.15 - sw / 2, 0.36, -SEG / 2, sw / 4, SEG / 4)
   ]);
+  // kept defined for backward compatibility
+  GEO.segRoad = planeXZ(0.1, 0.1, 0, -2, 0, 1, 1);
+  GEO.segMedian = planeXZ(0.1, 0.1, 0, -2, 0, 1, 1);
+
+  const mk = (variant) => {
+    const solid = [], leaves = [], glow = [];
+    // 3D raised twin steel rails & timber sleepers on all 3 tracks
+    for (const lx of [-2.6, 0, 2.6]) {
+      for (const r of [-0.72, 0.72]) {
+        solid.push(
+          P.box(0.12, 0.16, SEG, 0x56606e, { x: lx + r, y: 0.1, z: -SEG / 2 }),
+          P.box(0.15, 0.055, SEG, 0xeef4fa, { x: lx + r, y: 0.2, z: -SEG / 2 })
+        );
+      }
+      for (let k = 0; k < 30; k++) {
+        const sz = -(k + 0.5) * 2.0;
+        solid.push(P.box(2.18, 0.08, 0.24, k % 2 ? 0x6f4328 : 0x7c4c2f, { x: lx, y: 0.045, z: sz }));
+      }
+      // continuous overhead catenary contact wire + messenger wire
+      solid.push(
+        P.box(0.045, 0.045, SEG, 0x222834, { x: lx, y: 7.72, z: -SEG / 2 }),
+        P.box(0.035, 0.035, SEG, 0x36404f, { x: lx, y: 8.35, z: -SEG / 2 })
+      );
+      for (const dz of [-30, -59.5]) solid.push(P.box(0.028, 0.63, 0.028, 0x3b4454, { x: lx, y: 8.03, z: dz }));
+    }
+    return { solid: merge(solid), leaves: merge(leaves), glow: merge(glow) };
+  };
+  const v0 = mk(0), v1 = mk(1), v2 = mk(2);
+  GEO.segVC = [v0.solid, v1.solid, v2.solid];
+  GEO.segLeaves = [v0.leaves, v1.leaves, v2.leaves];
+  GEO.segGlow = [v0.glow, v1.glow, v2.glow];
+  GEO.viaduct = planeXZ(0.1, 0.1, 0, -2, 0, 1, 1);
 }
 function buildEnvMaterials() {
   MAT.track = new THREE.MeshToonMaterial({ map: TEX.track, gradientMap: TOON_GRAD });
