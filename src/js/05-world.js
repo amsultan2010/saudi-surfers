@@ -73,7 +73,7 @@ function initRenderer(container) {
         vec3 c = mix(hor, mid, smoothstep(0.0, 0.22, y));
         c = mix(c, top, smoothstep(0.18, 0.72, y));
         float d = max(dot(normalize(vP), normalize(sunDir)), 0.0);
-        c += vec3(1.0, 0.94, 0.78) * (pow(d, 700.0) * 1.15 + pow(d, 10.0) * 0.16);
+        c += vec3(1.0, 0.94, 0.78) * (pow(d, 700.0) * 1.15 + pow(d, 9.0) * 0.18);
         gl_FragColor = vec4(c, 1.0);
       }`
   });
@@ -89,7 +89,7 @@ function initRenderer(container) {
   }, false);
   WORLD.clouds = [];
   for (let i = 0; i < 9; i++) {
-    const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, fog: false, depthWrite: false, opacity: 0.78 }));
+    const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, fog: false, depthWrite: false, opacity: 0.84 }));
     c.scale.set(rand(220, 400), rand(75, 120), 1); scene.add(c);
     WORLD.clouds.push({ c, x: rand(-1200, 1200), y: rand(340, 660), d: rand(1600, 2300) });
   }
