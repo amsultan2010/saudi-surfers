@@ -283,6 +283,20 @@ function freightDetailGeo(L, y0, top, F) {
   }
   return merge(u);
 }
+
+function freightCratesGeo(L, top) {
+  const parts = [];
+  // Two neat rows of chunky Riyadh date crates sitting flush at y = top + 0.04
+  for (let i = 0; i < 6; i++) {
+    const cz = -1.25 - i * 2.1;
+    for (const sx of [-0.52, 0.52]) {
+      const b = new THREE.BoxGeometry(0.96, 0.88, 1.92);
+      xf(b, { x: sx, y: top - 0.36 + ((i + (sx > 0 ? 1 : 0)) % 2) * 0.04, z: cz, ry: ((i % 3) - 1) * 0.025 });
+      parts.push(b);
+    }
+  }
+  return merge(parts);
+}
 function buildSharedGeos() {
   const L = DIM.CAR_L, y0 = 0.45, top = 3.1;
   const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
