@@ -830,6 +830,14 @@ function lmMOI() {
     P.box(66, 1.4, 66, 0xfaf5ea, { y: 12.6 })
   );
 
+  // 4 sculpted outward-flaring sandstone corner buttresses climbing the inverted pyramid edges
+  for (let k = 0; k < 4; k++) {
+    const a = Math.PI / 4 + k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+    const p0 = new THREE.Vector3(ca * (rBot + 1.5), baseY, sa * (rBot + 1.5));
+    const p1 = new THREE.Vector3(ca * (rTop + 1.8), baseY + H, sa * (rTop + 1.8));
+    parts.push(strutBetween(p0, p1, 3.2, 2.6, 8, 0xf5efe2));
+  }
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.position.y = DIM.STREET;
   g.userData = { ar: 'وزارة الداخلية', en: 'Ministry of Interior', short: 'Ministry of Interior', x: -105, color: '#8f4fa3', near: true };
