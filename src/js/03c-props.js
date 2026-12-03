@@ -236,6 +236,25 @@ function cafeSet(x, z, y0, seed, solid) {
   }
   solid.push(P.cone(1.18, 0.46, 8, col, { x, y: y0 + 2.48, z }));
 }
+function qahwaCart(x, z, y0, side, solid, glow) {
+  const f = -side;
+  const wood = 0x9b5a2e, darkW = 0x69391b, gold = 0xebb02e;
+  // wheeled wooden cart body
+  solid.push(
+    P.box(1.15, 0.88, 2.0, wood, { x, y: y0 + 0.72, z }),
+    P.box(1.26, 0.1, 2.12, 0xf2e4cc, { x, y: y0 + 1.18, z }),
+    P.box(1.18, 0.14, 2.02, 0xc8262e, { x, y: y0 + 0.94, z }),
+    // spoked wooden wheels
+    P.tor(0.32, 0.05, 6, 14, TAU, darkW, { x: x + f * 0.62, y: y0 + 0.34, z: z - 0.58, ry: Math.PI / 2 }),
+    P.tor(0.32, 0.05, 6, 14, TAU, darkW, { x: x + f * 0.62, y: y0 + 0.34, z: z + 0.58, ry: Math.PI / 2 }),
+    // golden dallah + tea samovar on counter
+    P.cyl(0.08, 0.13, 0.38, 10, gold, { x: x + f * 0.15, y: y0 + 1.42, z: z - 0.35 }),
+    P.cone(0.09, 0.16, 10, gold, { x: x + f * 0.15, y: y0 + 1.68, z: z - 0.35 }),
+    P.cyl(0.14, 0.16, 0.46, 10, 0xd4d9e0, { x: x + f * 0.1, y: y0 + 1.46, z: z + 0.35 }),
+    // 4 canopy posts + striped Najdi roof
+    ...[-0.92, 0.92].flatMap((dz) => [-0.52, 0.52].map((dx) => P.cyl(0.03, 0.03, 1.35, 6, gold, { x: x + dx, y: y0 + 1.85, z: z + dz })))
+  );
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
