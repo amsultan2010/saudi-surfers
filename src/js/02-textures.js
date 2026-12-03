@@ -786,13 +786,24 @@ function signTex(i) {
   }, false);
 }
 function bridgeTex(ar, en) {
-  return canvasTex(1024, 128, (g, W, H) => {
-    g.fillStyle = '#f2b06a'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#c66a2c';
-    for (let x = 0; x < W; x += 28) { g.beginPath(); g.moveTo(x, H * 0.24); g.lineTo(x + 14, 4); g.lineTo(x + 28, H * 0.24); g.fill(); }
-    g.fillStyle = '#0d8a4a'; roundRect(g, W * 0.28, H * 0.32, W * 0.44, H * 0.58, 12); g.fill();
-    g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke();
-    textBlock(g, ar + '  ·  ' + en.toUpperCase(), W * 0.5, H * 0.62, `40px ${EN_FONT}`, '#fff');
+  return canvasTex(1024, 256, (g, W, H) => {
+    // Warm Najdi limestone archway fascia
+    g.fillStyle = fillLinearGrad(g, 0, 0, 0, H, [[0, '#f5c78a'], [0.7, '#e6ae6c'], [1, '#c98845']]);
+    g.fillRect(0, 0, W, H);
+    noise(g, W, H, 1200, ['rgba(255,255,255,.1)', 'rgba(90,45,15,.08)'], 0.5, 2, 5);
+    // Najdi triangular parapet frieze along top
+    g.fillStyle = '#a85a28';
+    for (let x = 0; x < W; x += 36) {
+      g.beginPath(); g.moveTo(x, H * 0.24); g.lineTo(x + 18, 8); g.lineTo(x + 36, H * 0.24); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#fff3db'; g.fillRect(0, H * 0.24, W, 6);
+    g.fillStyle = '#8c4820'; g.fillRect(0, H - 14, W, 14);
+    // Centered Saudi emerald & gold archway sign plaque
+    g.fillStyle = '#0b8546'; roundRect(g, W * 0.20, H * 0.32, W * 0.60, H * 0.56, 20); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.stroke();
+    g.strokeStyle = '#ffd24c'; g.lineWidth = 3; roundRect(g, W * 0.212, H * 0.36, W * 0.576, H * 0.48, 14); g.stroke();
+    textBlock(g, ar, W * 0.5, H * 0.51, `bold 64px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,30,15,.4)', 6);
+    textBlock(g, en.toUpperCase(), W * 0.5, H * 0.74, `bold 36px ${EN_FONT}`, '#ffe366', 'center', 'rgba(0,30,15,.4)', 4);
   }, false);
 }
 
