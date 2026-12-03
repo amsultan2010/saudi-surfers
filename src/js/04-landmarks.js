@@ -76,6 +76,50 @@ function glowMat(color, k = 1) {
 }
 function flatGeo(g) { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); return g; }
 
+/* ---------- crisp local procedural landmark facade textures ---------- */
+function getKingdomTex() {
+  return lmTex('kingdom', 512, 1024, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0.0, '#eef7ff');
+    gr.addColorStop(0.18, '#a8d8f8');
+    gr.addColorStop(0.42, '#62afe6');
+    gr.addColorStop(0.60, '#cbe5f7');
+    gr.addColorStop(0.80, '#4d92cc');
+    gr.addColorStop(1.0, '#2e5d8f');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // curved cylindrical highlight down center, deeper cobalt at flanks
+    const gx = g.createLinearGradient(0, 0, W, 0);
+    gx.addColorStop(0, 'rgba(18,44,82,0.42)');
+    gx.addColorStop(0.28, 'rgba(255,255,255,0.08)');
+    gx.addColorStop(0.50, 'rgba(255,255,255,0.42)');
+    gx.addColorStop(0.72, 'rgba(255,255,255,0.08)');
+    gx.addColorStop(1, 'rgba(18,44,82,0.42)');
+    g.fillStyle = gx; g.fillRect(0, 0, W, H);
+    // stylized Subway Surfers diagonal sunlit sky reflection ribbons
+    g.fillStyle = 'rgba(255,252,240,0.28)';
+    for (const y0 of [H * 0.14, H * 0.50, H * 0.78]) {
+      g.beginPath(); g.moveTo(0, y0 + 120); g.lineTo(W, y0 - 80); g.lineTo(W, y0 - 10); g.lineTo(0, y0 + 190); g.closePath(); g.fill();
+    }
+    // crisp floor-by-floor spandrel & vision-glass banding
+    for (let y = 0; y < H; y += 10) {
+      g.fillStyle = 'rgba(18,46,84,0.34)'; g.fillRect(0, y, W, 3);
+      g.fillStyle = 'rgba(240,250,255,0.42)'; g.fillRect(0, y + 3, W, 1.5);
+    }
+    // crisp vertical aluminum curtain-wall mullions
+    for (let x = 0; x < W; x += 12) {
+      g.fillStyle = x % 48 === 0 ? 'rgba(235,248,255,0.55)' : 'rgba(220,240,255,0.26)';
+      g.fillRect(x, 0, x % 48 === 0 ? 2 : 1, H);
+    }
+    // twin mechanical floor louver bands (real Kingdom Centre sky-lobby bands)
+    for (const my of [H * 0.35, H * 0.65]) {
+      g.fillStyle = '#254266'; g.fillRect(0, my - 10, W, 20);
+      g.fillStyle = '#d4ecff'; g.fillRect(0, my - 11, W, 2); g.fillRect(0, my + 10, W, 2);
+      g.fillStyle = 'rgba(130,210,255,0.35)';
+      for (let ly = my - 7; ly < my + 9; ly += 4) g.fillRect(0, ly, W, 1.5);
+    }
+  });
+}
+
 function lmKingdom() {
   const g = new THREE.Group();
   const H = 302, W = 31, top = 24.5, inn = 20.5, h0 = 0.705 * H, DEP = 15;
