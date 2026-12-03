@@ -1103,6 +1103,15 @@ function lmKAFDStation() {
       glow.push(tint(acc, 0xffe078));
     }
   }
+  // Stepped travertine concourse deck & glazed station entry facade
+  shell.push(
+    P.box(44, 2.2, 88, 0xeae2d2, { y: 1.1, z: -41 }),
+    P.box(46, 0.8, 90, 0xfaf7f0, { y: 2.4, z: -41 }),
+    P.box(28, 7.5, 4, 0x3984c4, { y: 6.0, z: 1.5 }),
+    P.box(32, 1.2, 6, 0xffffff, { y: 10.2, z: 2.2 })
+  );
+  glow.push(P.box(44, 0.55, 86, 0x4ef4ff, { y: 2.9, z: -41 }));
+
   g.add(new THREE.Mesh(merge(shell), lmArchMat()));
   g.add(new THREE.Mesh(merge(glass), lmMetalMat('kafdStationGlass', 0xffffff, { vertexColors: true, shininess: 110, specular: 0xffffff, emissive: 0x2266aa, emissiveIntensity: 0.28 })));
   g.add(new THREE.Mesh(merge(glow), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
