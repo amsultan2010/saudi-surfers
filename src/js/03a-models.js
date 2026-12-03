@@ -230,6 +230,25 @@ function freightDetailGeo(L, y0, top, F) {
     }
   }
 
+  // Stylized 3D recessed cargo fill rising flush to ~3.26-3.36 for natural roof-running!
+  if (F.cargo === 'gravel') {
+    // Faceted basalt/coal/stone mound filling the terracotta hopper (Screenshot 1!)
+    const cols = [0x2a2d36, 0x3a3f4b, 0x4c5261, 0x22252d, 0x5c6270];
+    // Continuous base mound
+    u.push(P.box(2.08, 0.62, L - 0.55, 0x313540, { y: top - 0.32, z: -L / 2 }));
+    u.push(P.box(1.56, 0.22, L - 1.1, 0x3b404d, { y: top - 0.04, z: -L / 2 }));
+    // Sculpted faceted rock/coal boulders along the mound crest
+    for (let i = 0; i < 24; i++) {
+      const t = (i + 0.5) / 24;
+      const cz = -0.65 - t * (L - 1.3);
+      const cx = Math.sin(i * 2.3) * 0.46;
+      const rw = 0.56 + (i % 3) * 0.16, rh = 0.26 + (i % 2) * 0.10, rd = 0.68 + ((i * 7) % 3) * 0.16;
+      u.push(P.box(rw, rh, rd, cols[i % cols.length], {
+        x: cx, y: top - 0.08 + (i % 3) * 0.045, z: cz,
+        rx: ((i % 5) - 2) * 0.08, ry: (i * 0.6) % 1.2, rz: ((i % 3) - 1) * 0.10
+      }));
+    }
+  }
   return merge(u);
 }
 function buildSharedGeos() {
