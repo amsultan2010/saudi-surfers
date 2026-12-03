@@ -26,18 +26,27 @@ function initRenderer(container) {
   const sc = sunLight.shadow.camera; sc.left = -22; sc.right = 22; sc.top = 38; sc.bottom = -18; sc.near = 1; sc.far = 190;
   const sm = matchMedia('(pointer: coarse)').matches ? 1024 : 2048; sunLight.shadow.mapSize.set(sm, sm); sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.025;
   scene.add(sunLight); scene.add(sunLight.target);
+
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(SKY.top) }, hor: { value: new THREE.Color(SKY.hor) }, sunDir: { value: ENV.sunDir } },
+    uniforms: {
+      top: { value: new THREE.Color(SKY.top) },
+      mid: { value: new THREE.Color(SKY.mid) },
+      hor: { value: new THREE.Color(SKY.hor) },
+      sunDir: { value: ENV.sunDir }
+    },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; varying vec3 vP;
-      void main(){ float y = vP.y; vec3 c = mix(hor, top, pow(clamp(y * 1.5, 0.0, 1.0), 0.6));
+    fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunDir; varying vec3 vP;
+      void main(){
+        float y = clamp(vP.y, 0.0, 1.0);
+        vec3 c = mix(hor, mid, smoothstep(0.0, 0.22, y));
+        c = mix(c, top, smoothstep(0.18, 0.72, y));
         float d = max(dot(normalize(vP), normalize(sunDir)), 0.0);
-        c += vec3(1.0, 0.85, 0.62) * (pow(d, 900.0) * 1.0 + pow(d, 8.0) * 0.12);
-        c = mix(c, vec3(0.86, 0.77, 0.64), clamp(1.0 - y * 9.0, 0.0, 1.0) * 0.55);
-        gl_FragColor = vec4(c, 1.0); }`
+        c += vec3(1.0, 0.94, 0.78) * (pow(d, 700.0) * 1.15 + pow(d, 10.0) * 0.16);
+        gl_FragColor = vec4(c, 1.0);
+      }`
   });
-  sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 48, 24), skyMat); sky.renderOrder = -1; scene.add(sky);
+  sky = new THREE.Mesh(new THREE.SphereGeometry(2800, 48, 24), skyMat); sky.renderOrder = -1; scene.add(sky);
   const cloudTex = canvasTex(256, 128, (g) => {
     for (let i = 0; i < 9; i++) { const x = 40 + i * 22 + Math.random() * 10, y = 70 + Math.sin(i) * 12, r = 26 + Math.random() * 20;
       const gr = g.createRadialGradient(x, y, 2, x, y, r); gr.addColorStop(0, 'rgba(255,250,242,1)'); gr.addColorStop(0.7, 'rgba(255,246,232,.85)'); gr.addColorStop(1, 'rgba(255,240,225,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
