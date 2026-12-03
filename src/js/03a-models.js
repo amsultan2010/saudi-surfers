@@ -359,6 +359,16 @@ function hoverboardTrimGeo(boardId) {
       P.box(0.045, 0.05, 1.08, 0xf5c542, { x: -0.295, y: 0.045 }),
       P.box(0.045, 0.05, 1.08, 0xf5c542, { x: 0.295, y: 0.045 })
     );
+  } else {
+    // Riyadh Metro: aerodynamic side intake nacelles + cyan light rails + carbon stabilizer fin
+    u.push(
+      P.cap(0.055, 0.92, 0x1b2436, { x: -0.30, y: 0.04, z: 0.06, rx: Math.PI / 2 }, 10),
+      P.cap(0.055, 0.92, 0x1b2436, { x: 0.30, y: 0.04, z: 0.06, rx: Math.PI / 2 }, 10),
+      P.box(0.035, 0.025, 1.08, 0x38bdf8, { x: -0.32, y: 0.055 }),
+      P.box(0.035, 0.025, 1.08, 0x38bdf8, { x: 0.32, y: 0.055 }),
+      P.rbox(0.46, 0.055, 0.14, 0.025, 0x0ea5e9, { y: 0.04, z: -0.74 }),
+      P.box(0.05, 0.12, 0.32, 0x0ea5e9, { y: -0.02, z: 0.56 })
+    );
   }
   return merge(u);
 }
