@@ -548,8 +548,19 @@ function makeCrate(w = 1.0, h = 1.0, d = 1.0) {
 
 function makeBarrier(type) {
   const g = new THREE.Group();
-  if (type === 'low') { g.add(new THREE.Mesh(GEO.lowFrame, MAT.toon)); g.add(new THREE.Mesh(GEO.lowBoard, MAT.lowBoard)); }
-  else { g.add(new THREE.Mesh(GEO.highFrame, MAT.toon)); g.add(new THREE.Mesh(GEO.highSign, MAT.duck)); g.add(new THREE.Mesh(GEO.highBar, MAT.stripeYK)); }
+  if (type === 'low') {
+    g.add(new THREE.Mesh(GEO.lowFrame, MAT.toon));
+    g.add(new THREE.Mesh(GEO.lowBeacons, MAT.beacon));
+    g.add(new THREE.Mesh(GEO.lowBoard, MAT.lowBoard));
+    g.add(new THREE.Mesh(GEO.lowCrates, MAT.crate));
+  } else if (type === 'crate') {
+    g.add(makeCrate(2.1, 1.0, 0.95));
+  } else {
+    g.add(new THREE.Mesh(GEO.highFrame, MAT.toon));
+    g.add(new THREE.Mesh(GEO.highLamps, MAT.taillight));
+    g.add(new THREE.Mesh(GEO.highSign, MAT.duck));
+    g.add(new THREE.Mesh(GEO.highBar, MAT.stripeYK));
+  }
   return g;
 }
 
