@@ -155,6 +155,23 @@ function railSignal(x, z, y0, aspect, solid, glow) {
     P.sph(0.1, gCol, { x, y: hy - 0.28, z: z - 0.22, sz: 0.6 }, 8, 6)
   );
 }
+function heritageLamp(x, z, y0, side, solid, glow) {
+  const f = -side;
+  const iron = 0x262e3a, gold = 0xdba33a;
+  solid.push(
+    P.cyl(0.18, 0.26, 0.55, 10, iron, { x, y: y0 + 0.28, z }),
+    P.cyl(0.07, 0.1, 4.7, 10, iron, { x, y: y0 + 2.85, z }),
+    P.cyl(0.12, 0.12, 0.14, 10, gold, { x, y: y0 + 1.15, z }),
+    P.cyl(0.11, 0.11, 0.12, 10, gold, { x, y: y0 + 5.15, z }),
+    // curved decorative arm reaching slightly toward sidewalk/track
+    P.box(0.85, 0.08, 0.08, iron, { x: x + f * 0.4, y: y0 + 5.2, z, rz: f * 0.14 }),
+    P.tor(0.28, 0.03, 6, 12, Math.PI, gold, { x: x + f * 0.24, y: y0 + 4.92, z, rz: f > 0 ? 0 : Math.PI }),
+    // lantern cap & base
+    P.cone(0.24, 0.26, 6, iron, { x: x + f * 0.78, y: y0 + 5.18, z }),
+    P.cyl(0.14, 0.1, 0.1, 6, iron, { x: x + f * 0.78, y: y0 + 4.64, z })
+  );
+  glow.push(P.cyl(0.15, 0.12, 0.36, 6, 0xfff0a6, { x: x + f * 0.78, y: y0 + 4.88, z }));
+}
 
 function buildSegmentGeos() {
   GEO.segTrack = planeXZ(8.6, SEG, 0, 0.02, -SEG / 2, 1, SEG / 10);
