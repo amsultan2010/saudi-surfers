@@ -243,7 +243,8 @@ function buildWorld() {
   const tMajd = lmMajdoul(); tMajd.position.set(-108, DIM.STREET, 570); tMajd.rotation.y = Math.PI + 0.35; disableFog(tMajd); scene.add(tMajd);
   WORLD.titleSkyline = [tFais, tMajd];
 
-  WORLD.kafdStation = lmKAFDStation(); WORLD.kafdStation.visible = false; scene.add(WORLD.kafdStation);
+  WORLD.kafdStation = lmKAFDStation(); WORLD.kafdStation.visible = false; disableFog(WORLD.kafdStation); scene.add(WORLD.kafdStation);
+  initParticles();
 }
 function shuffleInPlace(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
 
