@@ -1095,131 +1095,196 @@ function makeRunner(outfitId = 'thobe') {
 }
 
 function makeGuard() {
-  // Upgraded Saudi Police Officer: crisp olive-navy uniform, gold epaulettes, chest badge,
-  // shoulder radio mic, peaked cap with emblem, heavy duty belt, expressive mustache/brows, sturdy boots
-  const skin = 0xb87f54, shirt = 0x5c6d4a, shirtDk = 0x455336, pants = 0x2c362c;
-  const capCol = 0x263228, em = 0x0e7c3e, gold = 0xebb928, goldHi = 0xffe27a, blk = 0x15171e;
+  // High-poly Saudi Police Officer: sculpted strong-jaw face, glossy aviator sunglasses, peaked cap with crest,
+  // tailored olive-navy jacket, gold epaulettes w/ stars, chest shield badge, coiled radio mic, utility belt & combat boots
+  const CM = charMats();
+  const skin = 0xb98055, shirt = 0x5c6e4a, shirtDk = 0x435235, shirtLt = 0x6f825b, pants = 0x2a352b;
+  const capCol = 0x243127, em = 0x0e7c3e, gold = 0xebb928, goldHi = 0xffe482, blk = 0x151820, metal = 0xb8c2d0;
+
+  // Curved peaked cap visor shape (extruded + angled forward toward -Z)
+  const capVisorShape = new THREE.Shape();
+  capVisorShape.moveTo(-0.24, 0);
+  capVisorShape.bezierCurveTo(-0.25, 0.14, -0.15, 0.26, 0, 0.275);
+  capVisorShape.bezierCurveTo(0.15, 0.26, 0.25, 0.14, 0.24, 0);
+  capVisorShape.quadraticCurveTo(0, -0.05, -0.24, 0);
+
+  // Teardrop aviator sunglass lens shape
+  const lensShape = (side) => {
+    const s = new THREE.Shape();
+    s.moveTo(0, 0.048);
+    s.bezierCurveTo(side * 0.068, 0.052, side * 0.095, 0.015, side * 0.082, -0.036);
+    s.bezierCurveTo(side * 0.064, -0.072, side * 0.012, -0.072, -side * 0.025, -0.046);
+    s.bezierCurveTo(-side * 0.062, -0.020, -side * 0.058, 0.042, 0, 0.048);
+    return s;
+  };
+
+  // Helical coiled radio mic wire from shoulder mic down left side to hip radio
+  const coilPts = [];
+  for (let i = 0; i <= 26; i++) {
+    const u = i / 26;
+    const a = u * TAU * 6.5;
+    const cx = lerp(-0.265, -0.335, u) + Math.cos(a) * 0.014;
+    const cy = lerp(0.535, 0.06, u);
+    const cz = lerp(-0.205, 0.06, smooth(u)) + Math.sin(a) * 0.014;
+    coilPts.push([cx, cy, cz]);
+  }
+
+  const bootSole = roundedRectShape(0.25, 0.45, 0.10);
+
   const rig = buildRig({
     hipY: 1.0, pants, pantsLow: pants, skin, sleeve: shirt, lowerArm: shirt, cuff: shirtDk,
-    legX: 0.155, legR: 0.125, thLen: 0.43, shLen: 0.42,
-    shX: 0.43, shY: 0.54, armR: 0.105, upLen: 0.31, loLen: 0.29, neckY: 0.65,
+    legX: 0.155, legR: 0.126, thLen: 0.43, shLen: 0.42,
+    shX: 0.43, shY: 0.54, armR: 0.106, upLen: 0.31, loLen: 0.29, neckY: 0.65,
     armUpperExtra: (side) => [
-      // Saudi police emerald-and-gold sleeve shield patch + rank chevrons
-      P.box(0.024, 0.095, 0.08, em, { x: side * 0.102, y: -0.07 }),
-      P.box(0.028, 0.055, 0.048, gold, { x: side * 0.104, y: -0.07 }),
-      P.box(0.024, 0.016, 0.068, gold, { x: side * 0.10, y: -0.155 }),
-      P.box(0.024, 0.016, 0.068, gold, { x: side * 0.10, y: -0.18 })
+      // Sculpted Saudi police emerald-and-gold sleeve shield patch + metallic rank chevrons
+      P.rbox(0.028, 0.104, 0.088, 0.022, em, { x: side * 0.106, y: -0.072 }, 0.008, 2),
+      P.rbox(0.032, 0.062, 0.054, 0.012, gold, { x: side * 0.109, y: -0.072 }, 0.005, 2),
+      P.rbox(0.028, 0.018, 0.076, 0.005, gold, { x: side * 0.104, y: -0.155 }, 0.004, 2),
+      P.rbox(0.028, 0.018, 0.076, 0.005, gold, { x: side * 0.104, y: -0.182 }, 0.004, 2)
+    ],
+    armLowerExtra: (side, y) => [
+      // Tailored police uniform buttoned cuff
+      P.cyl(0.084, 0.088, 0.068, 24, shirtDk, { y: y + 0.04 }),
+      P.sph(0.013, gold, { x: side * 0.088, y: y + 0.038 }, 8, 6)
+    ],
+    legLowerExtra: (side, y) => [
+      // Bloused trouser hem tucked crisply into combat boot collar
+      P.tor(0.118, 0.026, 10, 26, TAU, 0x222c23, { y: y + 0.118, rx: Math.PI / 2 })
     ],
     foot: (y) => [
-      // Sturdy polished tactical combat boots (sole flush at y - 0.11 -> ground y = 0)
-      lathe([[0, 0.0], [0.122, 0.0], [0.132, 0.11], [0, 0.12]], blk, { y: y - 0.01 }),
-      P.tor(0.128, 0.02, 8, 22, TAU, 0x252834, { y: y + 0.095, rx: Math.PI / 2 }),
-      P.sph(0.122, blk, { y: y - 0.042, z: -0.08, sx: 1.02, sy: 0.68, sz: 1.82 }, 20, 14),
-      // Reinforced glossy toe cap
-      P.sph(0.098, 0x1f232e, { y: y - 0.05, z: -0.20, sx: 0.96, sy: 0.56, sz: 0.95 }, 16, 12),
-      // Chunky gripped boot outsole
-      P.cyl(0.138, 0.142, 0.04, 26, 0x0a0b0e, { y: y - 0.09, z: -0.075, sz: 1.78, sx: 0.96 }),
-      ...[0, 1, 2].map((k) => P.box(0.105, 0.013, 0.014, 0x45495a, { y: y + 0.015 - k * 0.024, z: -0.175 + k * 0.032 }))
+      // High-poly laced tactical combat boots (sole bottom flush at y - 0.11 -> ground y = 0)
+      sculptLathe([[0, 0.0], [0.120, 0.0], [0.126, 0.05], [0.132, 0.115], [0, 0.122]], blk, { y: y - 0.01 }, 28),
+      P.tor(0.128, 0.022, 10, 26, TAU, 0x262a36, { y: y + 0.098, rx: Math.PI / 2 }),
+      P.sph(0.124, blk, { y: y - 0.040, z: -0.078, sx: 1.00, sy: 0.68, sz: 1.84 }, 24, 16),
+      // Reinforced sculpted glossy toe-cap & ankle heel counter
+      P.sph(0.102, 0x222734, { y: y - 0.048, z: -0.200, sx: 0.96, sy: 0.56, sz: 0.96 }, 20, 14),
+      P.sph(0.112, 0x1c202b, { y: y - 0.042, z: 0.065, sx: 0.98, sy: 0.66, sz: 0.85 }, 16, 12),
+      // Sculpted combat laces & metallic speed-hooks
+      ...[0, 1, 2, 3].flatMap((k) => {
+        const ly = y + 0.045 - k * 0.024, lz = -0.104 - k * 0.022;
+        return [
+          tubeCurve([[-0.050, ly, lz], [0, ly + 0.010, lz - 0.012], [0.050, ly, lz]], 0.0085, 0x3b404e, null, 10, 6, false, true),
+          P.sph(0.008, metal, { x: -0.056, y: ly, z: lz + 0.004 }, 6, 4),
+          P.sph(0.008, metal, { x: 0.056, y: ly, z: lz + 0.004 }, 6, 4)
+        ];
+      }),
+      // Chunky lugged tactical rubber outsole with raised heel block
+      P.extrude(bootSole, 0.036, 0.010, 0x0b0c10, { y: y - 0.092, z: -0.074, rx: Math.PI / 2 }, 2, 10),
+      P.rbox(0.22, 0.020, 0.14, 0.03, 0x07080a, { y: y - 0.100, z: 0.065 }, 0.004, 2)
     ],
     hipParts: [
-      lathe([[0, 0.12], [0.34, 0.12], [0.355, 0.0], [0.315, -0.13], [0, -0.13]], pants, { sz: 0.82 }),
-      // Heavy black tactical duty belt + gleaming gold buckle
-      P.cyl(0.355, 0.355, 0.105, 40, blk, { y: 0.12, sz: 0.84 }),
-      P.box(0.125, 0.088, 0.034, gold, { y: 0.12, z: -0.302 }),
-      P.box(0.072, 0.048, 0.038, blk, { y: 0.12, z: -0.308 }),
-      P.box(0.024, 0.06, 0.042, goldHi, { x: -0.01, y: 0.12, z: -0.31 }),
-      // Right hip holster + tactical flap
-      P.box(0.135, 0.25, 0.165, blk, { x: 0.345, y: -0.03, z: 0.03 }),
-      P.box(0.145, 0.065, 0.175, 0x242834, { x: 0.345, y: 0.085, z: 0.03 }),
-      P.sph(0.016, gold, { x: 0.415, y: 0.07, z: 0.03 }, 8, 6),
-      // Left hip radio pack with tall whip antenna + rear handcuff pouch
-      P.box(0.105, 0.15, 0.095, blk, { x: -0.325, y: 0.06, z: 0.08 }),
-      P.cyl(0.008, 0.01, 0.24, 6, 0x252834, { x: -0.34, y: 0.24, z: 0.08, rz: 0.08 }),
-      P.box(0.12, 0.11, 0.075, blk, { x: 0.13, y: 0.06, z: 0.29 }),
-      P.box(0.11, 0.10, 0.07, 0x232632, { x: -0.14, y: 0.06, z: 0.29 })
+      sculptLathe([[0, 0.13], [0.342, 0.13], [0.358, 0.0], [0.318, -0.14], [0, -0.14]], pants, { sz: 0.83 }, 44),
+      // Heavy black leather duty belt with stitched edge, belt keepers & gleaming gold buckle
+      P.cyl(0.358, 0.358, 0.108, 44, blk, { y: 0.12, sz: 0.85 }),
+      ...[-0.24, -0.11, 0.11, 0.24].map((kx) => P.rbox(0.030, 0.118, 0.036, 0.006, 0x252a36, { x: kx, y: 0.12, z: -0.295 }, 0.004, 2)),
+      P.rbox(0.132, 0.094, 0.038, 0.016, gold, { y: 0.12, z: -0.308 }, 0.008, 2),
+      P.rbox(0.074, 0.050, 0.044, 0.008, blk, { y: 0.12, z: -0.314 }, 0.004, 2),
+      P.rbox(0.026, 0.064, 0.046, 0.006, goldHi, { x: -0.01, y: 0.12, z: -0.316 }, 0.004, 2),
+      // Right hip contoured tactical holster + thumb-break flap & brass snap
+      P.rbox(0.142, 0.26, 0.172, 0.035, blk, { x: 0.348, y: -0.03, z: 0.03 }, 0.014, 2),
+      P.rbox(0.154, 0.072, 0.184, 0.020, 0x252936, { x: 0.348, y: 0.088, z: 0.03 }, 0.010, 2),
+      P.sph(0.017, gold, { x: 0.422, y: 0.072, z: 0.03 }, 10, 8),
+      // Left hip tactical radio transceiver with knobs & tall whip antenna + rear utility pouches
+      P.rbox(0.112, 0.165, 0.102, 0.022, blk, { x: -0.328, y: 0.06, z: 0.08 }, 0.010, 2),
+      P.cyl(0.018, 0.018, 0.026, 12, 0x3b404e, { x: -0.315, y: 0.155, z: 0.055 }),
+      P.cyl(0.007, 0.011, 0.27, 10, 0x252936, { x: -0.345, y: 0.27, z: 0.09, rz: 0.08 }),
+      P.rbox(0.128, 0.118, 0.082, 0.022, blk, { x: 0.135, y: 0.06, z: 0.295 }, 0.010, 2),
+      P.rbox(0.118, 0.108, 0.076, 0.020, 0x232734, { x: -0.145, y: 0.06, z: 0.295 }, 0.010, 2),
+      P.sph(0.014, gold, { x: 0.135, y: 0.075, z: 0.338 }, 8, 6),
+      P.sph(0.014, gold, { x: -0.145, y: 0.075, z: 0.338 }, 8, 6)
     ],
     torsoParts: [
-      // Broad authoritative police torso
-      lathe([[0, 0], [0.34, 0], [0.385, 0.22], [0.385, 0.47], [0.34, 0.59], [0.17, 0.69], [0.125, 0.74], [0, 0.74]], shirt, { sz: 0.79 }),
-      P.sph(0.31, shirt, { y: 0.16, z: -0.10, sz: 0.85 }, 28, 20),
-      // Front shirt placket, brass buttons & crisp dark tactical tie
-      P.box(0.042, 0.52, 0.022, shirtDk, { y: 0.36, z: -0.30 }),
-      P.box(0.068, 0.38, 0.028, 0x1b2029, { y: 0.46, z: -0.306 }),
-      P.box(0.072, 0.02, 0.032, gold, { y: 0.41, z: -0.31 }),
-      ...[0.58, 0.48, 0.38, 0.28, 0.18].map((by) => P.sph(0.016, gold, { y: by, z: -0.315 }, 8, 6)),
-      // Twin buttoned chest pockets
-      P.box(0.155, 0.135, 0.026, shirtDk, { x: -0.175, y: 0.43, z: -0.282 }),
-      P.box(0.155, 0.135, 0.026, shirtDk, { x: 0.175, y: 0.43, z: -0.282 }),
-      P.box(0.16, 0.052, 0.032, shirt, { x: -0.175, y: 0.495, z: -0.288 }),
-      P.box(0.16, 0.052, 0.032, shirt, { x: 0.175, y: 0.495, z: -0.288 }),
-      P.sph(0.014, gold, { x: -0.175, y: 0.485, z: -0.306 }, 6, 4),
-      P.sph(0.014, gold, { x: 0.175, y: 0.485, z: -0.306 }, 6, 4),
-      // Gleaming Saudi Police gold shield chest badge (left) & nameplate (right)
-      P.cyl(0.056, 0.056, 0.024, 8, gold, { x: -0.175, y: 0.585, z: -0.292, rx: Math.PI / 2 }),
-      P.sph(0.028, em, { x: -0.175, y: 0.585, z: -0.304, sz: 0.45 }, 10, 8),
-      P.box(0.135, 0.038, 0.022, blk, { x: 0.18, y: 0.565, z: -0.292 }),
-      P.box(0.10, 0.014, 0.026, goldHi, { x: 0.18, y: 0.565, z: -0.296 }),
-      // Gold-bordered emerald shoulder epaulettes with metallic rank stars
-      P.box(0.13, 0.044, 0.23, em, { x: -0.315, y: 0.64 }),
-      P.box(0.13, 0.044, 0.23, em, { x: 0.315, y: 0.64 }),
-      P.box(0.138, 0.014, 0.238, gold, { x: -0.315, y: 0.658 }),
-      P.box(0.138, 0.014, 0.238, gold, { x: 0.315, y: 0.658 }),
-      ...[-0.315, 0.315].flatMap((sx) => [
-        P.sph(0.023, goldHi, { x: sx, y: 0.675, z: -0.05, sy: 0.5 }, 8, 6),
-        P.sph(0.023, goldHi, { x: sx, y: 0.675, z: 0.045, sy: 0.5 }, 8, 6)
+      // Broad authoritative tailored police uniform torso with barrel chest & waist taper
+      sculptLathe(
+        [[0, 0], [0.342, 0], [0.382, 0.18], [0.394, 0.34], [0.386, 0.49], [0.342, 0.60], [0.175, 0.69], [0.128, 0.75], [0, 0.75]],
+        shirt, { sz: 0.80 }, 44,
+        {
+          shade: (x, y, z, c) => {
+            const ao = 1 - Math.exp(-Math.pow((y - 0.06) / 0.10, 2)) * 0.08;
+            c.multiplyScalar(ao);
+          }
+        }
+      ),
+      P.sph(0.315, shirt, { y: 0.17, z: -0.10, sz: 0.86 }, 30, 22),
+      // Crisp shirt front placket, dark tactical tie with Windsor knot, gold tie bar & 5 brass buttons
+      P.rbox(0.048, 0.53, 0.024, 0.008, shirtDk, { y: 0.36, z: -0.304 }, 0.005, 2),
+      P.rbox(0.072, 0.39, 0.030, 0.012, 0x1a1f28, { y: 0.455, z: -0.310 }, 0.006, 2),
+      P.sph(0.042, 0x151922, { y: 0.652, z: -0.258, sx: 1.15, sy: 0.85, sz: 0.72 }, 14, 10),
+      P.rbox(0.078, 0.022, 0.036, 0.006, goldHi, { y: 0.41, z: -0.316 }, 0.004, 2),
+      ...[0.57, 0.475, 0.375, 0.275, 0.175].map((by) => P.sph(0.016, gold, { y: by, z: -0.320, sz: 0.6 }, 10, 8)),
+      // Twin pleated buttoned chest pockets with scalloped flaps
+      ...[-1, 1].flatMap((sx) => [
+        P.rbox(0.160, 0.140, 0.030, 0.018, shirtDk, { x: sx * 0.178, y: 0.428, z: -0.286 }, 0.008, 2),
+        P.box(0.024, 0.125, 0.034, shirtLt, { x: sx * 0.178, y: 0.422, z: -0.289 }),
+        P.rbox(0.168, 0.056, 0.036, 0.012, shirt, { x: sx * 0.178, y: 0.495, z: -0.294 }, 0.008, 2),
+        P.sph(0.0145, gold, { x: sx * 0.178, y: 0.484, z: -0.314 }, 8, 6)
       ]),
-      // Crisp folded collar
-      P.cone(0.075, 0.13, 4, shirt, { x: -0.075, y: 0.69, z: -0.155, rx: -2.4, ry: 0.42 }),
-      P.cone(0.075, 0.13, 4, shirt, { x: 0.075, y: 0.69, z: -0.155, rx: -2.4, ry: -0.42 }),
-      P.tor(0.136, 0.036, 10, 28, TAU, shirt, { y: 0.725, rx: Math.PI / 2 }),
-      // Shoulder radio mic + coiled wire + back tactical stripe
-      P.box(0.075, 0.135, 0.055, blk, { x: -0.265, y: 0.605, z: -0.21 }),
-      P.box(0.042, 0.06, 0.06, 0x3b404e, { x: -0.265, y: 0.61, z: -0.214 }),
-      P.cyl(0.008, 0.008, 0.11, 6, blk, { x: -0.245, y: 0.72, z: -0.21 }),
-      P.tor(0.06, 0.012, 6, 14, Math.PI, blk, { x: -0.295, y: 0.45, z: -0.15, ry: Math.PI / 2 }),
-      // High-visibility gold/emerald back badge bar so chasing guard pops from behind too
-      P.box(0.36, 0.06, 0.022, em, { y: 0.50, z: 0.28 }),
-      P.box(0.30, 0.022, 0.026, gold, { y: 0.50, z: 0.285 })
+      // Detailed Saudi Police sculpted gold shield badge (left chest) & nameplate (right chest)
+      P.cyl(0.060, 0.054, 0.026, 8, gold, { x: -0.178, y: 0.588, z: -0.296, rx: Math.PI / 2 }),
+      P.tor(0.054, 0.010, 8, 20, TAU, goldHi, { x: -0.178, y: 0.588, z: -0.308 }),
+      P.sph(0.030, em, { x: -0.178, y: 0.588, z: -0.310, sz: 0.45 }, 12, 10),
+      P.rbox(0.142, 0.042, 0.024, 0.008, blk, { x: 0.182, y: 0.568, z: -0.296 }, 0.005, 2),
+      P.rbox(0.106, 0.015, 0.028, 0.004, goldHi, { x: 0.182, y: 0.568, z: -0.301 }, 0.003, 2),
+      // Gold-trimmed emerald shoulder epaulettes with dual metallic rank stars & button
+      ...[-1, 1].flatMap((sx) => [
+        P.rbox(0.136, 0.046, 0.238, 0.016, em, { x: sx * 0.318, y: 0.642 }, 0.008, 2),
+        P.rbox(0.144, 0.015, 0.246, 0.008, gold, { x: sx * 0.318, y: 0.662 }, 0.005, 2),
+        P.sph(0.015, goldHi, { x: sx * 0.265, y: 0.674, z: 0 }, 8, 6),
+        P.cyl(0.024, 0.024, 0.014, 5, goldHi, { x: sx * 0.328, y: 0.676, z: -0.052 }),
+        P.cyl(0.024, 0.024, 0.014, 5, goldHi, { x: sx * 0.328, y: 0.676, z: 0.048 })
+      ]),
+      // Structured crisp folded uniform collar lapels
+      P.rbox(0.105, 0.088, 0.034, 0.012, shirtLt, { x: -0.086, y: 0.692, z: -0.175, rx: -0.45, ry: 0.42, rz: -0.32 }, 0.006, 2),
+      P.rbox(0.105, 0.088, 0.034, 0.012, shirtLt, { x: 0.086, y: 0.692, z: -0.175, rx: -0.45, ry: -0.42, rz: 0.32 }, 0.006, 2),
+      P.tor(0.138, 0.038, 12, 32, TAU, shirt, { y: 0.728, rx: Math.PI / 2 }),
+      // Shoulder tactical speaker-mic + coiled helical cable running to hip radio
+      P.rbox(0.078, 0.140, 0.058, 0.018, blk, { x: -0.268, y: 0.606, z: -0.214 }, 0.010, 2),
+      P.rbox(0.046, 0.068, 0.064, 0.008, 0x3b4150, { x: -0.268, y: 0.614, z: -0.218 }, 0.005, 2),
+      P.sph(0.010, 0xef4444, { x: -0.244, y: 0.654, z: -0.244 }, 8, 6),
+      P.cyl(0.007, 0.008, 0.115, 8, blk, { x: -0.246, y: 0.725, z: -0.214 }),
+      tubeCurve(coilPts, 0.010, blk, null, 64, 6),
+      // High-visibility emerald/gold back uniform yoke bar
+      P.rbox(0.38, 0.066, 0.026, 0.012, em, { y: 0.50, z: 0.286 }, 0.006, 2),
+      P.rbox(0.31, 0.024, 0.030, 0.006, gold, { y: 0.50, z: 0.292 }, 0.004, 2)
     ],
     headParts: [
-      P.cyl(0.105, 0.115, 0.14, 20, skin, { y: 0.025 }),
-      P.sph(0.29, skin, { y: 0.24, sy: 1.02 }, 40, 30),
-      P.sph(0.065, skin, { x: -0.288, y: 0.23, sx: 0.55 }, 14, 10),
-      P.sph(0.065, skin, { x: 0.288, y: 0.23, sx: 0.55 }, 14, 10),
-      // Expressive thick furrowed angry eyebrows
-      P.box(0.125, 0.032, 0.032, 0x16100d, { x: -0.105, y: 0.34, z: -0.262, rz: -0.24 }),
-      P.box(0.125, 0.032, 0.032, 0x16100d, { x: 0.105, y: 0.34, z: -0.262, rz: 0.24 }),
-      // Sleek tactical aviator sunglasses with sky-blue reflection glints
-      P.box(0.47, 0.032, 0.035, 0x0c0d12, { y: 0.295, z: -0.258 }),
-      P.sph(0.084, 0x101828, { x: -0.105, y: 0.26, z: -0.26, sz: 0.46 }, 18, 14),
-      P.sph(0.084, 0x101828, { x: 0.105, y: 0.26, z: -0.26, sz: 0.46 }, 18, 14),
-      P.sph(0.024, 0x99ccff, { x: -0.128, y: 0.285, z: -0.296 }, 8, 6),
-      P.sph(0.024, 0x99ccff, { x: 0.082, y: 0.285, z: -0.296 }, 8, 6),
-      P.box(0.022, 0.022, 0.31, 0x0c0d12, { x: -0.28, y: 0.275, z: -0.105 }),
-      P.box(0.022, 0.022, 0.31, 0x0c0d12, { x: 0.28, y: 0.275, z: -0.105 }),
-      // Sculpted nose + bold thick stylized mustache & neatly trimmed beard
-      P.sph(0.052, 0xa86f46, { y: 0.195, z: -0.29, sy: 1.2 }, 14, 12),
-      P.sph(0.068, 0x17110e, { x: -0.052, y: 0.145, z: -0.275, sx: 1.35, sy: 0.48, sz: 0.55, rz: 0.18 }, 14, 10),
-      P.sph(0.068, 0x17110e, { x: 0.052, y: 0.145, z: -0.275, sx: 1.35, sy: 0.48, sz: 0.55, rz: -0.18 }, 14, 10),
-      P.sph(0.205, 0x17110e, { y: 0.068, z: -0.105, sy: 0.58, sz: 0.86 }, 24, 16),
-      // Structured Peaked Saudi Police Cap: olive-navy saucer crown, emerald band, glossy black visor, gold chin cord & emblem
-      P.cyl(0.295, 0.288, 0.095, 36, capCol, { y: 0.415 }),
-      P.cyl(0.30, 0.30, 0.052, 36, em, { y: 0.395 }),
-      P.cyl(0.355, 0.30, 0.115, 36, capCol, { y: 0.505, rx: -0.10 }),
-      P.sph(0.355, capCol, { y: 0.555, sy: 0.20, rx: -0.10 }, 32, 14),
-      // Glossy angled front visor bill pointing to -Z
-      P.cyl(0.265, 0.285, 0.024, 28, blk, { y: 0.382, z: -0.255, rx: 0.16, sx: 1.05, sz: 0.78 }),
-      // Gleaming gold chin strap across front visor + side buttons
-      P.tor(0.292, 0.015, 8, 28, Math.PI, gold, { y: 0.405, z: -0.02, rx: Math.PI / 2, rz: Math.PI }),
-      P.sph(0.022, goldHi, { x: -0.295, y: 0.405, z: -0.02 }, 8, 6),
-      P.sph(0.022, goldHi, { x: 0.295, y: 0.405, z: -0.02 }, 8, 6),
-      // Bold sculpted gold Saudi coat-of-arms cap emblem on front crown
-      P.cyl(0.068, 0.068, 0.024, 16, gold, { y: 0.50, z: -0.315, rx: Math.PI / 2 - 0.18 }),
-      P.sph(0.032, em, { y: 0.50, z: -0.328, sz: 0.45 }, 10, 8),
-      P.sph(0.018, goldHi, { y: 0.54, z: -0.326 }, 8, 6)
+      // Strong authoritative sculpted officer head (square jaw, curved brows, thick handlebar mustache, trimmed beard)
+      sculptLathe([[0.116, -0.04], [0.104, 0.04], [0.112, 0.12]], skin, { y: 0 }, 24),
+      sculptedHeadBase(skin, { rad: 0.292, y: 0.245, sy: 1.03, chinTaper: 0.08, jawSquare: 0.65, cheekFull: 0.010, blush: false }),
+      ...earParts(skin, 0.286, 0.236, 1.02),
+      // Expressive thick furrowed curved eyebrows
+      tubeCurve([[-0.175, 0.354, -0.246], [-0.105, 0.346, -0.272], [-0.038, 0.326, -0.280]], 0.0185, 0x16100d, null, 14, 8, false, true),
+      tubeCurve([[0.175, 0.354, -0.246], [0.105, 0.346, -0.272], [0.038, 0.326, -0.280]], 0.0185, 0x16100d, null, 14, 8, false, true),
+      // Sculpted nose bridge & strong tip
+      tubeCurve([[0, 0.268, -0.268], [0, 0.222, -0.300], [0, 0.194, -0.292]], 0.025, 0xa86f46, null, 12, 10, false, true),
+      P.sph(0.042, 0xa86f46, { y: 0.198, z: -0.298, sx: 1.15, sy: 0.94 }, 16, 12),
+      // Bold sculpted Saudi chevron-handlebar mustache + neatly trimmed beard & determined mouth
+      tubeCurve([[-0.125, 0.126, -0.258], [-0.062, 0.156, -0.288], [0, 0.158, -0.294], [0.062, 0.156, -0.288], [0.125, 0.126, -0.258]], 0.026, 0x16100d, null, 20, 10, false, true),
+      P.sph(0.215, 0x18120f, { y: 0.072, z: -0.108, sx: 1.02, sy: 0.56, sz: 0.88 }, 28, 18),
+      tubeCurve([[-0.055, 0.106, -0.268], [0, 0.102, -0.278], [0.055, 0.106, -0.268]], 0.011, 0x6e3a28, null, 12, 6, false, true),
+      // Detailed Peaked Saudi Police Cap (olive-navy saucer crown, emerald band, gold chinstrap & coat-of-arms crest)
+      sculptLathe(
+        [[0.286, 0.365], [0.298, 0.435], [0.358, 0.535], [0.342, 0.585], [0.22, 0.605], [0, 0.590]],
+        capCol, { rx: -0.09 }, 44
+      ),
+      P.cyl(0.304, 0.304, 0.056, 42, em, { y: 0.398 }),
+      P.tor(0.306, 0.008, 8, 42, TAU, gold, { y: 0.425, rx: Math.PI / 2 }),
+      // Gleaming gold cord chinstrap across front + side buttons
+      P.tor(0.296, 0.016, 10, 32, Math.PI, gold, { y: 0.408, z: -0.02, rx: Math.PI / 2, rz: Math.PI }),
+      P.sph(0.023, goldHi, { x: -0.298, y: 0.408, z: -0.02 }, 10, 8),
+      P.sph(0.023, goldHi, { x: 0.298, y: 0.408, z: -0.02 }, 10, 8),
+      // Sculpted metallic Saudi coat-of-arms cap crest (gold wreath + emerald shield + crossed swords accent)
+      P.cyl(0.074, 0.070, 0.024, 20, gold, { y: 0.506, z: -0.320, rx: Math.PI / 2 - 0.18 }),
+      P.tor(0.068, 0.012, 8, 22, TAU, goldHi, { y: 0.506, z: -0.330, rx: -0.18 }),
+      P.sph(0.036, em, { y: 0.506, z: -0.334, sz: 0.45 }, 14, 10),
+      P.rbox(0.056, 0.012, 0.014, 0.003, goldHi, { y: 0.495, z: -0.346, rz: 0.45 }, 0.002, 2),
+      P.rbox(0.056, 0.012, 0.014, 0.003, goldHi, { y: 0.495, z: -0.346, rz: -0.45 }, 0.002, 2),
+      P.sph(0.018, goldHi, { y: 0.546, z: -0.336 }, 10, 8)
     ]
   });
+
   const sh = new THREE.Mesh(GEO.shadow, MAT.shadow); sh.scale.set(1.6, 1, 1.8); sh.renderOrder = 1; rig.shadow = sh;
+  rig.isGuard = true;
   rig.body.scale.setScalar(1.08);
   return rig;
 }
