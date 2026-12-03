@@ -116,8 +116,10 @@ function resetPlayer(s0) {
   Object.assign(PL, {
     s: s0, prevS: s0, x: 0, prevX: 0, y: 0, vy: 0, lane: 1, prevLane: 1, grounded: true, groundY: 0, support: 0,
     rolling: 0, jumpBuf: 0, rollBuf: 0, speed: 0, phase: 0, alive: true, deadT: 0, stumbleT: 0, invulnT: 0,
-    pw: { magnet: 0, sneakers: 0, jetpack: 0, x2: 0 }, coins: 0, score: 0, dist: 0, baseMult: 1,
-    runT: 0, what: '', gDist: 2.2, gX: 0, camX: 0, camY: 0, shake: 0, cause: '', jetCoinS: 0, jetLane: 1, lean: 0, landT: 0, faceY: 0
+    pw: { magnet: 0, sneakers: 0, jetpack: 0, x2: 0, hover: 0 }, hoverCd: 0, hoverTrailT: 0,
+    coins: 0, score: 0, dist: 0, baseMult: 1,
+    runT: 0, what: '', gDist: 2.2, gX: 0, camX: 0, camY: 0, camBank: 0, camRoof: 0, shake: 0, cause: '',
+    jetCoinS: 0, jetLane: 1, lean: 0, landT: 0, faceY: 0, boardPreviewT: 0, outfitPop: 0, boardPop: 0
   });
 }
 function mult() { return PL.baseMult * (PL.pw.x2 > 0 ? 2 : 1); }
