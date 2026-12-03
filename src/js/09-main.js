@@ -101,14 +101,17 @@ function toTitle() {
   newRun(); G.state = 'title';
   $('#title').hidden = false; $('#hud').hidden = true; $('#over').hidden = true; $('#pause').hidden = true;
   $('#bestTitle').textContent = G.best.toLocaleString('en-US'); $('#bankTitle').textContent = G.bank.toLocaleString('en-US');
+  syncWardrobeUI();
   musicDuck(0.25);
 }
 function startRun(fresh) {
   audioInit(); musicStart();
   if (fresh) { newRun(); PL.faceY = 0; }
-  G.state = 'intro'; G.introT = fresh ? 1 : 0;
+  PL.boardPreviewT = 0;
+  G.state = 'intro'; G.introT = fresh ? 1 : 0; G.hudT = 0;
   $('#title').hidden = true; $('#over').hidden = true; $('#pause').hidden = true; $('#hud').hidden = false;
   $('#toast').classList.remove('show');
+  hudUpdate(0);
   setTimeout(() => { SFX.screech(); SFX.whistle(); }, 150);
 }
 function gameOver() {
