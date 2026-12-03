@@ -801,13 +801,22 @@ function makeFalcon() {
     P.box(0.018, 0.012, 0.28, jessRed, { x: -0.095, y: -0.29, z: 0.22, rx: -0.12, ry: -0.08 }),
     P.box(0.018, 0.012, 0.28, tan, { x: 0.095, y: -0.29, z: 0.22, rx: -0.12, ry: 0.08 })
   ];
-  for (let i = 0; i < 7; i++) {
-    const a = (i - 3) * 0.16;
-    const f = new THREE.BoxGeometry(0.11, 0.025, 0.55); f.translate(0, 0, 0.27);
-    xf(f, { rx: 0.08, ry: a }); xf(f, { y: 0.0, z: 0.42 });
-    body.push(tint(f, i % 2 ? brown : dark));
+  // Layered fanned banded tail (9 feathers with dark subterminal band & cream tips)
+  for (let i = 0; i < 9; i++) {
+    const a = (i - 4) * 0.13;
+    const len = 0.62 - Math.abs(i - 4) * 0.03;
+    const f = new THREE.BoxGeometry(0.105, 0.024, len); f.translate(0, 0, len / 2);
+    xf(f, { rx: 0.06, ry: a }); xf(f, { y: 0.0 + Math.abs(i - 4) * 0.004, z: 0.40 });
+    body.push(tint(f, i % 2 ? brown : russet));
+    const tip = new THREE.BoxGeometry(0.096, 0.026, 0.09); tip.translate(0, 0, len - 0.04);
+    xf(tip, { rx: 0.06, ry: a }); xf(tip, { y: 0.002 + Math.abs(i - 4) * 0.004, z: 0.40 });
+    body.push(tint(tip, i % 2 ? cream : dark));
   }
-  for (let i = 0; i < 18; i++) body.push(P.sph(0.022, dark, { x: (i % 6 - 2.5) * 0.06, y: -0.12 - Math.floor(i / 6) * 0.04, z: -0.22 + Math.floor(i / 6) * 0.12, sz: 0.4 }, 6, 4));
+  // Teardrop falcon breast speckles
+  for (let i = 0; i < 20; i++) {
+    const row = Math.floor(i / 5), col = i % 5 - 2;
+    body.push(P.sph(0.022, dark, { x: col * 0.068, y: -0.11 - row * 0.035, z: -0.24 + row * 0.11, sz: 0.45 }, 6, 4));
+  }
   g.add(new THREE.Mesh(merge(body), MAT.toon));
   const wing = (side) => {
     const inner = new THREE.Group(); inner.position.set(side * 0.2, 0.1, -0.08); g.add(inner);
