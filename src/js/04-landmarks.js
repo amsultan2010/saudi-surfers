@@ -420,6 +420,36 @@ function lmKingdom() {
     }
   }
 
+  // Detailed enclosed glass Sky Bridge spanning the parabolic crown opening
+  const by = 0.905 * H;
+  const bx = inn * Math.pow((by - h0) / (H - h0), 1 / 2.15);
+  const span = bx * 2 + 5.5;
+  // Curved arched truss deck & roof canopy
+  metalParts.push(
+    P.box(span, 1.3, 13.4, 0xe8f2fc, { y: by - 3.0 }),
+    P.box(span * 0.92, 1.1, 11.0, 0x8ea7c2, { y: by - 4.1 }),
+    P.box(span + 1.2, 1.3, 14.0, 0xf4f9ff, { y: by + 3.1 }),
+    P.box(span * 0.88, 1.0, 9.6, 0xdbe8f5, { y: by + 4.1 }),
+    // Deep sapphire viewing gallery glass core
+    P.box(span - 0.6, 5.1, 11.8, 0x1d4f82, { y: by }),
+    // Structural anchor collars gripping both inner tower walls
+    P.box(3.4, 8.8, 15.2, 0xdce7f2, { x: -bx - 1.1, y: by }),
+    P.box(3.4, 8.8, 15.2, 0xdce7f2, { x: bx + 1.1, y: by })
+  );
+  // Crisp vertical panoramic window mullions on both sides of the Sky Bridge
+  const mCount = 14;
+  for (let i = 0; i <= mCount; i++) {
+    const mx = -bx + (i / mCount) * (bx * 2);
+    for (const sg of [-1, 1]) {
+      metalParts.push(P.box(0.55, 5.2, 0.6, 0xf2f8ff, { x: mx, y: by, z: sg * 6.0 }));
+    }
+  }
+  // Luminous cyan Sky Bridge under-light & crown light ribbons
+  glowParts.push(
+    P.box(span, 0.75, 13.8, 0x5ef2ff, { y: by - 3.6 }),
+    P.box(span + 0.8, 0.7, 14.4, 0x8cf6ff, { y: by + 3.85 })
+  );
+
   g.add(new THREE.Mesh(merge(metalParts), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0x46f0ff)));
 
