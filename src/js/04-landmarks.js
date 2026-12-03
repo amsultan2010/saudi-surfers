@@ -983,6 +983,11 @@ function lmKAFD() {
     P.sph(2.1, 0xfff3b0, { y: H + 35 }, 10, 8)
   );
 
+  // 2. TADAWUL / CRYSTALLINE DIAMOND TOWER (faceted ice-blue prism)
+  const crys = crystalTower(275, 22, 6, Math.PI * 0.22, null, 0x52f0ff);
+  crys.position.set(66, 0, -18);
+  g.add(crys);
+
   g.add(new THREE.Mesh(merge(arch), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowCyan), lmAccentMat(0x4ef4ff)));
   g.add(new THREE.Mesh(merge(glowGold), lmAccentMat(0xffd858)));
