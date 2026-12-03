@@ -44,6 +44,22 @@ function lmGlassMat(key, tex, opts = {}) {
   }
   return LM_MAT[key];
 }
+function lmAccentMat(color) {
+  const k = 'acc_' + color;
+  if (!LM_MAT[k]) LM_MAT[k] = new THREE.MeshBasicMaterial({ color, fog: false });
+  return LM_MAT[k];
+}
+function strutBetween(p0, p1, rTop, rBot, segs, col) {
+  const len = p0.distanceTo(p1);
+  const geo = new THREE.CylinderGeometry(rTop, rBot, len, segs);
+  const dir = p1.clone().sub(p0).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  geo.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
+  const mid = p0.clone().add(p1).multiplyScalar(0.5);
+  geo.translate(mid.x, mid.y, mid.z);
+  return tint(geo, col);
+}
+
 function facadeTexMat(key, repX, repY, nightK = 0.9) {
   const t = TEX[key].clone(); t.needsUpdate = true; t.repeat.set(repX, repY);
   const n = TEX[key + 'N'].clone(); n.needsUpdate = true; n.repeat.set(repX * 0.5, repY * 0.5);
