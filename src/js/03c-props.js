@@ -862,6 +862,26 @@ function makeBridge(i) {
   archGeo.translate(0, 0, -D);
 
   const parts = [tint(archGeo, 0xe8d9be)];
+  // decorative arch voussoir stone ring on front & back faces
+  const ringPts = 18;
+  for (const rz of [0.1, -D - 0.1]) {
+    for (let k = 0; k < ringPts; k++) {
+      const a = Math.PI - ((k + 0.5) / ringPts) * Math.PI;
+      const vx = Math.cos(a) * (archSpan + 0.22), vy = ySpring + Math.sin(a) * (yCrown - ySpring + 0.22);
+      parts.push(P.box(0.75, 0.42, 0.28, k % 2 ? 0xd2b382 : 0xf4ead8, { x: vx, y: vy, z: rz, rz: a - Math.PI / 2 }));
+    }
+  }
+  // bridge side wings extending over corridor buildings + Riyadh Metro blue accent trim + stone parapet
+  for (const s of [-1, 1]) {
+    const wingW = (W / 2) - (archSpan + 1.5);
+    const wx = s * (archSpan + 1.5 + wingW / 2);
+    parts.push(
+      P.box(wingW, yTop - yDeck + 0.8, D, 0xe8d9be, { x: wx, y: yDeck + (yTop - yDeck) / 2 - 0.3, z: -D / 2 }),
+      P.box(1.9, 0.7, D + 0.5, 0xcab696, { x: s * (archSpan + 0.75), y: 0.7, z: -D / 2 }),
+      P.box(1.9, 0.45, D + 0.5, 0xd4b68c, { x: s * (archSpan + 0.75), y: ySpring, z: -D / 2 }),
+      P.cyl(0.95, 1.1, yDeck, 14, 0xdcd0bb, { x: s * 15.5, y: yDeck / 2, z: -D / 2 })
+    );
+  }
   g.add(new THREE.Mesh(merge(parts), MAT.toon));
   g.userData.len = D;
   return g;
