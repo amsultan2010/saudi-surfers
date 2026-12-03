@@ -676,76 +676,98 @@ function addHeadscarf(rig, clothMat, goldAgal) {
   return tails;
 }
 
-/* ---------- 3 selectable Riyadh runner outfits ---------- */
+/* ---------- 3 selectable high-poly Riyadh runner outfits ---------- */
 function makeRunnerThobe(CM) {
-  const skin = 0xd29a6a, white = 0xfcfcf8, shade = 0xdce2ea, sand = 0xd99b56, crim = 0xc82032, gold = 0xe5b324;
+  const skin = 0xd29a6a, white = 0xfcfcf8, shade = 0xdbe2eb, seam = 0xc5cedc, sand = 0xd99b56, crim = 0xc82032, gold = 0xe8ba2e;
+  const leather = 0x6c3f22, leatherDk = 0x4a2a16;
   const rig = buildRig({
-    hipY: 1.0, pants: white, pantsLow: white, skin, sleeve: white, lowerArm: white, cuff: 0xeef1f6,
-    legX: 0.125, legR: 0.105, thLen: 0.43, shLen: 0.42,
+    hipY: 1.0, pants: white, pantsLow: white, skin, sleeve: white, lowerArm: white, cuff: 0xf1f4f9,
+    legX: 0.125, legR: 0.104, thLen: 0.43, shLen: 0.42,
     shX: 0.34, shY: 0.52, armR: 0.088, upLen: 0.29, loLen: 0.26, neckY: 0.62,
     foot: (y) => sandalFoot(y, white, 0x5c2f14, 0x945024, gold, skin),
     armLowerExtra: (side, y) => {
-      const ex = [P.sph(0.014, 0xc9d0dc, { x: side * 0.075, y: y + 0.032 }, 8, 6)];
-      // Sleek silver wristwatch on left wrist
+      const ex = [
+        // Tailored double French cuff with gleaming gold/silver cufflink
+        P.cyl(0.072, 0.076, 0.068, 24, 0xf2f5fa, { y: y + 0.04 }),
+        P.tor(0.075, 0.008, 8, 24, TAU, seam, { y: y + 0.074, rx: Math.PI / 2 }),
+        P.sph(0.015, gold, { x: side * 0.078, y: y + 0.036 }, 10, 8)
+      ];
+      // Sculpted luxury metallic wristwatch on left wrist
       if (side === -1) {
         ex.push(
-          P.tor(0.076, 0.012, 6, 20, TAU, 0x22252e, { y: y + 0.055, rx: Math.PI / 2 }),
-          P.cyl(0.036, 0.036, 0.016, 16, 0xdce2ec, { x: -0.076, y: y + 0.055, rz: Math.PI / 2 }),
-          P.cyl(0.026, 0.026, 0.018, 16, 0x162030, { x: -0.078, y: y + 0.055, rz: Math.PI / 2 })
+          P.tor(0.076, 0.013, 8, 24, TAU, 0x20242e, { y: y + 0.064, rx: Math.PI / 2 }),
+          P.cyl(0.039, 0.039, 0.018, 20, 0xdce4f0, { x: -0.077, y: y + 0.064, rz: Math.PI / 2 }),
+          P.cyl(0.029, 0.029, 0.021, 20, 0x0f2a22, { x: -0.079, y: y + 0.064, rz: Math.PI / 2 }),
+          P.sph(0.007, gold, { x: -0.089, y: y + 0.064, z: -0.012 }, 6, 4)
         );
       }
       return ex;
     },
     hipParts: [
-      lathe([[0, 0.12], [0.275, 0.12], [0.295, 0.02], [0.33, -0.2], [0.365, -0.44], [0.39, -0.56], [0.0, -0.56]], white, { sz: 0.78 }),
-      P.box(0.014, 0.6, 0.014, shade, { x: 0.31, y: -0.24, rz: -0.08 }),
-      P.box(0.014, 0.6, 0.014, shade, { x: -0.31, y: -0.24, rz: 0.08 }),
-      // Subtle crisp hem stitch
-      P.tor(0.36, 0.009, 6, 36, TAU, shade, { y: -0.52, rx: Math.PI / 2, sy: 0.78 })
+      // Draped pleated high-poly white thobe skirt with subtle woven fold shading
+      sculptLathe(
+        [[0, 0.13], [0.278, 0.13], [0.298, 0.02], [0.332, -0.20], [0.368, -0.44], [0.396, -0.57], [0, -0.57]],
+        white, { sz: 0.78 }, 48,
+        {
+          pleats: 10, pleatAmp: 0.032, pleatStart: 0.0, pleatEnd: 0.85,
+          shade: (x, y, z, c) => {
+            const a = Math.atan2(z, x);
+            const foldSh = 1 - Math.max(0, -Math.sin(a * 10)) * 0.065 * clamp((-y + 0.05) / 0.6, 0, 1);
+            const hemAO = 1 - smooth(clamp((-y - 0.35) / 0.25, 0, 1)) * 0.06;
+            c.multiplyScalar(foldSh * hemAO);
+          }
+        }
+      ),
+      // Crisp tailored side seam piping & concealed thobe pocket slits
+      ...[-1, 1].flatMap((sx) => [
+        tubeCurve([[sx * 0.285, 0.08, 0], [sx * 0.335, -0.22, 0], [sx * 0.388, -0.55, 0]], 0.009, shade, null, 12, 8),
+        P.rbox(0.018, 0.15, 0.026, 0.006, seam, { x: sx * 0.315, y: -0.10, z: -0.05, rz: -sx * 0.11 }, 0.004, 2)
+      ]),
+      // Stitched bottom hem band
+      P.tor(0.376, 0.010, 8, 44, TAU, shade, { y: -0.545, rx: Math.PI / 2, sy: 0.78 })
     ],
     torsoParts: [
-      lathe([[0, 0], [0.285, 0], [0.305, 0.2], [0.325, 0.44], [0.295, 0.56], [0.165, 0.65], [0.115, 0.72], [0, 0.72]], white, { sz: 0.72 }),
-      // Crisp stitched placket + 4 pearlescent buttons
-      P.box(0.048, 0.34, 0.016, shade, { y: 0.48, z: -0.228 }),
-      ...[0.61, 0.535, 0.46, 0.385].map((by) => P.sph(0.015, 0xc2c8d2, { y: by, z: -0.239 }, 8, 6)),
-      // Mandarin stand collar with twin buttons
-      P.cyl(0.122, 0.124, 0.075, 28, white, { y: 0.735 }),
-      P.tor(0.123, 0.012, 6, 28, TAU, shade, { y: 0.77, rx: Math.PI / 2 }),
-      P.sph(0.014, 0xc2c8d2, { x: -0.024, y: 0.73, z: -0.125 }, 8, 6),
-      P.sph(0.014, 0xc2c8d2, { x: 0.024, y: 0.73, z: -0.125 }, 8, 6),
-      // Tailored chest pocket + sleek metallic pen clip
-      P.box(0.125, 0.115, 0.016, shade, { x: -0.15, y: 0.44, z: -0.222 }),
-      P.box(0.125, 0.016, 0.02, 0xc6ccd6, { x: -0.15, y: 0.498, z: -0.226 }),
-      P.cyl(0.008, 0.008, 0.065, 8, gold, { x: -0.11, y: 0.51, z: -0.232 }),
-      // Neat leather daypack shoulder straps contoured snugly over shoulders
-      P.box(0.045, 0.34, 0.022, 0x6b3f24, { x: -0.205, y: 0.44, z: -0.192, rz: 0.08 }),
-      P.box(0.045, 0.34, 0.022, 0x6b3f24, { x: 0.205, y: 0.44, z: -0.192, rz: -0.08 }),
-      P.box(0.050, 0.05, 0.24, 0x6b3f24, { x: -0.205, y: 0.59, z: 0.0 }),
-      P.box(0.050, 0.05, 0.24, 0x6b3f24, { x: 0.205, y: 0.59, z: 0.0 })
+      // Contoured high-poly tailored white thobe torso with woven subtle shading
+      sculptLathe(
+        [[0, 0], [0.282, 0], [0.295, 0.14], [0.316, 0.32], [0.332, 0.46], [0.298, 0.57], [0.168, 0.66], [0.118, 0.73], [0, 0.73]],
+        white, { sz: 0.73 }, 44,
+        {
+          shade: (x, y, z, c) => {
+            const waistAO = 1 - Math.exp(-Math.pow((y - 0.12) / 0.14, 2)) * 0.045;
+            c.multiplyScalar(waistAO);
+          }
+        }
+      ),
+      // Crisp beveled front placket + 4 pearlescent buttons with buttonholes
+      P.rbox(0.052, 0.36, 0.022, 0.012, 0xf2f5fa, { y: 0.48, z: -0.232 }, 0.006, 2),
+      P.box(0.056, 0.365, 0.012, shade, { y: 0.48, z: -0.228 }),
+      ...[0.615, 0.538, 0.460, 0.382].map((by) => P.sph(0.0145, 0xd8dfe8, { y: by, z: -0.245, sz: 0.55 }, 12, 8)),
+      // Crisp structured mandarin collar with twin collar studs & subtle inner shade
+      sculptLathe([[0.112, 0], [0.124, 0], [0.126, 0.075], [0.114, 0.078], [0.106, 0.02]], white, { y: 0.698 }, 36),
+      P.tor(0.124, 0.012, 8, 34, TAU, shade, { y: 0.772, rx: Math.PI / 2 }),
+      P.sph(0.014, 0xc8d0dc, { x: -0.025, y: 0.734, z: -0.127 }, 10, 8),
+      P.sph(0.014, 0xc8d0dc, { x: 0.025, y: 0.734, z: -0.127 }, 10, 8),
+      // Tailored chest pocket with angled welt + gleaming gold pen clip
+      P.rbox(0.128, 0.120, 0.020, 0.018, 0xf0f4fa, { x: -0.152, y: 0.44, z: -0.224 }, 0.005, 2),
+      P.rbox(0.130, 0.022, 0.024, 0.006, shade, { x: -0.152, y: 0.498, z: -0.228 }, 0.004, 2),
+      P.cyl(0.009, 0.008, 0.072, 12, gold, { x: -0.112, y: 0.514, z: -0.236 }),
+      P.sph(0.011, 0xffe484, { x: -0.112, y: 0.550, z: -0.236 }, 8, 6),
+      // Curved contoured leather daypack shoulder straps wrapping smoothly over shoulders
+      ...[-1, 1].flatMap((sx) => [
+        tubeCurve([
+          [sx * 0.215, 0.16, 0.21],
+          [sx * 0.215, 0.46, 0.19],
+          [sx * 0.205, 0.61, 0.02],
+          [sx * 0.205, 0.52, -0.19],
+          [sx * 0.225, 0.26, -0.20],
+          [sx * 0.245, 0.14, 0.04]
+        ], 0.024, leather, null, 28, 10),
+        P.rbox(0.056, 0.032, 0.024, 0.006, gold, { x: sx * 0.21, y: 0.36, z: -0.205 }, 0.004, 2)
+      ])
     ],
     headParts: runnerFaceParts(skin)
   });
-  // Sporty Riyadh Desert Daypack (vibrant back-view silhouette; hides automatically when jetpack is active)
-  const pack = new THREE.Group();
-  pack.add(new THREE.Mesh(merge([
-    P.box(0.36, 0.42, 0.19, sand, { y: 0.35, z: 0.28 }),
-    P.sph(0.175, crim, { y: 0.53, z: 0.275, sx: 1.04, sy: 0.52, sz: 0.58 }, 20, 14),
-    // Sadu accent stripe across pack pocket
-    P.box(0.30, 0.17, 0.05, 0xfbf7ee, { y: 0.28, z: 0.38 }),
-    P.box(0.305, 0.045, 0.055, crim, { y: 0.31, z: 0.384 }),
-    P.box(0.305, 0.022, 0.056, 0x1b1a1f, { y: 0.265, z: 0.385 }),
-    // Brass flap buckles & top carry handle
-    P.box(0.04, 0.09, 0.03, 0x4a2c18, { x: -0.10, y: 0.45, z: 0.385 }),
-    P.box(0.04, 0.09, 0.03, 0x4a2c18, { x: 0.10, y: 0.45, z: 0.385 }),
-    P.box(0.05, 0.032, 0.036, gold, { x: -0.10, y: 0.41, z: 0.39 }),
-    P.box(0.05, 0.032, 0.036, gold, { x: 0.10, y: 0.41, z: 0.39 }),
-    P.tor(0.055, 0.014, 6, 16, Math.PI, 0x3b2a22, { y: 0.59, z: 0.27 }),
-    // Turquoise side desert flask tucked in mesh pocket
-    P.cyl(0.045, 0.045, 0.16, 14, 0x19a8a0, { x: 0.21, y: 0.30, z: 0.28 }),
-    P.cyl(0.025, 0.028, 0.03, 12, 0x22252e, { x: 0.21, y: 0.39, z: 0.28 })
-  ]), MAT.toon));
-  rig.torso.add(pack);
-  rig.pack = pack;
+
   rig.tails = addHeadscarf(rig, CM.shemagh, false);
   return rig;
 }
