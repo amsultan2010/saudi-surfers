@@ -200,6 +200,85 @@ function drawTrainSide(g, W, H, L) {
     g.restore();
   }
 
+  // 7. Flush bi-parting double sliding doors with signature TOP & BOTTOM vibrant line-color bars (Photo 1!)
+  for (const dx of [0.255, 0.745]) {
+    const cx = dx * W, dw = W * 0.136, dy = H * 0.205, dh = H * 0.695;
+    // Flush door outline seam
+    g.strokeStyle = 'rgba(20,28,42,.45)';
+    g.lineWidth = 4;
+    roundRect(g, cx - dw / 2, dy, dw, dh, 8);
+    g.stroke();
+    // Upper dark glass door zone
+    g.fillStyle = '#0e1524';
+    g.fillRect(cx - dw / 2 + 2, dy, dw - 4, H * 0.435);
+    // Signature vibrant line-color horizontal bar at TOP of doors
+    g.fillStyle = L.c;
+    g.fillRect(cx - dw / 2 + 4, dy + 6, dw - 8, H * 0.036);
+    g.fillStyle = L.hi;
+    g.fillRect(cx - dw / 2 + 4, dy + 6, dw - 8, H * 0.010);
+    // Signature vibrant line-color horizontal bar at BOTTOM of window zone on doors
+    g.fillStyle = L.c;
+    g.fillRect(cx - dw / 2 + 4, H * 0.605, dw - 8, H * 0.036);
+    g.fillStyle = L.hi;
+    g.fillRect(cx - dw / 2 + 4, H * 0.605, dw - 8, H * 0.010);
+    // Paired tall flush door glass panes
+    const pw = dw * 0.37, ph = H * 0.325, py = H * 0.26;
+    for (const s of [-1, 1]) {
+      const px = cx + s * (dw * 0.225) - pw / 2;
+      g.fillStyle = '#060a12';
+      roundRect(g, px - 4, py - 4, pw + 8, ph + 8, 10);
+      g.fill();
+      g.fillStyle = fillLinearGrad(g, px, py, px, py + ph, [[0, '#68ccff'], [0.42, '#2278d4'], [1, '#0f2b59']]);
+      roundRect(g, px, py, pw, ph, 7);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.42)';
+      g.beginPath();
+      g.moveTo(px + 6, py + ph - 6); g.lineTo(px + pw * 0.45, py + 6);
+      g.lineTo(px + pw * 0.70, py + 6); g.lineTo(px + pw * 0.28, py + ph - 6);
+      g.fill();
+    }
+    // Crisp dark rubber vertical center door seal
+    g.fillStyle = '#1b2333';
+    g.fillRect(cx - 4, dy + 2, 8, dh - 4);
+    // Green door status LED indicator pill
+    g.fillStyle = '#22f06a';
+    roundRect(g, cx - 14, dy - 16, 28, 9, 4.5);
+    g.fill();
+    // Subtle yellow boarding threshold strip at bottom of door
+    g.fillStyle = '#ffd514';
+    g.fillRect(cx - dw / 2 + 6, H * 0.875, dw - 12, H * 0.025);
+  }
+
+  // 8. Signature curved multi-stripe swoosh ribbons on the pearl-white lower body skirt (Photo 1!)
+  drawMetroSwoosh(g, W * 0.145, H * 0.905, H * 0.642, -1, W, H, L, true);  // Front sweeping swoosh
+  drawMetroSwoosh(g, W * 0.855, H * 0.905, H * 0.642, 1, W, H, L, true);   // Rear sweeping swoosh
+  drawMetroSwoosh(g, W * 0.365, H * 0.905, H * 0.645, -1, W, H, L, false); // Mid-left swoosh
+  drawMetroSwoosh(g, W * 0.635, H * 0.905, H * 0.645, 1, W, H, L, false);  // Mid-right swoosh
+
+  // 9. Crisp bilingual Riyadh Metro branding + line badge centered on lower pearl-white skirt
+  const cx = W * 0.5;
+  g.fillStyle = L.c;
+  roundRect(g, cx - W * 0.115, H * 0.705, W * 0.23, H * 0.145, 22);
+  g.fill();
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = 4;
+  g.stroke();
+  // Line number circle on left of branding pill
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.arc(cx - W * 0.088, H * 0.778, H * 0.056, 0, TAU); g.fill();
+  textBlock(g, String(L.id), cx - W * 0.088, H * 0.782, `bold ${H * 0.082 | 0}px ${EN_FONT}`, L.dk);
+  // Crisp bilingual text
+  textBlock(g, 'مترو الرياض', cx + W * 0.015, H * 0.752, `bold ${H * 0.068 | 0}px ${AR_FONT}`, '#ffffff', 'center', 'rgba(0,0,0,.28)', 3);
+  textBlock(g, 'RIYADH METRO', cx + W * 0.015, H * 0.816, `bold ${H * 0.042 | 0}px ${EN_FONT}`, '#ffffff', 'center', 'rgba(0,0,0,.24)', 2);
+
+  // Subtle nose-side Riyadh Metro emblem marks (matching Photo 1 nose cheek logo!)
+  drawRiyadhMetroEmblem(g, W * 0.046, H * 0.77, 20, L.c);
+  drawRiyadhMetroEmblem(g, W * 0.954, H * 0.77, 20, L.c);
+
+  // Subtle panel seam lines & crisp end shading
+  g.fillStyle = 'rgba(15,23,42,.12)';
+  for (const sx of [0.185, 0.33, 0.67, 0.815]) g.fillRect(W * sx, H * 0.125, 2, H * 0.78);
+  g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 0, 8, H); g.fillRect(W - 8, 0, 8, H);
 }
 
 function drawTrainFront(g, W, H, L) {
