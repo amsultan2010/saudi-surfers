@@ -57,7 +57,7 @@ function pickTrainLine(allowFreight = true, preferFreight = false) {
   return pick(LINES).id;
 }
 function addTrain(lane, s, nCars, opts = {}) {
-  const line = opts.line || pick(LINES).id;
+  const line = opts.line != null ? opts.line : pickTrainLine(opts.freight !== false && !opts.v, !!opts.preferFreight);
   const len = trainLen(nCars);
   const cars = [];
   for (let i = 0; i < nCars; i++) cars.push(acquireCar(line));
