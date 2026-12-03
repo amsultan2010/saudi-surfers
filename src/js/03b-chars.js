@@ -505,6 +505,25 @@ function makeRunnerStreet(CM) {
       P.cyl(0.22, 0.23, 0.012, 24, gold, { y: 0.298, z: 0.345, rx: 0.22, sx: 1.0, sz: 0.88 })
     ]
   });
+  // Shemagh street bandana wrapped snugly around collar + animated flutter tails
+  const band = new THREE.Mesh(
+    merge([
+      P.geo(new THREE.TorusGeometry(0.155, 0.046, 10, 28, TAU), 0xffffff, { y: 0.67, rx: Math.PI / 2 }),
+      P.geo(new THREE.ConeGeometry(0.14, 0.19, 4), 0xffffff, { y: 0.58, z: -0.16, rx: Math.PI, ry: Math.PI / 4 })
+    ]),
+    CM.shemagh
+  );
+  rig.torso.add(band);
+  const bTailGeo = new THREE.PlaneGeometry(0.11, 0.26, 2, 4); bTailGeo.translate(0, -0.13, 0);
+  const tL = new THREE.Mesh(bTailGeo, CM.shemagh);
+  tL.position.set(-0.07, 0.65, 0.19);
+  tL.userData = { kind: 'bandana', baseX: 0.55, amp: 0.28, phase: 0.2, side: -1 };
+  const tR = new THREE.Mesh(bTailGeo, CM.shemagh);
+  tR.position.set(0.07, 0.65, 0.19);
+  tR.userData = { kind: 'bandana', baseX: 0.55, amp: 0.28, phase: 2.3, side: 1 };
+  rig.torso.add(tL, tR);
+  rig.tails = [tL, tR];
+
   return rig;
 }
 
