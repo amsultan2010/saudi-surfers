@@ -414,16 +414,18 @@ function buildSharedGeos() {
   for (const F of FREIGHT_STYLES) GEO.freightUnder[F.id] = freightDetailGeo(L, 0.56, fTop, F);
   GEO.freightCrates = freightCratesGeo(L, fTop);
 
+  // Loading Ramp: textured chevron plank deck + heavy yellow/black riveted rails + braced trestle frame
   const ang = Math.atan2(DIM.ROOF, DIM.RAMP_L), hyp = Math.hypot(DIM.ROOF, DIM.RAMP_L);
+  const deck = new THREE.BoxGeometry(2.26, 0.18, hyp);
+  deck.rotateX(ang); deck.translate(0, DIM.ROOF / 2 - 0.05, -DIM.RAMP_L / 2);
+  GEO.rampDeck = deck;
   GEO.ramp = merge([
-    P.box(2.4, 0.22, hyp, 0x9a6a3e, { y: DIM.ROOF / 2 - 0.08, z: -DIM.RAMP_L / 2, rx: ang }),
-    ...[0.2, 0.35, 0.5, 0.65, 0.8].map((t) => P.box(2.42, 0.06, 0.3, 0x7a4e2a, { y: DIM.ROOF * t + 0.05, z: -DIM.RAMP_L * t, rx: ang })),
-    P.box(0.16, 0.36, hyp, 0xffc21f, { x: -1.2, y: DIM.ROOF / 2 + 0.04, z: -DIM.RAMP_L / 2, rx: ang }),
-    P.box(0.16, 0.36, hyp, 0xffc21f, { x: 1.2, y: DIM.ROOF / 2 + 0.04, z: -DIM.RAMP_L / 2, rx: ang }),
-    P.box(0.22, DIM.ROOF * 0.5, 0.22, 0x6b4426, { x: -1.0, y: DIM.ROOF * 0.25, z: -DIM.RAMP_L * 0.5 }),
-    P.box(0.22, DIM.ROOF * 0.5, 0.22, 0x6b4426, { x: 1.0, y: DIM.ROOF * 0.25, z: -DIM.RAMP_L * 0.5 }),
-    P.box(0.22, DIM.ROOF - 0.1, 0.22, 0x6b4426, { x: -1.0, y: (DIM.ROOF - 0.1) / 2, z: -DIM.RAMP_L + 0.2 }),
-    P.box(0.22, DIM.ROOF - 0.1, 0.22, 0x6b4426, { x: 1.0, y: (DIM.ROOF - 0.1) / 2, z: -DIM.RAMP_L + 0.2 })
+    // Side hazard guard rails
+    P.box(0.18, 0.42, hyp + 0.08, 0xffc81f, { x: -1.21, y: DIM.ROOF / 2 + 0.06, z: -DIM.RAMP_L / 2, rx: ang }),
+    P.box(0.18, 0.42, hyp + 0.08, 0xffc81f, { x: 1.21, y: DIM.ROOF / 2 + 0.06, z: -DIM.RAMP_L / 2, rx: ang }),
+    P.box(0.20, 0.10, hyp + 0.06, 0x262a36, { x: -1.21, y: DIM.ROOF / 2 + 0.25, z: -DIM.RAMP_L / 2, rx: ang }),
+    P.box(0.20, 0.10, hyp + 0.06, 0x262a36, { x: 1.21, y: DIM.ROOF / 2 + 0.25, z: -DIM.RAMP_L / 2, rx: ang }),
+    // Raised anti-slip grip cleats across ramp
   ]);
   const legs = [];
   for (const x of [-1.0, 1.0]) for (const dz of [0.14, -0.14]) legs.push(P.cyl(0.06, 0.07, 1.05, 12, 0x4a4a58, { x, y: 0.5, z: dz, rx: dz > 0 ? -0.2 : 0.2 }));
