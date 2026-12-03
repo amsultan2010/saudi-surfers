@@ -74,12 +74,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @keyframes bump{40%{transform:scale(1.26)}100%{transform:scale(1)}}
 @keyframes spin{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.12)}}
 
-#powers{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 64px);display:flex;flex-direction:column;gap:6px}
-.pw{display:flex;align-items:center;gap:6px;background:rgba(22,33,63,.62);border-radius:999px;padding:3px 9px 3px 3px;animation:pop .3s ease-out}
+#powers{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 70px);display:flex;flex-direction:column;gap:6px}
+.pw{display:flex;align-items:center;gap:6px;background:rgba(16,29,60,.82);border:2px solid var(--navy-deep);border-radius:999px;padding:3px 9px 3px 3px;
+  box-shadow:0 3px 0 rgba(7,12,28,.45);animation:pop .3s ease-out}
 .pw-badge{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #fff}
 .pw-bar{width:54px;height:7px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
 .pw-fill{height:100%;border-radius:5px;transform-origin:left center}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+
 .next{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;align-items:center;gap:8px;
   background:rgba(22,33,63,.55);border-radius:999px;padding:4px 10px 4px 6px;font-size:11px;opacity:.9;letter-spacing:.04em;max-width:58vw;white-space:nowrap;overflow:hidden}
 .next i{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px #fff;background:var(--m-blue)}
