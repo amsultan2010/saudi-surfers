@@ -462,13 +462,23 @@ function buildSharedGeos() {
   ]);
   GEO.crateBox = new THREE.BoxGeometry(1, 1, 1);
 
+  // High Barrier (duck-under overhead Riyadh clearance gate)
   const hf = [];
   for (const x of [-1.22, 1.22]) {
-    for (let k = 0; k < 6; k++) hf.push(P.cyl(0.11, 0.11, 0.5, 16, k % 2 ? 0xffffff : 0xff3b30, { x, y: 0.25 + 0.5 * k + 0.05 }));
-    hf.push(P.cyl(0.34, 0.38, 0.16, 24, 0x3a3a44, { x, y: 0.08 }), P.cyl(0.13, 0.13, 0.08, 16, 0x2b2b35, { x, y: 3.12 }),
-      P.sph(0.19, 0xff3b30, { x, y: 3.28 }, 18, 14), P.cyl(0.21, 0.21, 0.05, 18, 0x2b2b35, { x, y: 3.47 }));
+    for (let k = 0; k < 6; k++) hf.push(P.cyl(0.115, 0.115, 0.50, 16, k % 2 ? 0xffffff : 0xf02b28, { x, y: 0.25 + 0.50 * k + 0.06 }));
+    hf.push(
+      P.cyl(0.32, 0.38, 0.18, 20, 0x353a46, { x, y: 0.09 }),
+      P.cyl(0.14, 0.14, 0.10, 16, 0x262a34, { x, y: 3.12 }),
+      P.cyl(0.22, 0.22, 0.05, 16, 0x262a34, { x, y: 3.46 }),
+      // Diagonal top steel gusset braces
+      P.box(0.10, 0.52, 0.10, 0x353a46, { x: x - Math.sign(x) * 0.22, y: 2.86, rz: Math.sign(x) * 0.72 })
+    );
   }
-  hf.push(P.box(0.08, 0.08, 0.3, 0x2b2b35, { x: -1.0, y: 1.9, z: -0.02 }), P.box(0.08, 0.08, 0.3, 0x2b2b35, { x: 1.0, y: 1.9, z: -0.02 }));
+  hf.push(
+    P.box(2.38, 1.12, 0.08, 0x252a36, { y: 1.90, z: -0.04 }),
+    P.box(0.10, 0.10, 0.28, 0x262a34, { x: -1.0, y: 1.90, z: -0.02 }),
+    P.box(0.10, 0.10, 0.28, 0x262a34, { x: 1.0, y: 1.90, z: -0.02 })
+  );
   GEO.highFrame = merge(hf);
   GEO.highSign = new THREE.BoxGeometry(2.3, 1.05, 0.14); GEO.highSign.translate(0, 1.9, 0);
   GEO.highBar = new THREE.BoxGeometry(2.7, 0.36, 0.2); GEO.highBar.translate(0, 2.65, 0);
