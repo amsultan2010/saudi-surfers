@@ -208,6 +208,25 @@ function carDetailGeo(L, y0, top, lc, ld) {
     }
   }
 
+  // Front & rear sculpted Riyadh Metro nose hardware: swept white cheeks, recessed coupler bay, detailed coupler, U-collar chin accent, wiper
+  for (const f of [1, -1]) {
+    // 1. Sculpted swept pearl-white lower bumper cheeks flaring smoothly around the recessed central coupler bay (Photos 2 & 3!)
+    for (const s of [-1, 1]) {
+      const cA = metroNosePoint(s * 0.84, 0.25, f, L, y0, top, 0.012);
+      const cB = metroNosePoint(s * 0.56, 0.095, f, L, y0, top, 0.042);
+      u.push(metroOrientedBar(cA, cB, 0.22, 0.095, 0xf8fbff));
+      // Smooth sculpted cheek flare cowl staying cleanly within body contour (|x| <= 1.20)
+      const pCheek = metroNosePoint(s * 0.71, 0.145, f, L, y0, top, 0.028);
+      u.push(P.rbox(0.42, 0.34, 0.12, 0.06, 0xf2f7fc, {
+        x: pCheek.x, y: pCheek.y, z: pCheek.z,
+        ry: -f * s * 0.28, rx: f * 0.10
+      }));
+    }
+    // Sleek white chin spoiler lip wrapping cleanly under the recessed coupler bay (Photo 3!)
+    const pChin = metroNosePoint(0, 0.032, f, L, y0, top, 0.045);
+    u.push(P.rbox(1.36, 0.095, 0.15, 0.04, 0xf8fbff, { x: 0, y: pChin.y, z: pChin.z }));
+
+  }
   return merge(u);
 }
 
