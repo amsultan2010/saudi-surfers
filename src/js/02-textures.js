@@ -258,21 +258,25 @@ function drawFreightTop(g, W, H, F) {
 }
 
 function buildTextures() {
-  // Track bed: 8.6 m across (u) x 10 m along (v): warm gravel, chunky wooden sleepers
-  TEX.track = canvasTex(512, 512, (g, W, H) => {
-    g.fillStyle = '#b98266'; g.fillRect(0, 0, W, H);
-    noise(g, W, H, 9000, ['#a06a52', '#cf9c80', '#94604a', '#dcb096', '#ad785f'], 0.7, 1.5, 4);
+  // 1. High-res 3-track railway bed: 8.6 m across (u) x 10 m along (v)
+  // Warm desert-granite ballast, chunky beveled sleepers with bolt plates, gleaming twin steel rails per track!
+  TEX.track = canvasTex(1024, 1024, (g, W, H) => {
+    // Crushed warm desert gravel ballast base
+    g.fillStyle = '#b4927a'; g.fillRect(0, 0, W, H);
+    noise(g, W, H, 24000, ['#9a7862', '#cbb09a', '#876855', '#d9c2ae', '#705849', '#c19f86'], 0.78, 1.8, 5.5);
     const pxm = W / 8.6, pvm = H / 10;
-    for (const lx of [-2.6, 0, 2.6]) {
+    const lanes = [-2.6, 0, 2.6];
+
+    // Subtle darkened gravel trench & oil staining under each of the 3 tracks
+    for (const lx of lanes) {
       const cu = (lx + 4.3) * pxm;
-      g.fillStyle = 'rgba(120,60,35,.22)'; g.fillRect(cu - 1.35 * pxm, 0, 2.7 * pxm, H);
-      for (let k = 0; k < 14; k++) {
-        const v = (k + 0.5) * (H / 14);
-        g.fillStyle = 'rgba(70,30,15,.45)'; g.fillRect(cu - 1.25 * pxm + 3, v - 0.17 * pvm + 5, 2.5 * pxm, 0.36 * pvm);
-        g.fillStyle = '#80492c'; g.fillRect(cu - 1.25 * pxm, v - 0.17 * pvm, 2.5 * pxm, 0.34 * pvm);
-        g.fillStyle = '#a2643f'; g.fillRect(cu - 1.25 * pxm, v - 0.17 * pvm, 2.5 * pxm, 0.1 * pvm);
-        g.fillStyle = 'rgba(60,25,10,.4)'; for (let q = 0; q < 3; q++) g.fillRect(cu - 1.1 * pxm + q * 0.8 * pxm, v - 0.02 * pvm, 0.5 * pxm, 3);
-      }
+      const bg = g.createLinearGradient(cu - 1.3 * pxm, 0, cu + 1.3 * pxm, 0);
+      bg.addColorStop(0, 'rgba(65,42,30,0)');
+      bg.addColorStop(0.2, 'rgba(65,42,30,.24)');
+      bg.addColorStop(0.5, 'rgba(50,32,24,.34)');
+      bg.addColorStop(0.8, 'rgba(65,42,30,.24)');
+      bg.addColorStop(1, 'rgba(65,42,30,0)');
+      g.fillStyle = bg; g.fillRect(cu - 1.3 * pxm, 0, 2.6 * pxm, H);
     }
   });
   // Platform paving (tile = 4 m)
