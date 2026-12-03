@@ -487,18 +487,20 @@ function drawTrainFront(g, W, H, L) {
 }
 
 function drawTrainRoof(g, W, H, L) {
-  // Bright pearl outer trim rails + recessed dark slate roof channel (Subway Surfers contrast!)
-  g.fillStyle = '#3f4859'; g.fillRect(0, 0, W, H);
-  // Bright outer margins
-  g.fillStyle = '#edf2f8'; g.fillRect(0, 0, W * 0.20, H); g.fillRect(W * 0.80, 0, W * 0.20, H);
-  // Line color pinstripe along roof edge
-  g.fillStyle = L ? L.c : '#1592f2';
-  g.fillRect(W * 0.17, 0, W * 0.035, H); g.fillRect(W * 0.795, 0, W * 0.035, H);
-  // Recessed slatted roof service walkways & AC vents
-  for (let y = 16; y < H; y += 64) {
-    g.fillStyle = '#2c3342'; roundRect(g, W * 0.26, y, W * 0.48, 38, 6); g.fill();
-    g.fillStyle = '#5a657a';
-    for (let k = 0; k < 4; k++) g.fillRect(W * 0.30, y + 6 + k * 8, W * 0.40, 4);
+  // Sleek dark-charcoal/obsidian outer brow + clean pearl-white shoulders + line-color pinstripes + flush dark equipment channel
+  g.fillStyle = '#283040'; g.fillRect(0, 0, W, H);
+  // Glossy black outer roof edges (matching black upper side brow)
+  g.fillStyle = '#0e1420'; g.fillRect(0, 0, W * 0.14, H); g.fillRect(W * 0.86, 0, W * 0.14, H);
+  // Clean pearl-white shoulder margins
+  g.fillStyle = '#f2f7fc'; g.fillRect(W * 0.14, 0, W * 0.08, H); g.fillRect(W * 0.78, 0, W * 0.08, H);
+  // Vibrant line-color edge pinstripes
+  g.fillStyle = L ? L.c : '#0095ff';
+  g.fillRect(W * 0.215, 0, W * 0.035, H); g.fillRect(W * 0.75, 0, W * 0.035, H);
+  // Flush low-profile louvered roof HVAC vents & service panels
+  for (let y = 18; y < H; y += 64) {
+    g.fillStyle = '#1b2230'; roundRect(g, W * 0.29, y, W * 0.42, 40, 7); g.fill();
+    g.fillStyle = '#4e5a70';
+    for (let k = 0; k < 4; k++) g.fillRect(W * 0.33, y + 7 + k * 8, W * 0.34, 4);
   }
 }
 
