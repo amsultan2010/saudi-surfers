@@ -856,9 +856,30 @@ function lmMOI() {
     );
   }
 
+  // Grand ribbed pearl-white central dome + clerestory drum + golden lantern finial
+  const domeY = topY + 7.5;
+  parts.push(
+    P.cyl(29, 31, 5.2, 24, 0xefe6d4, { y: topY + 6.5 }),
+    P.cyl(29.6, 29.6, 2.4, 24, 0x3578b8, { y: topY + 6.8 }),
+    P.sph(27, 0xfaf6ec, { y: domeY }, 28, 16),
+    P.cyl(4.8, 5.8, 6.2, 16, 0xefe6d4, { y: domeY + 27.5 }),
+    P.cone(3.0, 10.5, 12, 0xffc83d, { y: domeY + 35.5 })
+  );
+  // 12 sculpted radial ribs over the MOI dome
+  for (let k = 0; k < 6; k++) {
+    parts.push(P.tor(27.25, 0.55, 6, 28, Math.PI, 0xf2e7d2, { y: domeY, ry: k * Math.PI / 6 }));
+  }
+
+  // Luminous royal-azure dome collar ring & warm gold cornice highlight
+  glow.push(
+    P.tor(29.8, 1.0, 8, 40, TAU, 0x6ce8ff, { y: topY + 9.2, rx: Math.PI / 2 }),
+    P.box(106.8, 0.9, 106.8, 0xffd966, { y: topY + 3.8 })
+  );
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
+  g.add(new THREE.Mesh(merge(glow), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
   g.position.y = DIM.STREET;
-  g.userData = { ar: 'وزارة الداخلية', en: 'Ministry of Interior', short: 'Ministry of Interior', x: -105, color: '#8f4fa3', near: true };
+  g.userData = { ar: 'وزارة الداخلية', en: 'Ministry of Interior', short: 'Ministry of Interior', x: -95, color: '#8f4fa3', near: true };
   return g;
 }
 
