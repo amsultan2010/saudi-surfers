@@ -699,7 +699,14 @@ function lmLibrary() {
     parts.push(P.tor(16.7, 0.42, 6, 24, Math.PI, 0xfbf7ee, { y: 31.8, ry: k * Math.PI / 6 }));
   }
 
+  // Luminous warm-gold base gallery ribbon & emerald-cyan dome accent ring
+  glow.push(
+    P.box(65.4, 1.3, 65.4, 0xffe4a0, { y: 3.4 }),
+    P.tor(18.8, 0.5, 6, 32, TAU, 0x52f09a, { y: 32.5, rx: Math.PI / 2 })
+  );
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
+  g.add(new THREE.Mesh(merge(glow), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
   g.position.y = DIM.STREET;
   g.userData = { ar: 'مكتبة الملك فهد الوطنية', en: 'King Fahd National Library', short: 'National Library', x: 60, color: '#43b02a', near: true };
   return g;
