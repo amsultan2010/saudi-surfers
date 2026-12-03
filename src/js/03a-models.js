@@ -23,9 +23,16 @@ function buildBaseMaterials() {
   MAT.lowBoard = new THREE.MeshToonMaterial({ map: TEX.lowBoard, gradientMap: TOON_GRAD });
   MAT.stripeYK = new THREE.MeshToonMaterial({ map: TEX.stripeYK, gradientMap: TOON_GRAD });
   MAT.duck = new THREE.MeshToonMaterial({ map: TEX.duckSign, gradientMap: TOON_GRAD });
-  TEX.shemagh.repeat.set(3, 3); MAT.shemagh = new THREE.MeshToonMaterial({ map: TEX.shemagh, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
+  TEX.shemagh.repeat.set(3, 3);
+  MAT.shemagh = new THREE.MeshToonMaterial({ map: TEX.shemagh, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
   MAT.shadow = new THREE.MeshBasicMaterial({ map: TEX.shadow, transparent: true, depthWrite: false });
   MAT.glow = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffd36b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  MAT.headlight = new THREE.MeshBasicMaterial({ color: 0xfff8cc });
+  MAT.taillight = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
+  MAT.beacon = new THREE.MeshBasicMaterial({ color: 0xffdc4d });
+  MAT.glowAmber = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffaa2b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  MAT.glowGreen = new THREE.SpriteMaterial({ map: TEX.glow, color: 0x38e57d, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  MAT.glowCyan = new THREE.SpriteMaterial({ map: TEX.glow, color: 0x38bdf8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 }
 function remapUV(g, faces) {
   const uv = g.attributes.uv;
