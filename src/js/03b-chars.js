@@ -1340,101 +1340,146 @@ function featherGeo(w, len, thick, baseCol, tipCol, opts = {}) {
   return out;
 }
 
-/* Royal Arabian Falcon: sculpted raptor head, curved golden beak, leather jesses, layered wings, fanned tail */
+/* High-Poly Royal Arabian Falcon: sculpted aerodynamic raptor, feathered ruff, hooked amber beak,
+   articulated multi-layered primary & secondary wing feathers, 11-feather fanned tail & fluid flight flex */
 function makeFalcon() {
+  const CM = charMats();
   const g = new THREE.Group();
-  const brown = 0x82512b, dark = 0x4b2c16, russet = 0x9c6436, cream = 0xf5e8cc;
-  const gold = 0xf5b81a, beakTip = 0x2a2c34, jessRed = 0xb81d2a, tan = 0x8f562b;
+  const brown = 0x84522c, dark = 0x432613, russet = 0xa36838, cream = 0xf7ebd2;
+  const gold = 0xf5ba1a, amber = 0xd98a12, beakTip = 0x1e212a, jessRed = 0xbe1d2c, tan = 0x995e30;
+
+  // Sculpted hooked golden-amber upper raptor beak + lower mandible
+  const upperBeak = tubeCurve([
+    [0, 0.132, -0.705], [0, 0.122, -0.775], [0, 0.092, -0.832], [0, 0.042, -0.858]
+  ], 0.036, gold, null, 16, 12, false, false);
+  // Taper beak radius cleanly along its curve toward sharp hooked dark tip
+  const ubPos = upperBeak.attributes.position;
+  for (let i = 0; i < ubPos.count; i++) {
+    let x = ubPos.getX(i), y = ubPos.getY(i), z = ubPos.getZ(i);
+    const f = clamp((-z - 0.70) / 0.16, 0, 1);
+    x *= lerp(1.15, 0.22, f);
+    ubPos.setXYZ(i, x, y, z);
+  }
+  ubPos.needsUpdate = true; upperBeak.computeVertexNormals();
+  shadeVerts(upperBeak, (x, y, z, c) => {
+    const f = clamp((-z - 0.76) / 0.10, 0, 1);
+    if (f > 0) c.lerp(new THREE.Color(beakTip), smooth(f));
+  });
+
   const body = [
-    // Aerodynamic tapered raptor fuselage
-    lathe([[0.0, -0.78], [0.13, -0.62], [0.27, -0.26], [0.31, 0.04], [0.25, 0.30], [0.14, 0.46], [0.0, 0.52]], brown, { rx: -Math.PI / 2, sx: 1.0, sy: 0.86 }, 30),
-    // Dorsal dark mantle & cream chest plumage
-    P.sph(0.25, dark, { y: 0.09, z: 0.02, sx: 0.96, sy: 0.62, sz: 1.35 }, 22, 14),
-    P.sph(0.245, cream, { y: -0.07, z: -0.10, sx: 0.95, sy: 0.76, sz: 1.22 }, 24, 16),
-    // Sculpted raptor head, fierce brow & signature Peregrine/Saker dark malar cheek stripes
-    P.sph(0.215, brown, { y: 0.13, z: -0.54, sy: 0.94, sz: 1.08 }, 28, 20),
-    P.sph(0.18, dark, { y: 0.19, z: -0.52, sx: 0.96, sy: 0.65, sz: 1.02 }, 20, 14),
-    P.sph(0.175, cream, { y: 0.055, z: -0.61, sy: 0.88 }, 20, 14),
-    P.box(0.036, 0.12, 0.06, dark, { x: -0.135, y: 0.075, z: -0.64, rz: 0.25 }),
-    P.box(0.036, 0.12, 0.06, dark, { x: 0.135, y: 0.075, z: -0.64, rz: -0.25 }),
-    // Expressive dark raptor eyes with white catchlights & bright golden orbital rings
-    P.sph(0.054, 0x0d0b0c, { x: -0.118, y: 0.175, z: -0.645 }, 14, 12),
-    P.sph(0.054, 0x0d0b0c, { x: 0.118, y: 0.175, z: -0.645 }, 14, 12),
-    P.sph(0.015, 0xffffff, { x: -0.135, y: 0.195, z: -0.68 }, 8, 6),
-    P.sph(0.015, 0xffffff, { x: 0.102, y: 0.195, z: -0.68 }, 8, 6),
-    P.tor(0.056, 0.014, 6, 16, TAU, gold, { x: -0.122, y: 0.175, z: -0.645, ry: Math.PI / 2 }),
-    P.tor(0.056, 0.014, 6, 16, TAU, gold, { x: 0.122, y: 0.175, z: -0.645, ry: Math.PI / 2 }),
-    // Fierce overhanging brow ridges
-    P.box(0.032, 0.025, 0.12, dark, { x: -0.12, y: 0.225, z: -0.64, rz: -0.28 }),
-    P.box(0.032, 0.025, 0.12, dark, { x: 0.12, y: 0.225, z: -0.64, rz: 0.28 }),
-    // Curved golden cere & sharp hooked raptor beak
-    P.sph(0.058, gold, { y: 0.125, z: -0.715, sy: 0.9 }, 14, 10),
-    P.cone(0.055, 0.13, 12, gold, { y: 0.095, z: -0.78, rx: -Math.PI / 2 - 0.35 }),
-    P.cone(0.034, 0.11, 10, beakTip, { y: 0.038, z: -0.835, rx: -Math.PI / 2 - 0.95 }),
-    // Feathered thighs, golden talons & traditional crimson/tan Arabian falconry leather jesses
-    P.sph(0.075, cream, { x: -0.09, y: -0.19, z: 0.0, sy: 1.2 }, 12, 10),
-    P.sph(0.075, cream, { x: 0.09, y: -0.19, z: 0.0, sy: 1.2 }, 12, 10),
-    P.cyl(0.026, 0.024, 0.13, 8, gold, { x: -0.09, y: -0.26, z: 0.06, rx: 0.65 }),
-    P.cyl(0.026, 0.024, 0.13, 8, gold, { x: 0.09, y: -0.26, z: 0.06, rx: 0.65 }),
-    P.sph(0.036, beakTip, { x: -0.09, y: -0.31, z: 0.11, sy: 0.8 }, 8, 6),
-    P.sph(0.036, beakTip, { x: 0.09, y: -0.31, z: 0.11, sy: 0.8 }, 8, 6),
-    // Trailing royal falconry leather jesses (anklets + fluttering straps)
-    P.tor(0.03, 0.011, 6, 12, TAU, jessRed, { x: -0.09, y: -0.27, z: 0.07, rx: Math.PI / 2 }),
-    P.tor(0.03, 0.011, 6, 12, TAU, jessRed, { x: 0.09, y: -0.27, z: 0.07, rx: Math.PI / 2 }),
-    P.box(0.018, 0.012, 0.28, jessRed, { x: -0.095, y: -0.29, z: 0.22, rx: -0.12, ry: -0.08 }),
-    P.box(0.018, 0.012, 0.28, tan, { x: 0.095, y: -0.29, z: 0.22, rx: -0.12, ry: 0.08 })
+    // High-poly aerodynamic sculpted raptor torso with puffed chest plumage & dorsal ridge
+    sculptLathe(
+      [[0, -0.74], [0.12, -0.62], [0.22, -0.44], [0.30, -0.20], [0.33, 0.04], [0.26, 0.28], [0.15, 0.45], [0, 0.52]],
+      brown, { rx: -Math.PI / 2, sx: 1.02, sy: 0.90 }, 40,
+      {
+        shade: (x, y, z, c) => {
+          // Dorsal dark mantle on top, warm cream puffed breast on underside
+          if (z > 0.06) c.lerp(new THREE.Color(dark), clamp((z - 0.06) / 0.24, 0, 0.65));
+          if (z < -0.04) c.lerp(new THREE.Color(cream), clamp((-z - 0.04) / 0.22, 0, 0.85));
+        }
+      }
+    ),
+    // Layered puffed cream chest plumage & sculpted dorsal mantle saddle
+    P.sph(0.258, cream, { y: -0.075, z: -0.14, sx: 0.96, sy: 0.80, sz: 1.24 }, 28, 20),
+    P.sph(0.252, dark, { y: 0.105, z: 0.02, sx: 0.96, sy: 0.60, sz: 1.38 }, 26, 18),
+    // Sculpted feathered neck ruff (ring of overlapping tapered neck feathers)
+    ...Array.from({ length: 12 }, (_, k) => {
+      const a = (k / 12) * TAU;
+      const fx = Math.cos(a) * 0.175, fy = 0.09 + Math.sin(a) * 0.155;
+      return xf(featherGeo(0.088, 0.19, 0.026, Math.sin(a) > 0 ? dark : cream, russet, { camber: 0.015 }), {
+        x: fx, y: fy, z: -0.45, rx: -0.12 - Math.sin(a) * 0.18, ry: Math.cos(a) * 0.22, rz: a - Math.PI / 2
+      });
+    }),
+    // Sculpted aerodynamic Peregrine/Saker raptor head with dark crown hood & cream cheeks
+    P.sph(0.215, brown, { y: 0.135, z: -0.545, sx: 0.96, sy: 0.92, sz: 1.12 }, 32, 24),
+    P.sph(0.188, dark, { y: 0.195, z: -0.530, sx: 0.95, sy: 0.64, sz: 1.06 }, 26, 18),
+    P.sph(0.172, cream, { y: 0.062, z: -0.612, sx: 0.94, sy: 0.86 }, 24, 18),
+    // Dramatic curved dark Peregrine malar cheek stripes
+    ...[-1, 1].flatMap((sx) => [
+      tubeCurve([[sx * 0.125, 0.148, -0.662], [sx * 0.145, 0.092, -0.645], [sx * 0.135, 0.028, -0.620]], 0.020, dark, null, 12, 8, false, true),
+      // Fierce sculpted overhanging raptor brow ridge
+      tubeCurve([[sx * 0.092, 0.228, -0.708], [sx * 0.138, 0.236, -0.654], [sx * 0.142, 0.218, -0.588]], 0.018, dark, null, 12, 8, false, true),
+      // Intense golden-ringed raptor eye with amber iris & twin catchlights
+      P.tor(0.056, 0.014, 10, 20, TAU, gold, { x: sx * 0.126, y: 0.178, z: -0.646, ry: Math.PI / 2 }),
+      P.sph(0.052, amber, { x: sx * 0.120, y: 0.178, z: -0.646 }, 16, 14),
+      P.sph(0.038, 0x0b090b, { x: sx * 0.128, y: 0.178, z: -0.656 }, 14, 12),
+      P.sph(0.015, 0xffffff, { x: sx * 0.142, y: 0.196, z: -0.680 }, 8, 6),
+      P.sph(0.008, 0xffffff, { x: sx * 0.138, y: 0.165, z: -0.678 }, 6, 4)
+    ]),
+    // Sculpted golden fleshy cere (with tiny nostrils), hooked amber beak & lower mandible
+    P.sph(0.062, gold, { y: 0.132, z: -0.715, sx: 1.05, sy: 0.88, sz: 0.92 }, 18, 14),
+    P.sph(0.010, dark, { x: -0.028, y: 0.145, z: -0.748 }, 6, 4),
+    P.sph(0.010, dark, { x: 0.028, y: 0.145, z: -0.748 }, 6, 4),
+    upperBeak,
+    P.cone(0.024, 0.085, 12, beakTip, { y: 0.024, z: -0.864, rx: -Math.PI / 2 - 1.25 }),
+    P.cone(0.036, 0.095, 12, amber, { y: 0.066, z: -0.755, rx: -Math.PI / 2 - 0.18 }),
+    // Sculpted feathered thighs ("trousers"), golden scaled tarsi & curved obsidian grappling talons
+    ...[-1, 1].flatMap((sx) => [
+      sculptLathe([[0, 0], [0.062, -0.02], [0.088, -0.09], [0.068, -0.17], [0.032, -0.20]], cream, { x: sx * 0.098, y: -0.08, z: 0.0, rx: 0.25 }, 18),
+      P.cyl(0.026, 0.022, 0.14, 12, gold, { x: sx * 0.098, y: -0.27, z: 0.065, rx: 0.65 }),
+      P.tor(0.032, 0.011, 8, 14, TAU, jessRed, { x: sx * 0.098, y: -0.285, z: 0.08, rx: Math.PI / 2 }),
+      P.sph(0.015, gold, { x: sx * 0.124, y: -0.285, z: 0.085 }, 8, 6), // tiny brass falconry bell!
+      // 3 forward curved grappling talons + 1 rear hallux talon
+      ...[-0.026, 0, 0.026].map((tx) =>
+        tubeCurve([[sx * 0.098 + tx, -0.315, 0.11], [sx * 0.098 + tx * 1.2, -0.345, 0.075], [sx * 0.098 + tx * 1.3, -0.365, 0.105]], 0.0085, beakTip, null, 8, 6, false, true)
+      ),
+      tubeCurve([[sx * 0.098, -0.315, 0.125], [sx * 0.098, -0.345, 0.165], [sx * 0.098, -0.360, 0.145]], 0.009, beakTip, null, 8, 6, false, true)
+    ])
   ];
-  // Layered fanned banded tail (9 feathers with dark subterminal band & cream tips)
-  for (let i = 0; i < 9; i++) {
-    const a = (i - 4) * 0.13;
-    const len = 0.62 - Math.abs(i - 4) * 0.03;
-    const f = new THREE.BoxGeometry(0.105, 0.024, len); f.translate(0, 0, len / 2);
-    xf(f, { rx: 0.06, ry: a }); xf(f, { y: 0.0 + Math.abs(i - 4) * 0.004, z: 0.40 });
-    body.push(tint(f, i % 2 ? brown : russet));
-    const tip = new THREE.BoxGeometry(0.096, 0.026, 0.09); tip.translate(0, 0, len - 0.04);
-    xf(tip, { rx: 0.06, ry: a }); xf(tip, { y: 0.002 + Math.abs(i - 4) * 0.004, z: 0.40 });
-    body.push(tint(tip, i % 2 ? cream : dark));
-  }
-  // Teardrop falcon breast speckles
-  for (let i = 0; i < 20; i++) {
-    const row = Math.floor(i / 5), col = i % 5 - 2;
-    body.push(P.sph(0.022, dark, { x: col * 0.068, y: -0.11 - row * 0.035, z: -0.24 + row * 0.11, sz: 0.45 }, 6, 4));
-  }
-  g.add(new THREE.Mesh(merge(body), MAT.toon));
 
-  // Multi-layered jointed wings (preserves userData wL, wR, wL2, wR2 for 07-player.js flapping)
-  const wing = (side) => {
-    const inner = new THREE.Group(); inner.position.set(side * 0.20, 0.10, -0.08); g.add(inner);
-    const ip = [
-      // Sculpted leading edge & upper wing coverts + warm cream underwing
-      P.box(0.64, 0.068, 0.46, brown, { x: side * 0.32 }),
-      P.box(0.62, 0.032, 0.40, cream, { x: side * 0.31, y: -0.034, z: 0.02 }),
-      P.cyl(0.042, 0.034, 0.64, 10, dark, { x: side * 0.32, y: 0.01, z: -0.21, rz: Math.PI / 2 })
-    ];
-    // 6 layered secondary flight feathers
-    for (let k = 0; k < 6; k++) {
-      ip.push(P.box(0.115, 0.024, 0.48, k % 2 ? dark : russet, { x: side * (0.06 + k * 0.108), y: -0.025 + k * 0.003, z: 0.31, rx: 0.05 }));
+  // Layered chevron raptor breast speckles across puffed chest
+  for (let row = 0; row < 4; row++) {
+    for (let col = -2; col <= 2; col++) {
+      body.push(P.sph(0.021, dark, {
+        x: col * 0.066 + (row % 2) * 0.012,
+        y: -0.115 - row * 0.034,
+        z: -0.26 + row * 0.115,
+        sx: 1.25, sy: 0.65, sz: 0.42
+      }, 8, 6));
     }
-    inner.add(new THREE.Mesh(merge(ip), MAT.toon));
+  }
+  const bodyMesh = new THREE.Mesh(merge(body), MAT.toon);
+  g.add(bodyMesh);
 
-    const outer = new THREE.Group(); outer.position.x = side * 0.62; inner.add(outer);
-    const op = [
-      P.box(0.50, 0.052, 0.36, russet, { x: side * 0.24 }),
-      P.cyl(0.032, 0.02, 0.50, 10, dark, { x: side * 0.24, y: 0.005, z: -0.17, rz: Math.PI / 2 })
-    ];
-    // 7 splayed, stepped falcon primary wingtip feathers
-    for (let k = 0; k < 7; k++) {
-      const flen = 0.64 - k * 0.035;
-      const f = new THREE.BoxGeometry(0.092, 0.022, flen); f.translate(0, 0, flen * 0.46);
-      xf(f, { ry: side * (0.28 + k * 0.145) });
-      xf(f, { x: side * (0.26 + k * 0.052), y: -0.015 + k * 0.004, z: -0.02 - k * 0.018 });
-      op.push(tint(f, k % 2 ? dark : 0x623c1f));
-    }
-    outer.add(new THREE.Mesh(merge(op), MAT.toon));
-    return { inner, outer };
-  };
-  const L = wing(-1), R = wing(1);
-  g.userData.wL = L.inner; g.userData.wR = R.inner; g.userData.wL2 = L.outer; g.userData.wR2 = R.outer;
+  // Flowing royal Arabian crimson/tan leather jesses group (animated gently in airstream)
+  const jessesGroup = new THREE.Group();
+  jessesGroup.position.set(0, -0.285, 0.09);
+  jessesGroup.add(new THREE.Mesh(merge([
+    tubeCurve([[-0.098, 0, 0], [-0.112, -0.015, 0.14], [-0.105, -0.005, 0.30], [-0.120, -0.020, 0.42]], 0.0095, jessRed, null, 14, 6, false, true),
+    tubeCurve([[0.098, 0, 0], [0.112, -0.018, 0.14], [0.102, -0.006, 0.30], [0.118, -0.022, 0.42]], 0.0095, tan, null, 14, 6, false, true)
+  ]), MAT.toon));
+  g.add(jessesGroup);
+
+  // Layered 11-feather arched fanned raptor tail (banded russet/brown + dark subterminal band + cream tips)
+  const tailGroup = new THREE.Group();
+  tailGroup.position.set(0, 0.01, 0.42);
+  const tailParts = [];
+  for (let i = 0; i < 11; i++) {
+    const u = (i - 5) / 5; // -1 .. +1
+    const a = u * 0.56;
+    const len = 0.68 - Math.abs(u) * 0.11;
+    const f = featherGeo(0.112, len, 0.024, i % 2 ? brown : russet, cream, {
+      camber: 0.016, curl: -0.015, bandCol: dark, underCol: 0xdec8a4
+    });
+    xf(f, { rx: 0.05, ry: a, rz: -u * 0.08 });
+    xf(f, { y: (1 - u * u) * 0.018 + (i % 2) * 0.003, z: -0.02 });
+    tailParts.push(f);
+  }
+  // Upper tail covert feathers smoothly blending tail base into rump
+  for (let i = 0; i < 5; i++) {
+    const u = (i - 2) / 2;
+    const cf = featherGeo(0.095, 0.24, 0.024, dark, russet, { camber: 0.012 });
+    xf(cf, { rx: 0.10, ry: u * 0.28 });
+    xf(cf, { y: 0.036, z: -0.04 });
+    tailParts.push(cf);
+  }
+  tailGroup.add(new THREE.Mesh(merge(tailParts), MAT.toon));
+  g.add(tailGroup);
+
+  const wL = new THREE.Group(), wR = new THREE.Group(), wL2 = new THREE.Group(), wR2 = new THREE.Group();
+  g.add(wL, wR); wL.add(wL2); wR.add(wR2);
+  g.userData = { wL, wR, wL2, wR2, tail: tailGroup, jesses: jessesGroup };
+  g.scale.setScalar(1.22);
   return g;
 }
 
