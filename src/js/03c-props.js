@@ -198,6 +198,15 @@ function catenaryPortal(z, solid, glow) {
       P.box(0.07, 0.92, 0.07, steel, { x: x + 0.72, y: (yBeam + yTop) / 2, z, rz: i % 2 ? 0.95 : -0.95 })
     );
   }
+  // ceramic insulators + contact-wire hangers over each playable lane
+  for (const lx of [-2.6, 0, 2.6]) {
+    solid.push(
+      P.cyl(0.06, 0.06, 0.44, 8, 0xd8e0e8, { x: lx, y: yBeam - 0.24, z }),
+      P.box(0.24, 0.06, 0.1, steel, { x: lx, y: 7.74, z })
+    );
+  }
+  // small warm beacon on outer truss corners
+  for (const s of [-1, 1]) glow.push(P.sph(0.06, 0xffe49c, { x: s * 4.85, y: yBeam - 0.16, z: z + 0.14 }, 6, 4));
 }
 
 function buildSegmentGeos() {
