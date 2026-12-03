@@ -704,6 +704,22 @@ function facadeTexture(wM, hM, pal, shop, style) {
           }
         }
 
+        if (style === 'mash' && (b + f) % 2 === 0) {
+          // Carved wooden Mashrabiya projecting balcony screen
+          g.fillStyle = 'rgba(40,18,8,.30)'; roundRect(g, cx - ww * 0.66 + 8, wy + 8, ww * 1.32, wh + 20, 10); g.fill();
+          g.fillStyle = '#6d3b1e'; roundRect(g, cx - ww * 0.66, wy - 8, ww * 1.32, wh + 22, 10); g.fill();
+          g.fillStyle = '#3a1d0d'; g.fillRect(cx - ww * 0.56, wy + 4, ww * 1.12, wh - 2);
+          g.save(); g.beginPath(); g.rect(cx - ww * 0.56, wy + 4, ww * 1.12, wh - 2); g.clip();
+          g.strokeStyle = '#c8874b'; g.lineWidth = 4;
+          for (let k = -wh; k < ww * 1.4; k += 18) {
+            g.beginPath(); g.moveTo(cx - ww * 0.6 + k, wy); g.lineTo(cx - ww * 0.6 + k + wh, wy + wh); g.stroke();
+            g.beginPath(); g.moveTo(cx - ww * 0.6 + k + wh, wy); g.lineTo(cx - ww * 0.6 + k, wy + wh); g.stroke();
+          }
+          g.restore();
+          // Timber corbel brackets & sill
+          g.fillStyle = '#4f2812'; g.fillRect(cx - ww * 0.72, wy + wh + 6, ww * 1.44, 16);
+          for (const bx of [-0.52, 0, 0.52]) g.fillRect(cx + bx * ww - 7, wy + wh + 22, 14, 18);
+        }
       }
     }
   }, false);
