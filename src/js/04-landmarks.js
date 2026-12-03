@@ -1167,6 +1167,18 @@ function lmRafal() {
     );
   }
 
+  // Sculpted diagonal crown parapet framing + soaring pinnacle blade & twin-tier spire
+  const slopeLen = Math.hypot(W + 2.4, hRight - hLeft);
+  const slopeAng = Math.atan2(hRight - hLeft, W);
+  const slopeMidY = (hLeft + hRight) * 0.5;
+  parts.push(
+    P.box(slopeLen, 2.8, D + 2.2, 0xf4f8fc, { y: slopeMidY + 1.2, rz: slopeAng }),
+    // Iconic soaring vertical aluminum crown fin blade on the high side
+    P.box(3.4, H * 0.16, 4.6, 0xf4f8fc, { x: W / 2 - 1.2, y: hRight + H * 0.05 }),
+    P.box(1.8, H * 0.12, 9.0, 0xd8e4f0, { x: W / 2 - 1.2, y: hRight + H * 0.03 }),
+    P.cyl(0.45, 1.35, 34, 10, 0xf8fbff, { x: W / 2 - 1.2, y: hRight + H * 0.12 + 16 })
+  );
+
   g.add(new THREE.Mesh(merge(parts), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0xff3b82)));
 
