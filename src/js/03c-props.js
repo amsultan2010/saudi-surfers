@@ -682,6 +682,27 @@ function streetDesigns() {
   return out;
 }
 
+/* backing urban Riyadh blocks behind the corridor row (fills side-alley depth without blocking skyscrapers) */
+function makeBackingBlock(seed) {
+  const w = rand(12, 18), h = rand(11, 17.5), d = rand(16, 24);
+  const pal = WALLS[seed % WALLS.length];
+  const wallHex = new THREE.Color(pal.wall).getHex();
+  const trimHex = new THREE.Color(pal.trim).getHex();
+  const parts = [
+    P.box(w, h, d, wallHex, { y: h / 2 }),
+    P.box(w + 0.4, 0.45, d + 0.4, trimHex, { y: h + 0.15 })
+  ];
+  const floors = Math.floor(h / 3.4);
+  for (let f = 1; f <= floors; f++) {
+    const wy = f * 3.1;
+    parts.push(P.box(w + 0.14, 1.1, d * 0.78, 0x3b6896, { y: wy }));
+  }
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(merge(parts), MAT.toon));
+  g.userData = { len: d, w };
+  return g;
+}
+
 /* roadside pieces: villa compounds, mosques, billboards */
 function makeVilla(seed) {
   const solid = [], leaves = [];
