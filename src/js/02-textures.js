@@ -425,6 +425,13 @@ function buildTextures() {
       g.beginPath(); g.moveTo(0, y); g.lineTo(34, y + 26); g.lineTo(34, y + 52); g.lineTo(0, y + 26); g.fill();
       g.beginPath(); g.moveTo(W - 34, y); g.lineTo(W, y + 26); g.lineTo(W, y + 52); g.lineTo(W - 34, y + 26); g.fill();
     }
+    // Bold upward directional chevron arrows
+    for (const cy of [H * 0.24, H * 0.52, H * 0.80]) {
+      g.strokeStyle = 'rgba(40,20,5,.5)'; g.lineWidth = 28; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(W * 0.28, cy + 44); g.lineTo(W * 0.5, cy - 28); g.lineTo(W * 0.72, cy + 44); g.stroke();
+      g.strokeStyle = '#ffdf42'; g.lineWidth = 18;
+      g.beginPath(); g.moveTo(W * 0.28, cy + 40); g.lineTo(W * 0.5, cy - 32); g.lineTo(W * 0.72, cy + 40); g.stroke();
+    }
   }, false);
 
   // Coin face: gold with an embossed star
