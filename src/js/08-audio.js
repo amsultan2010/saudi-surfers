@@ -87,6 +87,11 @@ const SFX = {
     nz(t, 0.34, 0.42, 'bandpass', 2800, 380, 0.8);
     nz(t + 0.02, 0.22, 0.22, 'highpass', 3200, 1200, 1.0);
     [84, 88, 91].forEach((m, i) => osc('triangle', mtof(m), mtof(m - 2), t + 0.03 + i * 0.035, 0.18, 0.09));
+  },
+  ui() {
+    if (!ok()) return; const t = AUD.ctx.currentTime;
+    osc('triangle', 640, 960, t, 0.045, 0.13, AUD.sfx, 0.002);
+    osc('sine', 1280, 1620, t + 0.015, 0.04, 0.06, AUD.sfx, 0.002);
   }
 };
 
