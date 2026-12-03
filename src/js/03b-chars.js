@@ -129,10 +129,57 @@ const limb = (r0, r1, len, col, seg = 20) => [
   P.sph(r0, col, { y: 0 }, seg, 14),
   P.sph(r1, col, { y: -len }, seg, 14)
 ];
-const lathe = (pts, col, t, seg = 36) => {
+/* ---------- high-poly character sculpting primitives ---------- */
+function shadeVerts(g, fn) {
+  if (g.index) g = g.toNonIndexed();
+  const pos = g.attributes.position;
+  const col = g.attributes.color;
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    c.setRGB(col.getX(i), col.getY(i), col.getZ(i));
+    fn(pos.getX(i), pos.getY(i), pos.getZ(i), c);
+    col.setXYZ(i, clamp(c.r, 0, 1), clamp(c.g, 0, 1), clamp(c.b, 0, 1));
+  }
+  col.needsUpdate = true;
+  return g;
+}
+
+function sculptLathe(pts, col, t, seg = 40, opts = null) {
   if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse();
-  return P.geo(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), col, t);
-};
+  const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(0, r), y)), seg);
+  if (opts) {
+    const pos = g.attributes.position;
+    let yMin = Infinity, yMax = -Infinity;
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y < yMin) yMin = y; if (y > yMax) yMax = y; }
+    const ySpan = Math.max(0.001, yMax - yMin);
+    const pleats = opts.pleats || 0, pAmp = opts.pleatAmp || 0;
+    const pStart = opts.pleatStart == null ? 0 : opts.pleatStart;
+    const pEnd = opts.pleatEnd == null ? 1 : opts.pleatEnd;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const u = (y - yMin) / ySpan; // 0 bottom .. 1 top
+      if (pleats && pAmp) {
+        const a = Math.atan2(z, x);
+        const w = clamp((pEnd - u) / Math.max(0.01, pEnd - pStart), 0, 1);
+        const wave = 1 + Math.sin(a * pleats) * pAmp * w * w;
+        x *= wave; z *= wave;
+      }
+      if (opts.deform) {
+        const d = opts.deform(x, y, z, u);
+        if (d) { x = d[0]; y = d[1]; z = d[2]; }
+      }
+      pos.setXYZ(i, x, y, z);
+    }
+    pos.needsUpdate = true;
+    g.computeVertexNormals();
+  }
+  const out = tint(g, col);
+  if (opts && opts.shade) shadeVerts(out, opts.shade);
+  return xf(out, t);
+}
+
+const lathe = (pts, col, t, seg = 40) => sculptLathe(pts, col, t, seg);
+
 function handParts(r, skin, side, y, glove) {
   const c = glove || skin, p = [P.sph(r * 1.05, c, { y: y - 0.055, sx: 0.88, sz: 0.68 }, 18, 14)];
   for (let i = 0; i < 4; i++) {
