@@ -354,15 +354,16 @@ function buildTextures() {
     noise(g, W, H, 2600, ['rgba(255,255,255,.12)', 'rgba(110,60,25,.10)'], 0.5, 1.5, 3.5);
   });
 
-  // Metro car atlas per line: side (top half), front (bottom-left), roof (bottom strip)
+  // 3. Riyadh Metro car atlases (2048x1024 crisp high-res per line 1..6)
   TEX.train = {};
   for (const L of LINES) {
-    TEX.train[L.id] = canvasTex(1024, 512, (g) => {
-      g.save(); drawTrainSide(g, 1024, 256, L); g.restore();
-      g.save(); g.translate(0, 256); drawTrainFront(g, 256, 256, L); g.restore();
-      g.save(); g.translate(256, 256); drawTrainRoof(g, 128, 256); g.restore();
+    TEX.train[L.id] = canvasTex(2048, 1024, (g) => {
+      g.save(); drawTrainSide(g, 2048, 512, L); g.restore();
+      g.save(); g.translate(0, 512); drawTrainFront(g, 512, 512, L); g.restore();
+      g.save(); g.translate(512, 512); drawTrainRoof(g, 256, 512, L); g.restore();
     }, false);
   }
+
   // Coin face: gold with an embossed star
   TEX.coin = canvasTex(128, 128, (g, W, H) => {
     const gr = g.createRadialGradient(50, 44, 6, 64, 64, 64); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.55, '#ffcc1f'); gr.addColorStop(1, '#f39a00');
