@@ -345,10 +345,12 @@ function pickups() {
     }
     SFX.power();
     spark(LX(p.lane), p.y, -p.s, 0xffffff);
+    emitFX(LX(p.lane), p.y, -p.s, 0xffffff, 14, 'burst');
   }
 }
 function powerEnded(k) {
   if (k === 'jetpack') { PL.invulnT = 2.0; PL.grounded = false; PL.vy = 0; SFX.jetStop(); }
+  if (k === 'hover') { PL.hoverCd = HOVER_CD; }
 }
 function jetCoins() {
   // trail of sky coins while flying
