@@ -503,6 +503,14 @@ function buildSharedGeos() {
 
   GEO.shadow = new THREE.PlaneGeometry(1, 1); GEO.shadow.rotateX(-Math.PI / 2);
 
+  // Hoverboard shared deck & per-board trim geometries
+  GEO.boardDeck = hoverboardDeckGeo(1.54, 0.58, 0.075);
+  GEO.boardTrim = {};
+  for (const B of HOVERBOARDS) GEO.boardTrim[B.id] = hoverboardTrimGeo(B.id);
+  GEO.thrusterCore = merge([
+    P.cyl(0.09, 0.07, 0.04, 14, 0xffffff, { y: -0.075, z: -0.40 }),
+    P.cyl(0.09, 0.07, 0.04, 14, 0xffffff, { y: -0.075, z: 0.40 })
+  ]);
 }
 function makeCar(lineId) {
   const g = new THREE.Group();
