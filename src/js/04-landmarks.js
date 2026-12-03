@@ -462,6 +462,21 @@ function lmKingdom() {
   // Sculpted overhanging cornice & parapet cap
   pod.push(P.geo(new THREE.CylinderGeometry(78.5, 78.5, 2.2, 48, 1, false, -Math.PI * 0.55, Math.PI * 1.10), 0xfbf8f2, { y: 23.6, z: 16 }));
   // Colonnade pilasters & landscaped oasis planters curving along the podium front
+  for (let i = -7; i <= 7; i++) {
+    const a = i * 0.21, px = Math.sin(a) * 77.6, pz = 16 + Math.cos(a) * 77.6;
+    pod.push(P.box(2.2, 20.5, 2.2, 0xfaf6ee, { x: px, y: 13.0, z: pz, ry: a }));
+    if (i % 2 === 0) pod.push(P.box(6.5, 2.2, 3.2, 0x3ba84b, { x: Math.sin(a) * 80.5, y: 5.4, z: 16 + Math.cos(a) * 80.5, ry: a }));
+  }
+  // Grand front glazed atrium entry canopy facing the tracks (+Z) & rear podium wing (-Z)
+  pod.push(
+    P.box(34, 15, 16, 0x4b94d4, { y: 11.5, z: 86 }),
+    P.box(38, 2.4, 20, 0xfaf7f0, { y: 19.6, z: 88 }),
+    P.box(36, 0.9, 18, 0xffcf40, { y: 18.2, z: 88 }),
+    P.box(56, 16, 26, 0xefe9dc, { y: 8, z: -20 }),
+    P.box(58, 4.5, 27, 0x4b94d4, { y: 11, z: -20 }),
+    P.box(60, 1.8, 28, 0xfaf7f0, { y: 16.5, z: -20 })
+  );
+
   g.add(new THREE.Mesh(merge(metalParts), lmArchMat()));
   g.add(new THREE.Mesh(merge(pod), lmArchMat()));
   g.add(new THREE.Mesh(merge(glowParts), lmAccentMat(0x46f0ff)));
