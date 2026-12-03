@@ -332,6 +332,23 @@ function hoverboardDeckGeo(len = 1.54, width = 0.58, thick = 0.075) {
   g.computeVertexNormals();
   return g;
 }
+
+function hoverboardTrimGeo(boardId) {
+  const u = [];
+  if (boardId === 'sadu') {
+    // Burnished gold nose/tail bumpers, side accent rails & dark obsidian thruster pods
+    u.push(
+      P.rbox(0.46, 0.06, 0.10, 0.03, 0xf5b82e, { y: 0.045, z: -0.74 }),
+      P.rbox(0.42, 0.06, 0.10, 0.03, 0xf5b82e, { y: 0.045, z: 0.74 }),
+      P.box(0.05, 0.05, 1.10, 0xd62828, { x: -0.295, y: 0.045 }),
+      P.box(0.05, 0.05, 1.10, 0xd62828, { x: 0.295, y: 0.045 }),
+      // Foot grip pads
+      P.box(0.34, 0.016, 0.24, 0x1e1b24, { y: 0.082, z: -0.26 }),
+      P.box(0.34, 0.016, 0.24, 0x1e1b24, { y: 0.082, z: 0.28 })
+    );
+  }
+  return merge(u);
+}
 function buildSharedGeos() {
   const L = DIM.CAR_L, y0 = 0.45, top = 3.1;
   const SIDE = [0, 1, 0.5, 1], FRONT = [0, 0.25, 0, 0.5], ROOF = [0.25, 0.375, 0, 0.5];
