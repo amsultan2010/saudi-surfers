@@ -868,13 +868,18 @@ function poseRig(r, phase, mode, t, k = 1) {
   if (r.pack) r.pack.visible = !(r.jetpack && r.jetpack.visible);
 
   if (mode === 'run') {
-    set(r.lL.hp, s * 0.95 * k); set(r.lR.hp, -s * 0.95 * k);
-    set(r.lL.kn, -Math.max(0, -c) * 1.4 * k - 0.15); set(r.lR.kn, -Math.max(0, c) * 1.4 * k - 0.15);
-    set(r.aL.sh, -s * 1.0 * k, 0, -0.15); set(r.aR.sh, s * 1.0 * k, 0, 0.15);
-    set(r.aL.el, 1.2); set(r.aR.el, 1.2);
-    r.hips.position.y = r.o.hipY + Math.abs(c) * 0.08;
-    set(r.torso, 0.2 + Math.abs(s) * 0.05, s * 0.12);
-    set(r.head, -0.12);
+    set(r.lL.hp, s * 1.06 * k, 0, -0.04);
+    set(r.lR.hp, -s * 1.06 * k, 0, 0.04);
+    set(r.lL.kn, -Math.max(0, -c) * 1.55 * k - 0.14);
+    set(r.lR.kn, -Math.max(0, c) * 1.55 * k - 0.14);
+    set(r.aL.sh, -s * 1.15 * k, 0, -0.18 - Math.max(0, s) * 0.08);
+    set(r.aR.sh, s * 1.15 * k, 0, 0.18 + Math.max(0, -s) * 0.08);
+    set(r.aL.el, 1.3 + Math.max(0, -s) * 0.35);
+    set(r.aR.el, 1.3 + Math.max(0, s) * 0.35);
+    r.hips.position.y = r.o.hipY + Math.abs(c) * 0.105;
+    set(r.hips, 0.04, -s * 0.12, s * 0.04);
+    set(r.torso, 0.24 + Math.abs(s) * 0.06, s * 0.17, -s * 0.05);
+    set(r.head, -0.16 + Math.abs(c) * 0.05, -s * 0.07, 0);
   } else if (mode === 'jump') {
     set(r.lL.hp, 1.2); set(r.lR.hp, 0.25); set(r.lL.kn, -1.7); set(r.lR.kn, -0.8);
     set(r.aL.sh, 2.7, 0, -0.35); set(r.aR.sh, -0.6, 0, 0.6); set(r.aL.el, 0.3); set(r.aR.el, 1.1);
