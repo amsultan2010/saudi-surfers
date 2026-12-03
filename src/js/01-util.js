@@ -96,6 +96,7 @@ function capsuleGeo(r, len, seg = 12) {
 const P = {
   box: (w, h, d, col, t) => xf(tint(new THREE.BoxGeometry(w, h, d), col), t),
   rbox: (w, h, d, r, col, t, bevel = r * 0.5, seg = 2) => xf(tint(beveledBoxGeo(w, h, d, r, bevel, seg), col), t),
+  extrude: (shape, d, bevel, col, t, seg = 2, curveSeg = 6) => xf(tint(extrudeGeo(shape, d, bevel, seg, curveSeg), col), t),
   cyl: (rt, rb, h, seg, col, t) => xf(tint(new THREE.CylinderGeometry(rt, rb, h, seg), col), t),
   sph: (r, col, t, ws = 10, hs = 8) => xf(tint(new THREE.SphereGeometry(r, ws, hs), col), t),
   cone: (r, h, seg, col, t) => xf(tint(new THREE.ConeGeometry(r, h, seg), col), t),
