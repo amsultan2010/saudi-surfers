@@ -364,6 +364,16 @@ function buildTextures() {
     }, false);
   }
 
+  // 4. Open-top Freight / Cargo railcar atlases (IDs 7, 8, 9)
+  TEX.freight = {};
+  for (const F of FREIGHT_STYLES) {
+    TEX.freight[F.id] = canvasTex(1024, 512, (g) => {
+      g.save(); drawFreightSide(g, 1024, 256, F); g.restore();
+      g.save(); g.translate(0, 256); drawFreightEnd(g, 256, 256, F); g.restore();
+      g.save(); g.translate(256, 256); drawFreightTop(g, 128, 256, F); g.restore();
+    }, false);
+  }
+
   // Coin face: gold with an embossed star
   TEX.coin = canvasTex(128, 128, (g, W, H) => {
     const gr = g.createRadialGradient(50, 44, 6, 64, 64, 64); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.55, '#ffcc1f'); gr.addColorStop(1, '#f39a00');
